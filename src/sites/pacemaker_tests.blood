@@ -1,0 +1,89 @@
+/// Deterministic unit tests for the `pacemaker.bordersquirrel.io` product site.
+namespace bsq.sites.pacemaker
+
+test "pacemaker page includes AAA landmarks, en-AU lang, SEO tags, and JSON-LD" {
+    let html = render_pacemaker_page().into_str()
+    assert(html.contains("<!DOCTYPE html>"))
+    assert(html.contains("<html lang=\"en-AU\">"))
+    assert(html.contains("Skip to main content"))
+    assert(html.contains("role=\"banner\""))
+    assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(html.contains("role=\"contentinfo\""))
+    assert(html.contains("rel=\"canonical\" href=\"https://pacemaker.bordersquirrel.io/\""))
+    assert(html.contains("property=\"og:locale\" content=\"en_AU\""))
+    assert(html.contains("property=\"og:image\" content=\"https://pacemaker.bordersquirrel.io/assets/hero/pacemaker_poster.jpg\""))
+    assert(html.contains("name=\"twitter:card\" content=\"summary_large_image\""))
+    assert(html.contains("application/ld+json"))
+    assert(html.contains("SoftwareApplication"))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
+}
+
+test "pacemaker hero mounts lazy blood.demo/bloodshot 20s video stage with poster and captions" {
+    let body = render_pacemaker_body().into_str()
+    assert(body.contains("bsq-pm-hero-shell"))
+    assert(body.contains("/assets/hero/pacemaker_poster.jpg"))
+    assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.webm"))
+    assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.mp4"))
+    assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.en-AU.vtt"))
+    assert(body.contains("preload=\"none\""))
+    assert(body.contains("blood.demo + bloodshot"))
+    assert(body.contains("srclang=\"en-AU\""))
+}
+
+test "pacemaker includes interactive live ECG pulse header with pause and rhythm controls" {
+    let body = render_pacemaker_body().into_str()
+    assert(body.contains("id=\"pm-ecg-bar\""))
+    assert(body.contains("data-pm-rate-btn=\"sinus\""))
+    assert(body.contains("data-pm-rate-btn=\"burst\""))
+    assert(body.contains("data-pm-rate-btn=\"spike\""))
+    assert(body.contains("id=\"pm-ecg-pause\""))
+    assert(body.contains("Sinus · 72 BPM"))
+    assert(body.contains("aria-live=\"polite\""))
+}
+
+test "pacemaker includes honest 1.1B benchmark visualiser and in-process vs UDS caveats" {
+    let body = render_pacemaker_body().into_str()
+    assert(body.contains("1.1B"))
+    assert(body.contains("348M /s"))
+    assert(body.contains("1.68M /s"))
+    assert(body.contains("1.45 MiB"))
+    assert(body.contains("data-pm-transport=\"inproc\""))
+    assert(body.contains("data-pm-transport=\"uds\""))
+    assert(body.contains("pm-caveat-inproc"))
+    assert(body.contains("pm-caveat-uds"))
+    assert(body.contains("Unix Domain Socket"))
+}
+
+test "pacemaker includes one-click agent setup prompt card, Learning Mode, and 11-tool MCP explorer" {
+    let body = render_pacemaker_body().into_str()
+    assert(body.contains("Tell your agent to set up pacemaker"))
+    assert(body.contains("data-copy-target=\"pm-agent-prompt-code\""))
+    assert(body.contains("Learning Mode"))
+    assert(body.contains("behaviour"))
+    assert(body.contains("data-pm-filter=\"all\""))
+    assert(body.contains("All (11)"))
+    let tools = pacemaker_mcp_tools()
+    assert(tools.len() == 11)
+    for t in tools {
+        assert(body.contains(t.name))
+    }
+}
+
+test "pacemaker prose avoids common AI-slop clichés" {
+    let doc = render_pacemaker_page().into_str()
+    assert(!doc.contains("revolutionar"))
+    assert(!doc.contains("game-changer"))
+    assert(!doc.contains("seamless"))
+    assert(!doc.contains("unleash"))
+    assert(!doc.contains("next-level"))
+    assert(!doc.contains("delve"))
+    assert(!doc.contains("tapestry"))
+    assert(!doc.contains("synergy"))
+}
+
+test "pacemaker helpers return expected URL, nav, benchmark, and tool counts" {
+    assert(pacemaker_url() == "https://pacemaker.bordersquirrel.io/")
+    assert(pacemaker_nav_links().len() == 5)
+    assert(pacemaker_benchmarks().len() == 4)
+    assert(pacemaker_mcp_tools().len() == 11)
+}
