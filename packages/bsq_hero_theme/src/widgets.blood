@@ -1,0 +1,263 @@
+/// Reusable BloodHeroUI v0.2.0 cockpit widgets for BorderSquirrel WASM islands.
+///
+/// Shared identically across `bordersquirrel.io` interactive playgrounds, Jugular WebUI,
+/// WASMShark, and Pacemaker. Built on `hero`, `hero.core`, `hero.theme`, `ui`, and `ui.web`.
+namespace bsq.hero_theme
+
+/// Static mount descriptor for embedding a pure-Blood WASM island inside `bordersquirrel.io`.
+pub struct BsqIslandSpec {
+    /// Target consumer product sharing this theme.
+    pub target: BsqTarget
+    /// DOM element ID that hosts the `ui.web` canvas island.
+    pub mount_id: str
+    /// Logical viewport width in points.
+    pub width: f32
+    /// Logical viewport height in points.
+    pub height: f32
+    /// Accessible title announced for the island container.
+    pub label: str
+}
+
+/// Returns the default `BsqIslandSpec` for a target consumer product.
+pub fn bsq_island_spec(target: BsqTarget) -> BsqIslandSpec {
+    let mount = match target {
+        .Playground => "bsq-playground-island"
+        .JugularWebUi => "bsq-jugular-island"
+        .WasmShark => "bsq-wasmshark-island"
+        .Pacemaker => "bsq-pacemaker-island"
+    }
+    BsqIslandSpec {
+        target,
+        mount_id: mount,
+        width: 1024.0,
+        height: 640.0,
+        label: target.display_name(),
+    }
+}
+
+/// Open a `ui.web.Surface` for hosting a pure-Blood WASM island from a `BsqIslandSpec`.
+pub fn bsq_open_web_surface<Msg>(spec: BsqIslandSpec, reduced_motion: bool) -> ui.web.Surface<Msg> {
+    ui.web.Surface.open<Msg>(spec.width, spec.height, reduced_motion)
+}
+
+/// Emit the subtle geometric squirrel monogram as a labelled or decorative canvas.
+pub fn squirrel_monogram<Msg>(mut v: ui.View<Msg>, key: str, size: f32, color: hero.core.RgbaColor, label: str) {
+    let side = if size > 0.0 { size } else { 24.0 }
+    v.stack(key, ui.Box { w: .Fixed(side), h: .Fixed(side) }) { mut v =>
+        v.canvas_static("mark", ui.Size { w: side, h: side }) { mut ctx =>
+            paint_squirrel_monogram(mut ctx, side, color)
+        }
+    }
+    if label.is_empty() {
+        v.decorative()
+    } else {
+        v.describe(ui.READ_ONLY, label)
+    }
+}
+
+/// Emit the single-curve tail accent divider.
+pub fn tail_divider<Msg>(mut v: ui.View<Msg>, key: str, width: f32, color: hero.core.RgbaColor) {
+    let w = if width > 24.0 { width } else { 240.0 }
+    let h: f32 = 16.0
+    v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
+        v.canvas_static("curve", ui.Size { w, h }) { mut ctx =>
+            paint_tail_divider(mut ctx, w, h, color)
+        }
+    }
+    v.decorative()
+}
+
+/// Emit the Obsidian Noir cockpit page shell with a low-opacity (4%) watermark backdrop.
+pub fn cockpit_shell<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    target: BsqTarget,
+    t: hero.theme.Theme,
+    body: (mut ui.View<Msg>) -> (),
+) {
+    let bg = ui.Style { bg: .Some(hero.ink(t.background)) }
+    v.stack(key, ui.Box { w: .Fill, h: .Fill, style: v.style(bg) }) { mut v =>
+        let wm_w = hero.available_width(mut v)
+        let wm_h = hero.available_height(mut v)
+        let safe_w = if wm_w > 0.0 { wm_w } else { 960.0 }
+        let safe_h = if wm_h > 0.0 { wm_h } else { 600.0 }
+        v.col("watermark", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            v.canvas_static("obsidian-grid", ui.Size { w: safe_w, h: safe_h }) { mut ctx =>
+                paint_obsidian_watermark(mut ctx, safe_w, safe_h, t.foreground)
+            }
+        }
+        v.decorative()
+        v.col("content", ui.Box { w: .Fill, h: .Fill, gap: 16.0, pad: ui.Insets.all(20.0) }) { mut v =>
+            v.col("target-marker", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+                body(mut v)
+            }
+        }
+    }
+    v.describe(ui.READ_ONLY, target.display_name())
+}
+
+/// Emit the cockpit header bar with geometric squirrel monogram, title, subtitle, and status chip.
+pub fn cockpit_header<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    target: BsqTarget,
+    title: str,
+    subtitle: str,
+    status_label: str,
+    status_color: hero.core.Color,
+    t: hero.theme.Theme,
+) {
+    v.row(key, ui.Box { w: .Fill, gap: 12.0, align: .Center, justify: .SpaceBetween }) { mut v =>
+        v.row("brand", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+            squirrel_monogram(mut v, "monogram", 26.0, target_secondary_accent(target), "BorderSquirrel")
+            v.col("titles", ui.Box { gap: 2.0 }) { mut v =>
+                v.text("title", title, v.style(ui.Style { color: .Some(hero.ink(t.foreground)), font: ui.Font { size_pt: t.font_lg, face: ui.FACE_SEMIBOLD, explicit_face: true } }))
+                v.describe_heading()
+                if !subtitle.is_empty() {
+                    v.text("subtitle", subtitle, v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_xs, face: ui.FACE_REGULAR, explicit_face: true } }))
+                }
+            }
+        }
+        hero.chip(mut v, "status", status_label, t, hero.Chip { color: status_color, variant: .Soft, size: .Sm })
+    }
+}
+
+priv fn emit_metric_chip<Msg>(mut v: ui.View<Msg>, note: str, color: hero.core.Color, t: hero.theme.Theme) {
+    match color {
+        .Default => hero.chip(mut v, "note", note, t, hero.Chip { color: .Default, variant: .Soft, size: .Sm })
+        .Accent => hero.chip(mut v, "note", note, t, hero.Chip { color: .Accent, variant: .Soft, size: .Sm })
+        .Success => hero.chip(mut v, "note", note, t, hero.Chip { color: .Success, variant: .Soft, size: .Sm })
+        .Warning => hero.chip(mut v, "note", note, t, hero.Chip { color: .Warning, variant: .Soft, size: .Sm })
+        .Danger => hero.chip(mut v, "note", note, t, hero.Chip { color: .Danger, variant: .Soft, size: .Sm })
+    }
+}
+
+/// Emit a reusable telemetry metric card with tabular numerals and status chip.
+pub fn cockpit_metric_card<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    kicker: str,
+    value: str,
+    note: str,
+    color: hero.core.Color,
+    t: hero.theme.Theme,
+) {
+    let style = ui.Style {
+        bg: .Some(hero.ink(t.surface)),
+        border: .Some(hero.ink(t.border)),
+        border_w: t.border_width,
+        radius: t.capped(t.radius * 3.0),
+    }
+    v.col(key, ui.Box { w: .Fill, gap: 8.0, pad: ui.Insets.all(14.0), style: v.style(style) }) { mut v =>
+        v.row("kicker-row", ui.Box { w: .Fill, gap: 8.0, align: .Center, justify: .SpaceBetween }) { mut v =>
+            v.text("kicker", kicker, v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_xs, face: ui.FACE_MEDIUM, explicit_face: true } }))
+            if !note.is_empty() {
+                emit_metric_chip(mut v, note, color, t)
+            }
+        }
+        v.text("value", value, v.style(ui.Style { color: .Some(hero.ink(t.foreground)), font: ui.Font { size_pt: t.font_xl, face: ui.FACE_SEMIBOLD, explicit_face: true } }))
+    }
+}
+
+/// Emit a telemetry metric card paired with a caller-owned `hero.sparkline` trend.
+pub fn cockpit_spark_card<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    kicker: str,
+    value: str,
+    note: str,
+    color: hero.core.Color,
+    spark: hero.ChartData,
+    t: hero.theme.Theme,
+) {
+    cockpit_metric_card(mut v, key, kicker, value, note, color, t)
+    hero.sparkline(mut v, "${key}-spark", kicker, spark, t, hero.Sparkline {
+        stretch: true,
+        height: 30.0,
+        color: .Some(color),
+        ground: .Some(t.surface),
+    })
+}
+
+/// Emit a themed status alert banner for cockpit diagnostics and notices.
+pub fn cockpit_status_banner<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    description: str,
+    color: hero.core.Color,
+    t: hero.theme.Theme,
+) {
+    hero.alert(mut v, key, t, hero.Alert { title: title.clone(), description: description.clone(), color }, .None)
+}
+
+/// Emit a determinate circular telemetry gauge built on `hero.progress_circle`.
+pub fn cockpit_progress_ring<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    value: f32,
+    color: hero.core.Color,
+    t: hero.theme.Theme,
+) {
+    v.col(key, ui.Box { gap: 6.0, align: .Center }) { mut v =>
+        hero.progress_circle(mut v, "ring", label, value, t, hero.ProgressCircle {
+            size: 56.0,
+            thickness: 5.0,
+            color,
+            show_value: true,
+        })
+        v.text("caption", label, v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_xs, face: ui.FACE_MEDIUM, explicit_face: true } }))
+    }
+}
+
+/// Emit a primary crimson + secondary outline action bar inside a cockpit card or footer.
+pub fn cockpit_action_bar<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    primary_label: str,
+    secondary_label: str,
+    t: hero.theme.Theme,
+    move on_primary: Msg,
+    move on_secondary: Msg,
+) {
+    v.row(key, ui.Box { gap: 8.0, align: .Center }) { mut v =>
+        hero.button(mut v, "primary", primary_label, t, hero.Button { variant: .Primary, color: .Accent, size: .Sm }, move on_primary)
+        hero.button(mut v, "secondary", secondary_label, t, hero.Button { variant: .Outline, color: .Default, size: .Sm }, move on_secondary)
+    }
+}
+
+/// Emit the ecosystem target chip strip highlighting the active BorderSquirrel consumer app.
+pub fn cockpit_target_chips<Msg>(mut v: ui.View<Msg>, key: str, active: BsqTarget, t: hero.theme.Theme) {
+    let targets: [BsqTarget; 4] = [.Playground, .JugularWebUi, .WasmShark, .Pacemaker]
+    v.row(key, ui.Box { gap: 6.0, align: .Center }) { mut v =>
+        for target in targets {
+            let is_active = target == active
+            hero.chip(mut v, target.id(), target.label(), t, hero.Chip {
+                color: if is_active { .Accent } else { .Default },
+                variant: if is_active { .Primary } else { .Soft },
+                size: .Sm,
+            })
+        }
+    }
+}
+
+/// Emit an Obsidian Noir empty-state panel anchored by the squirrel monogram and tail divider.
+pub fn cockpit_empty_panel<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    description: str,
+    cta_label: str,
+    t: hero.theme.Theme,
+    move cta: Msg,
+) {
+    hero.card(mut v, key, t, hero.Card { level: .Secondary, padding: 24.0, gap: 12.0, bordered: true }) { mut v =>
+        squirrel_monogram(mut v, "mark", 36.0, t.focus, "BorderSquirrel")
+        tail_divider(mut v, "divider", 180.0, t.border)
+        v.text("title", title, v.style(ui.Style { color: .Some(hero.ink(t.foreground)), font: ui.Font { size_pt: t.font_md, face: ui.FACE_SEMIBOLD, explicit_face: true } }))
+        v.describe_heading()
+        v.text("desc", description, v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_REGULAR, explicit_face: true } }))
+    }
+    hero.button(mut v, "${key}-cta", cta_label, t, hero.Button { variant: .Primary, color: .Accent, size: .Sm }, move cta)
+}
