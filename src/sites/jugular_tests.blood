@@ -1,0 +1,76 @@
+/// Deterministic unit tests for the `jugular.bordersquirrel.io` product site.
+namespace bsq.sites.jugular
+
+test "jugular page includes AAA landmarks, en-AU lang, SEO tags, and JSON-LD" {
+    let html = render_jugular_page().into_str()
+    assert(html.contains("<!DOCTYPE html>"))
+    assert(html.contains("<html lang=\"en-AU\">"))
+    assert(html.contains("Skip to main content"))
+    assert(html.contains("role=\"banner\""))
+    assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(html.contains("role=\"contentinfo\""))
+    assert(html.contains("rel=\"canonical\" href=\"https://jugular.bordersquirrel.io/\""))
+    assert(html.contains("property=\"og:locale\" content=\"en_AU\""))
+    assert(html.contains("property=\"og:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\""))
+    assert(html.contains("name=\"twitter:card\" content=\"summary_large_image\""))
+    assert(html.contains("application/ld+json"))
+    assert(html.contains("SoftwareApplication"))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
+}
+
+test "jugular hero mounts lazy blood.demo/bloodshot 30s video stage with poster and captions" {
+    let body = render_jugular_body().into_str()
+    assert(body.contains("bsq-jug-hero-shell"))
+    assert(body.contains("/assets/hero/jugular_poster.jpg"))
+    assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.webm"))
+    assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.mp4"))
+    assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.en-AU.vtt"))
+    assert(body.contains("preload=\"none\""))
+    assert(body.contains("blood.demo + bloodshot"))
+    assert(body.contains("srclang=\"en-AU\""))
+}
+
+test "jugular includes interactive 2-cycle Builder-Critic -> CTO Tie-Breaker explorer" {
+    let body = render_jugular_body().into_str()
+    assert(body.contains("role=\"tablist\""))
+    assert(body.contains("data-jug-step=\"c1-build\""))
+    assert(body.contains("data-jug-step=\"c1-critic\""))
+    assert(body.contains("data-jug-step=\"c2-build\""))
+    assert(body.contains("data-jug-step=\"c2-critic\""))
+    assert(body.contains("data-jug-step=\"cto\""))
+    assert(body.contains("aria-live=\"polite\""))
+    assert(body.contains("CTO Tie-Breaker"))
+    assert(body.contains("ArrowRight"))
+}
+
+test "jugular covers security, SoD, warrants, zero hand-cranking, and ops envelopes" {
+    let body = render_jugular_body().into_str()
+    assert(body.contains("Seatbelt &amp; Landlock sandboxes"))
+    assert(body.contains("Ed25519 warrants"))
+    assert(body.contains("MediaAssetWarrant"))
+    assert(body.contains("Zero hand-cranking"))
+    assert(body.contains("Separation of Duties matrix"))
+    assert(body.contains("FactoryOps"))
+    assert(body.contains("PMOps"))
+    assert(body.contains("Contract seam"))
+    assert(body.contains("behaviour"))
+}
+
+test "jugular prose avoids common AI-slop clichés" {
+    let lower = render_jugular_page().into_str()
+    assert(!lower.contains("revolutionar"))
+    assert(!lower.contains("game-changer"))
+    assert(!lower.contains("seamless"))
+    assert(!lower.contains("unleash"))
+    assert(!lower.contains("next-level"))
+    assert(!lower.contains("delve"))
+    assert(!lower.contains("tapestry"))
+    assert(!lower.contains("synergy"))
+}
+
+test "jugular helpers return expected URL, nav, benchmark, and card counts" {
+    assert(jugular_url() == "https://jugular.bordersquirrel.io/")
+    assert(jugular_nav_links().len() == 5)
+    assert(jugular_benchmarks().len() == 4)
+    assert(jugular_security_cards().len() == 4)
+}
