@@ -1,0 +1,162 @@
+/// Deterministic unit tests for the BorderSquirrel HTML/CSS component kit and AAA shell.
+namespace bsq.design
+
+fn sample_nav_links() -> Vec<NavLink> {
+    [
+        NavLink { label: "Overview", href: "/", is_current: true },
+        NavLink { label: "Benchmarks", href: "#benchmarks", is_current: false },
+        NavLink { label: "Launch demos", href: "https://demo.bordersquirrel.io/", is_current: false },
+    ]
+}
+
+test "page shell emits semantic landmarks, skip-links, en-AU lang, and view transitions" {
+    let spec = default_layout_spec(
+        "BorderSquirrel — Obsidian Noir",
+        "Pure-Blood static-first sites with WCAG AAA contrast.",
+        "https://bordersquirrel.io/",
+        .Hub,
+        sample_nav_links(),
+    )
+    let page = render_page_shell(spec, html.Html.raw_trusted("<p>Hello world</p>"))
+    let s = page.as_str()
+    assert(s.contains("<!DOCTYPE html>"))
+    assert(s.contains("<html lang=\"en-AU\">"))
+    assert(s.contains("Skip to main content"))
+    assert(s.contains("href=\"#main-content\""))
+    assert(s.contains("role=\"banner\""))
+    assert(s.contains("aria-label=\"Primary navigation\""))
+    assert(s.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(s.contains("role=\"contentinfo\""))
+    assert(s.contains("name=\"view-transition\" content=\"same-origin\""))
+    assert(s.contains("bsq-watermark-obsidian"))
+}
+
+test "navbar includes geometric squirrel monogram and live ecosystem switcher" {
+    let spec = default_layout_spec(
+        "Jugular",
+        "Autonomous Blood factory.",
+        "https://jugular.bordersquirrel.io/",
+        .Jugular,
+        sample_nav_links(),
+    )
+    let nav = render_navbar(spec).into_str()
+    assert(nav.contains("bsq-monogram"))
+    assert(nav.contains("aria-label=\"BorderSquirrel ecosystem switcher\""))
+    assert(nav.contains("aria-controls=\"primary-nav-list\""))
+    assert(nav.contains("https://jugular.bordersquirrel.io/\" aria-current=\"page\""))
+    assert(nav.contains("wasmshark"))
+    assert(nav.contains("pacemaker"))
+    assert(nav.contains("blood.demo"))
+}
+
+test "footer includes subtle squirrel watermark mark and tail divider" {
+    let spec = default_layout_spec(
+        "WASMShark",
+        "Browser telemetry suite.",
+        "https://wasmshark.bordersquirrel.io/",
+        .WasmShark,
+        sample_nav_links(),
+    )
+    let footer = render_footer(spec).into_str()
+    assert(footer.contains("bsq-footer-watermark"))
+    assert(footer.contains("bsq-tail-divider"))
+    assert(footer.contains("Engineered in Australia"))
+    assert(footer.contains("colours"))
+}
+
+test "lazy video hero stage renders poster, mp4, webm, track captions, and keyboard controls" {
+    let hero = render_video_hero_stage(VideoHeroSpec {
+        id: "demo-hero",
+        eyebrow: "blood.demo / bloodshot",
+        title: "Zero-bloat launch video",
+        subtitle: "Pre-rendered poster with lazy WebM and MP4 streaming.",
+        poster_url: "/assets/hero/demo_studio_hero.jpg",
+        webm_url: "/media/launch.webm",
+        mp4_url: "/media/launch.mp4",
+        captions_url: "/media/launch.en-AU.vtt",
+        captions_label: "Australian English",
+        captions_lang: "en-AU",
+        video_label: "BorderSquirrel launch demo video",
+        primary_cta_label: "Explore demos",
+        primary_cta_href: "#demos",
+        secondary_cta_label: "Read docs",
+        secondary_cta_href: "#docs",
+    }).into_str()
+    assert(hero.contains("preload=\"none\""))
+    assert(hero.contains("poster=\"/assets/hero/demo_studio_hero.jpg\""))
+    assert(hero.contains("data-src=\"/media/launch.webm\""))
+    assert(hero.contains("data-src=\"/media/launch.mp4\""))
+    assert(hero.contains("<track kind=\"captions\""))
+    assert(hero.contains("srclang=\"en-AU\""))
+    assert(hero.contains("role=\"toolbar\""))
+    assert(hero.contains("data-video-action=\"toggle-play\""))
+    assert(hero.contains("<kbd class=\"bsq-kbd\">Space</kbd>"))
+    assert(hero.contains("bsq-ecg-line"))
+}
+
+test "terminal and copy-prompt cards escape html via pkg/html and include aria-live feedback" {
+    let card = render_copy_prompt_card("cli-install", "Quickstart", "echo \"<script>alert(1)</script>\"")
+    let s = card.as_str()
+    assert(s.contains("data-copy-target=\"cli-install-code\""))
+    assert(s.contains("aria-live=\"polite\""))
+    assert(s.contains("&lt;script&gt;alert(1)&lt;/script&gt;"))
+    assert(!s.contains("<script>alert(1)</script>"))
+}
+
+test "benchmark bar strip clamps percents and renders accessible meter roles" {
+    let metrics: Vec<BenchmarkMetric> = [
+        BenchmarkMetric { label: "LCP", value_text: "0.42", unit: "s", percent: 94u64, accent: .Cyan, note: "Static edge HTML" },
+        BenchmarkMetric { label: "Over-cap", value_text: "120", unit: "%", percent: 140u64, accent: .Crimson, note: "Clamped safely" },
+    ]
+    let s = render_benchmark_strip("Performance", "Measured with zero CLS.", metrics).into_str()
+    assert(s.contains("role=\"meter\""))
+    assert(s.contains("aria-valuenow=\"94\""))
+    assert(s.contains("aria-valuenow=\"100\""))
+    assert(s.contains("bsq-bench-fill--crimson"))
+    assert(s.contains("bsq-telemetry"))
+}
+
+test "bento feature grid renders span classes, accent variants, and tail-flick interaction" {
+    let cards: Vec<BentoCardSpec> = [
+        BentoCardSpec {
+            id: "card-jugular",
+            kicker: "Orchestration",
+            title: "Jugular",
+            description: "Deterministic autonomous delivery.",
+            span: .Wide,
+            accent: .Crimson,
+            href: "https://jugular.bordersquirrel.io/",
+            cta_label: "Open Jugular",
+            metric_label: "0 JS bloat",
+        },
+        BentoCardSpec {
+            id: "card-pacemaker",
+            kicker: "Telemetry",
+            title: "Pacemaker",
+            description: "Low-overhead cardiac trace monitoring.",
+            span: .Normal,
+            accent: .Pacing,
+            href: "",
+            cta_label: "",
+            metric_label: "",
+        },
+    ]
+    let s = render_bento_grid("features", "Ecosystem", "Five cohesive properties.", cards).into_str()
+    assert(s.contains("bsq-bento-card--wide"))
+    assert(s.contains("bsq-bento-card--crimson"))
+    assert(s.contains("bsq-bento-card--pacing"))
+    assert(s.contains("bsq-tail-flick"))
+    assert(s.contains("<article id=\"card-jugular\""))
+}
+
+test "components css includes micro-interactions, view transitions, and reduced-motion overrides" {
+    let css = render_full_stylesheet()
+    assert(css.contains("@view-transition { navigation: auto; }"))
+    assert(css.contains(".bsq-tail-flick"))
+    assert(css.contains(".bsq-ecg-line"))
+    assert(css.contains("@keyframes bsq-ecg-sweep"))
+    assert(css.contains(".bsq-cherenkov-glow"))
+    assert(css.contains("aspect-ratio: 16 / 9;"))
+    assert(css.contains("@media (prefers-reduced-motion: reduce)"))
+    assert(css.contains("animation: none !important;"))
+}

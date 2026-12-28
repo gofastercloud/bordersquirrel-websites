@@ -3,4 +3,5 @@ Package {
     entry: "bsq.web.main"
     toolchain: "0.0.25"
     caps: [.Fs, .Stdio, .Clock]
+    deps: [Dep { name: "html", source: .Blood }]
 }

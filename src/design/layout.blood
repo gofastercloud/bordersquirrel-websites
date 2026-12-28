@@ -1,0 +1,200 @@
+/// BorderSquirrel Design System AAA accessibility shell & page layout in pure Blood 0.0.25.
+///
+/// Built on `pkg/html` with skip-links, semantic landmarks, responsive navbar with subtle
+/// geometric squirrel brand monogram, live ecosystem switcher across `*.bordersquirrel.io`,
+/// footer with subtle squirrel watermark mark, View Transitions, and zero-CLS styling.
+namespace bsq.design
+
+/// Identifies which BorderSquirrel property is currently active in the ecosystem switcher.
+@derive(Copy, Eq)
+pub enum EcosystemSite {
+    Hub
+    Jugular
+    WasmShark
+    Pacemaker
+    Demo
+}
+
+/// Entry inside the live ecosystem switcher bar.
+pub struct EcosystemLink {
+    pub site: EcosystemSite
+    pub label: str
+    pub href: str
+    pub status_label: str
+    pub is_crimson: bool
+}
+
+/// Single link inside the primary responsive navigation bar.
+pub struct NavLink {
+    pub label: str
+    pub href: str
+    pub is_current: bool
+}
+
+/// Full page-shell descriptor passed to `render_page_shell`.
+pub struct LayoutSpec {
+    pub title: str
+    pub description: str
+    pub canonical_url: str
+    pub brand_name: str
+    pub brand_href: str
+    pub active_site: EcosystemSite
+    pub nav_links: Vec<NavLink>
+    pub ecosystem_links: Vec<EcosystemLink>
+    pub footer_tagline: str
+    pub copyright_line: str
+}
+
+/// Returns the canonical live ecosystem switcher links across `*.bordersquirrel.io`.
+pub fn default_ecosystem_links() -> Vec<EcosystemLink> {
+    [
+        EcosystemLink { site: .Hub, label: "bordersquirrel.io", href: "https://bordersquirrel.io/", status_label: "Online", is_crimson: false },
+        EcosystemLink { site: .Jugular, label: "jugular", href: "https://jugular.bordersquirrel.io/", status_label: "Online", is_crimson: true },
+        EcosystemLink { site: .WasmShark, label: "wasmshark", href: "https://wasmshark.bordersquirrel.io/", status_label: "Online", is_crimson: false },
+        EcosystemLink { site: .Pacemaker, label: "pacemaker", href: "https://pacemaker.bordersquirrel.io/", status_label: "Online", is_crimson: false },
+        EcosystemLink { site: .Demo, label: "blood.demo", href: "https://demo.bordersquirrel.io/", status_label: "Live demos", is_crimson: true },
+    ]
+}
+
+/// Builds a default Obsidian Noir layout specification with Australian English copy.
+pub fn default_layout_spec(
+    title: str,
+    description: str,
+    canonical_url: str,
+    active_site: EcosystemSite,
+    nav_links: Vec<NavLink>,
+) -> LayoutSpec {
+    LayoutSpec {
+        title: title.clone(),
+        description: description.clone(),
+        canonical_url: canonical_url.clone(),
+        brand_name: "BorderSquirrel",
+        brand_href: "/",
+        active_site: active_site,
+        nav_links: nav_links.clone(),
+        ecosystem_links: default_ecosystem_links(),
+        footer_tagline: "Engineered in Australia with pure Blood 0.0.25, Obsidian Noir contrast, and zero JavaScript bloat.",
+        copyright_line: "© 2026 BorderSquirrel. All colours verified against WCAG AAA contrast.",
+    }
+}
+
+/// Renders keyboard-accessible skip-links revealed on `:focus-visible`.
+pub fn render_skip_links() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [("class", "bsq-skip-links")])
+    b.element("a", [("class", "bsq-skip-link"), ("href", "#main-content")], "Skip to main content")
+    b.element("a", [("class", "bsq-skip-link"), ("href", "#primary-nav")], "Skip to navigation")
+    b.element("a", [("class", "bsq-skip-link"), ("href", "#site-footer")], "Skip to footer")
+    b.close("div")
+    b.finish()
+}
+
+/// Renders the live ecosystem switcher bar connecting all `*.bordersquirrel.io` properties.
+pub fn render_ecosystem_switcher(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("nav", [("class", "bsq-container bsq-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
+    for link in links {
+        let dot_cls = if link.is_crimson { "bsq-live-dot bsq-live-dot--crimson" } else { "bsq-live-dot" }
+        if link.site == active {
+            b.open("a", [("class", "bsq-switcher-pill"), ("href", link.href.clone()), ("aria-current", "page")])
+        } else {
+            b.open("a", [("class", "bsq-switcher-pill"), ("href", link.href.clone())])
+        }
+        b.element("span", [("class", dot_cls), ("aria-hidden", "true")], "")
+        b.text(link.label)
+        b.element("span", [("class", "bsq-sr-only")], " (${link.status_label})")
+        b.close("a")
+    }
+    b.close("nav")
+    b.finish()
+}
+
+/// Renders the responsive semantic header with subtle geometric squirrel monogram and switcher.
+pub fn render_navbar(spec: LayoutSpec) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("header", [("class", "bsq-header"), ("role", "banner")])
+    b.open("div", [("class", "bsq-container bsq-nav-inner")])
+    b.open("a", [("class", "bsq-brand"), ("href", spec.brand_href.clone())])
+    b.raw_trusted(render_monogram_svg("bsq-monogram", spec.brand_name))
+    b.element("span", [], spec.brand_name)
+    b.close("a")
+    b.element("button", [("type", "button"), ("class", "bsq-nav-toggle"), ("data-nav-toggle", "true"), ("aria-expanded", "false"), ("aria-controls", "primary-nav-list"), ("aria-label", "Toggle navigation menu")], "☰")
+    b.open("nav", [("id", "primary-nav"), ("aria-label", "Primary navigation")])
+    b.open("ul", [("id", "primary-nav-list"), ("class", "bsq-nav-links"), ("data-open", "false")])
+    for item in spec.nav_links {
+        b.open("li", [])
+        if item.is_current {
+            b.element("a", [("class", "bsq-nav-link"), ("href", item.href.clone()), ("aria-current", "page")], item.label.clone())
+        } else {
+            b.element("a", [("class", "bsq-nav-link"), ("href", item.href.clone())], item.label.clone())
+        }
+        b.close("li")
+    }
+    b.close("ul")
+    b.close("nav")
+    b.close("div")
+    b.html(render_ecosystem_switcher(spec.active_site, spec.ecosystem_links))
+    b.close("header")
+    b.finish()
+}
+
+/// Renders the semantic footer featuring a subtle squirrel watermark monogram mark.
+pub fn render_footer(spec: LayoutSpec) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("footer", [("id", "site-footer"), ("class", "bsq-footer"), ("role", "contentinfo")])
+    b.raw_trusted(render_monogram_svg("bsq-footer-watermark", ""))
+    b.open("div", [("class", "bsq-container bsq-footer-inner")])
+    b.open("div", [])
+    b.open("div", [("class", "bsq-brand")])
+    b.raw_trusted(render_monogram_svg("bsq-monogram", spec.brand_name))
+    b.element("span", [], spec.brand_name)
+    b.close("div")
+    b.raw_trusted(render_tail_divider_svg())
+    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary); max-width: 42ch;")], spec.footer_tagline)
+    b.element("p", [("style", "margin: var(--bsq-space-3) 0 0; font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); color: var(--bsq-text-muted);")], spec.copyright_line)
+    b.close("div")
+    b.open("nav", [("aria-label", "Ecosystem footer links")])
+    b.element("p", [("class", "bsq-eyebrow"), ("style", "margin-bottom: var(--bsq-space-2);")], "Ecosystem")
+    b.open("ul", [("style", "list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem;")])
+    for link in spec.ecosystem_links {
+        b.open("li", [])
+        b.element("a", [("class", "bsq-nav-link"), ("href", link.href.clone())], link.label.clone())
+        b.close("li")
+    }
+    b.close("ul")
+    b.close("nav")
+    b.close("div")
+    b.close("footer")
+    b.finish()
+}
+
+/// Renders a complete static-first HTML5 document shell with inline canonical CSS and island JS.
+pub fn render_page_shell(spec: LayoutSpec, body: html.Html) -> html.Html {
+    let b = html.Buffer.new()
+    b.doctype()
+    b.open("html", [("lang", "en-AU")])
+    b.open("head", [])
+    b.void_element("meta", [("charset", "utf-8")])
+    b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
+    b.void_element("meta", [("name", "color-scheme"), ("content", "dark")])
+    b.void_element("meta", [("name", "theme-color"), ("content", "#07080B")])
+    b.void_element("meta", [("name", "description"), ("content", spec.description.clone())])
+    b.void_element("meta", [("name", "view-transition"), ("content", "same-origin")])
+    if spec.canonical_url.len() > 0 {
+        b.void_element("link", [("rel", "canonical"), ("href", spec.canonical_url.clone())])
+    }
+    b.element("title", [], spec.title)
+    b.style(html.Css.raw_trusted(render_full_stylesheet()))
+    b.close("head")
+    b.open("body", [("class", "bsq-watermark-obsidian")])
+    b.html(render_skip_links())
+    b.html(render_navbar(spec))
+    b.open("main", [("id", "main-content"), ("tabindex", "-1")])
+    b.html(body)
+    b.close("main")
+    b.html(render_footer(spec))
+    b.script(render_island_script())
+    b.close("body")
+    b.close("html")
+    b.finish()
+}
