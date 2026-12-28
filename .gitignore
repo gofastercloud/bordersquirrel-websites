@@ -1,0 +1,5 @@
+.blood-db/
+.jugular/
+dist/
+target/
+.DS_Store
