@@ -1,0 +1,128 @@
+/// Deterministic QA verification tests for all five `*.bordersquirrel.io` sites.
+namespace bsq.verify
+
+fn valid_fixture() -> str {
+    let doc = "<!DOCTYPE html><html lang=\"en-AU\"><head>"
+    doc.push("<meta charset=\"utf-8\">")
+    doc.push("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
+    doc.push("<meta name=\"description\" content=\"Test fixture\">")
+    doc.push("<link rel=\"canonical\" href=\"https://bordersquirrel.io/\">")
+    doc.push("<meta property=\"og:title\" content=\"Fixture\">")
+    doc.push("<meta property=\"og:description\" content=\"Fixture desc\">")
+    doc.push("<meta property=\"og:url\" content=\"https://bordersquirrel.io/\">")
+    doc.push("<meta property=\"og:image\" content=\"https://bordersquirrel.io/hero.jpg\">")
+    doc.push("<meta name=\"twitter:card\" content=\"summary_large_image\">")
+    doc.push("<title>Fixture</title>")
+    doc.push("<style>@media (prefers-reduced-motion: reduce) { * { transition: none; } }</style>")
+    doc.push("</head><body>")
+    doc.push("<a href=\"#main-content\">Skip to main content</a>")
+    doc.push("<header role=\"banner\"><nav aria-label=\"Primary\"></nav></header>")
+    doc.push("<main id=\"main-content\"><h1>One heading</h1>")
+    doc.push("<img src=\"/assets/hero.jpg\" alt=\"Obsidian bay\" width=\"1920\" height=\"1080\">")
+    doc.push("<video controls width=\"1280\" height=\"720\"><track kind=\"captions\" srclang=\"en-AU\" src=\"/a.vtt\"></video>")
+    doc.push("</main><footer role=\"contentinfo\"></footer></body></html>")
+    doc
+}
+
+test "all five bordersquirrel sites pass every HTML, a11y, SEO, CSP, and budget check" {
+    let reports = verify_all_sites()
+    assert(reports.len() == 5u64)
+    assert(all_reports_passed(reports.clone()))
+    for r in reports {
+        assert(r.passed)
+        assert(r.findings.len() == 0u64)
+        assert(r.metrics.bytes_total < initial_budget_bytes())
+        assert(r.metrics.h1_count == 1u64)
+        assert(r.metrics.img_missing_alt == 0u64)
+        assert(r.metrics.img_missing_dims == 0u64)
+        assert(r.metrics.video_missing_track == 0u64)
+        assert(r.metrics.inline_event_handlers == 0u64)
+        assert(r.metrics.javascript_uris == 0u64)
+        assert(r.metrics.unsafe_js_calls == 0u64)
+        assert(r.metrics.external_script_violations == 0u64)
+        assert(r.metrics.has_landmarks)
+        assert(r.metrics.has_reduced_motion_css)
+        assert(r.metrics.has_seo_meta)
+    }
+}
+
+test "media counts match expected hero images and captioned videos across sites" {
+    let reports = verify_all_sites()
+    for r in reports {
+        if r.site_slug == "hub" {
+            assert(r.metrics.img_count >= 2u64)
+        }
+        if r.site_slug == "demo" {
+            assert(r.metrics.img_count >= 1u64)
+            assert(r.metrics.video_count == 3u64)
+        }
+        if r.site_slug == "jugular" || r.site_slug == "pacemaker" || r.site_slug == "wasmshark" {
+            assert(r.metrics.video_count == 1u64)
+        }
+    }
+}
+
+test "valid fixture passes and format_report produces concise summary" {
+    let report = audit_html_document("fixture", valid_fixture(), initial_budget_bytes())
+    assert(report.passed)
+    let line = format_report(report)
+    assert(line.starts_with("PASS fixture:"))
+    assert(line.contains("h1=1"))
+    assert(line.contains("img=1"))
+    assert(line.contains("video=1"))
+    assert(line.contains("findings=0"))
+}
+
+test "auditor rejects missing landmarks, duplicate h1, and missing reduced-motion css" {
+    let bad = valid_fixture()
+        .replace("role=\"banner\"", "")
+        .replace("<h1>One heading</h1>", "<h1>First</h1><h1>Second</h1>")
+        .replace("@media (prefers-reduced-motion: reduce)", "@media screen")
+    let report = audit_html_document("bad-a11y", bad, initial_budget_bytes())
+    assert(!report.passed)
+    assert(!report.metrics.has_landmarks)
+    assert(report.metrics.h1_count == 2u64)
+    assert(!report.metrics.has_reduced_motion_css)
+}
+
+test "auditor rejects missing alt text, missing image dimensions, and uncaptioned video" {
+    let bad = valid_fixture()
+        .replace("alt=\"Obsidian bay\" width=\"1920\" height=\"1080\"", "alt=\"\"")
+        .replace("<track kind=\"captions\" srclang=\"en-AU\" src=\"/a.vtt\">", "")
+    let report = audit_html_document("bad-media", bad, initial_budget_bytes())
+    assert(!report.passed)
+    assert(report.metrics.img_missing_alt == 1u64)
+    assert(report.metrics.img_missing_dims == 1u64)
+    assert(report.metrics.video_missing_track == 1u64)
+}
+
+test "auditor rejects strict CSP violations and unsafe JS" {
+    let bad = valid_fixture().replace(
+        "</main>",
+        "<button onclick=\"alert(1)\">Go</button><a href=\"javascript:void(0)\">Bad</a><script src=\"https://evil.example/track.js\"></script><script>eval('x')</script></main>",
+    )
+    let report = audit_html_document("bad-csp", bad, initial_budget_bytes())
+    assert(!report.passed)
+    assert(report.metrics.inline_event_handlers == 1u64)
+    assert(report.metrics.javascript_uris == 1u64)
+    assert(report.metrics.unsafe_js_calls == 1u64)
+    assert(report.metrics.external_script_violations == 1u64)
+}
+
+test "auditor rejects payload budget overruns and missing SEO tags" {
+    let bad = valid_fixture().replace("property=\"og:title\"", "property=\"og:missing\"")
+    let report = audit_html_document("bad-budget", bad, 128u64)
+    assert(!report.passed)
+    assert(!report.metrics.has_seo_meta)
+    assert(report.metrics.bytes_total >= 128u64)
+}
+
+test "auditor accepts JSON-LD structured data without counting it as an inline JS block" {
+    let doc = valid_fixture().replace(
+        "</head>",
+        "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\"}</script></head>",
+    )
+    let report = audit_html_document("ld-json", doc, initial_budget_bytes())
+    assert(report.passed)
+    assert(report.metrics.inline_script_blocks == 0u64)
+}

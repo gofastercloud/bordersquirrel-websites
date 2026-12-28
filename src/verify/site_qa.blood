@@ -1,0 +1,422 @@
+/// Automated HTML, accessibility, SEO, strict-CSP, and performance-budget QA suite.
+///
+/// Verifies every pre-rendered page across all five `*.bordersquirrel.io` properties:
+/// valid HTML5 landmarks, exactly one `<h1>`, non-empty `alt` text and explicit
+/// `width`/`height` dimensions on every `<img>` (0 CLS), `<track kind="captions">`
+/// on every `<video>`, `prefers-reduced-motion: reduce` CSS, SEO/OpenGraph tags,
+/// zero inline event-handler / `javascript:` / unsafe dynamic-JS strict-CSP violations,
+/// and `< 100 KiB` initial HTML+CSS payload budget.
+namespace bsq.verify
+
+/// Single QA check failure recorded against a rendered HTML document.
+pub struct QaFinding {
+    pub check: str
+    pub message: str
+}
+
+/// Quantitative accessibility, security, SEO, and payload metrics for one page.
+pub struct QaMetrics {
+    pub bytes_total: u64
+    pub budget_bytes: u64
+    pub h1_count: u64
+    pub img_count: u64
+    pub img_missing_alt: u64
+    pub img_missing_dims: u64
+    pub video_count: u64
+    pub video_missing_track: u64
+    pub inline_event_handlers: u64
+    pub javascript_uris: u64
+    pub unsafe_js_calls: u64
+    pub external_script_violations: u64
+    pub inline_script_blocks: u64
+    pub has_landmarks: bool
+    pub has_reduced_motion_css: bool
+    pub has_seo_meta: bool
+}
+
+/// Full verification report returned by `audit_html_document`.
+pub struct SiteQaReport {
+    pub site_slug: str
+    pub passed: bool
+    pub metrics: QaMetrics
+    pub findings: Vec<QaFinding>
+}
+
+/// Maximum allowed initial HTML+CSS byte budget per site page (`100 KiB`).
+pub fn initial_budget_bytes() -> u64 {
+    102400u64
+}
+
+fn push_finding(mut findings: Vec<QaFinding>, check: str, message: str) {
+    findings.push(QaFinding { check: check.clone(), message: message.clone() })
+}
+
+fn starts_with_tag_boundary(rest: str) -> bool {
+    rest.starts_with(" ")
+        || rest.starts_with(">")
+        || rest.starts_with("\n")
+        || rest.starts_with("\t")
+        || rest.starts_with("/")
+}
+
+fn tag_head(segment: str) -> str {
+    let parts = segment.split(">")
+    if parts.len() == 0u64 {
+        return ""
+    }
+    parts[0].clone()
+}
+
+fn after_tag_close(segment: str) -> str {
+    let parts = segment.split(">")
+    if parts.len() < 2u64 {
+        return ""
+    }
+    parts[1].clone()
+}
+
+fn count_open_tags(doc: str, tag_name: str) -> u64 {
+    let marker = "<${tag_name}"
+    let parts = doc.split(marker)
+    let count: u64 = 0u64
+    let i: u64 = 1u64
+    while i < parts.len() {
+        if starts_with_tag_boundary(parts[i].clone()) {
+            count = count + 1u64
+        }
+        i = i + 1u64
+    }
+    count
+}
+
+fn check_landmarks(doc: str, mut findings: Vec<QaFinding>) -> bool {
+    let ok = true
+    if !(doc.contains("<!DOCTYPE html>") || doc.contains("<!doctype html>")) {
+        push_finding(mut findings, "landmarks", "missing <!DOCTYPE html> declaration")
+        ok = false
+    }
+    if !doc.contains("<html lang=\"en-AU\">") {
+        push_finding(mut findings, "landmarks", "missing <html lang=\"en-AU\">")
+        ok = false
+    }
+    if !(doc.contains("<header") && doc.contains("role=\"banner\"")) {
+        push_finding(mut findings, "landmarks", "missing banner <header> landmark")
+        ok = false
+    }
+    if !doc.contains("<nav") {
+        push_finding(mut findings, "landmarks", "missing <nav> landmark")
+        ok = false
+    }
+    if !doc.contains("<main") {
+        push_finding(mut findings, "landmarks", "missing <main> landmark")
+        ok = false
+    }
+    if !(doc.contains("<footer") && doc.contains("role=\"contentinfo\"")) {
+        push_finding(mut findings, "landmarks", "missing contentinfo <footer> landmark")
+        ok = false
+    }
+    if !doc.contains("href=\"#main-content\"") {
+        push_finding(mut findings, "landmarks", "missing skip link to #main-content")
+        ok = false
+    }
+    ok
+}
+
+fn has_non_empty_attr(tag: str, attr_name: str) -> bool {
+    let needle = "${attr_name}=\""
+    if !tag.contains(needle) {
+        return false
+    }
+    !tag.contains("${needle}\"")
+}
+
+fn audit_images(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64, u64) {
+    let parts = doc.split("<img")
+    let total: u64 = 0u64
+    let missing_alt: u64 = 0u64
+    let missing_dims: u64 = 0u64
+    let i: u64 = 1u64
+    while i < parts.len() {
+        let seg = parts[i].clone()
+        if starts_with_tag_boundary(seg.clone()) {
+            total = total + 1u64
+            let head = tag_head(seg)
+            if !has_non_empty_attr(head.clone(), "alt") {
+                missing_alt = missing_alt + 1u64
+                push_finding(mut findings, "img-alt", "<img> missing non-empty alt attribute")
+            }
+            if !(has_non_empty_attr(head.clone(), "width") && has_non_empty_attr(head, "height")) {
+                missing_dims = missing_dims + 1u64
+                push_finding(mut findings, "img-cls", "<img> missing explicit width/height dimensions")
+            }
+        }
+        i = i + 1u64
+    }
+    (total, missing_alt, missing_dims)
+}
+
+fn audit_videos(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64) {
+    let parts = doc.split("<video")
+    let total: u64 = 0u64
+    let missing_track: u64 = 0u64
+    let i: u64 = 1u64
+    while i < parts.len() {
+        let seg = parts[i].clone()
+        if starts_with_tag_boundary(seg.clone()) {
+            total = total + 1u64
+            let body_parts = seg.split("</video>")
+            let inner = if body_parts.len() > 0u64 { body_parts[0].clone() } else { seg }
+            if !(inner.contains("<track") && inner.contains("kind=\"captions\"")) {
+                missing_track = missing_track + 1u64
+                push_finding(mut findings, "video-captions", "<video> missing <track kind=\"captions\">")
+            }
+        }
+        i = i + 1u64
+    }
+    (total, missing_track)
+}
+
+fn inline_event_attrs() -> Vec<str> {
+    [
+        "onclick=",
+        "ondblclick=",
+        "onload=",
+        "onerror=",
+        "onmouseover=",
+        "onmouseout=",
+        "onmouseenter=",
+        "onmouseleave=",
+        "onfocus=",
+        "onblur=",
+        "onsubmit=",
+        "onchange=",
+        "oninput=",
+        "onkeydown=",
+        "onkeyup=",
+        "onkeypress=",
+    ]
+}
+
+fn strip_tag_block(doc: str, tag_name: str) -> str {
+    let open_marker = "<${tag_name}"
+    let close_marker = "</${tag_name}>"
+    let parts = doc.split(open_marker)
+    if parts.len() <= 1u64 {
+        return doc.clone()
+    }
+    let out = parts[0].clone()
+    let i: u64 = 1u64
+    while i < parts.len() {
+        let rest = parts[i].clone()
+        let end_parts = rest.split(close_marker)
+        if end_parts.len() > 1u64 {
+            let j: u64 = 1u64
+            while j < end_parts.len() {
+                out.push(end_parts[j].clone())
+                j = j + 1u64
+            }
+        }
+        i = i + 1u64
+    }
+    out
+}
+
+fn is_allowed_script_src(head: str) -> bool {
+    let parts = head.split("src=\"")
+    if parts.len() < 2u64 {
+        return true
+    }
+    let val_parts = parts[1].split("\"")
+    let src = if val_parts.len() > 0u64 { val_parts[0].clone() } else { "" }
+    if src.starts_with("/") && !src.starts_with("//") {
+        return true
+    }
+    if src.starts_with("https://bordersquirrel.io/") {
+        return true
+    }
+    src.starts_with("https://") && src.contains(".bordersquirrel.io/")
+}
+
+fn count_inline_handlers(markup_only: str, mut findings: Vec<QaFinding>) -> u64 {
+    let count: u64 = 0u64
+    for attr in inline_event_attrs() {
+        let sp = " ${attr}"
+        let parts = markup_only.split(sp)
+        if parts.len() > 1u64 {
+            let hits = parts.len() - 1u64
+            count = count + hits
+            push_finding(mut findings, "csp-handler", "forbidden inline event handler '${attr}'")
+        }
+    }
+    count
+}
+
+fn count_javascript_uris(markup_only: str, mut findings: Vec<QaFinding>) -> u64 {
+    let count: u64 = 0u64
+    for prefix in ["href=\"javascript:", "src=\"javascript:", "action=\"javascript:"] {
+        let parts = markup_only.split(prefix)
+        if parts.len() > 1u64 {
+            count = count + (parts.len() - 1u64)
+            push_finding(mut findings, "csp-uri", "forbidden javascript: URI in attribute")
+        }
+    }
+    count
+}
+
+fn count_unsafe_js(doc: str, mut findings: Vec<QaFinding>) -> u64 {
+    let count: u64 = 0u64
+    for pat in ["eval(", "new Function(", "document.write("] {
+        let parts = doc.split(pat)
+        if parts.len() > 1u64 {
+            count = count + (parts.len() - 1u64)
+            push_finding(mut findings, "csp-unsafe-js", "forbidden dynamic execution pattern '${pat}'")
+        }
+    }
+    count
+}
+
+fn audit_scripts(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64) {
+    let parts = doc.split("<script")
+    let external_violations: u64 = 0u64
+    let inline_blocks: u64 = 0u64
+    let i: u64 = 1u64
+    while i < parts.len() {
+        let seg = parts[i].clone()
+        if starts_with_tag_boundary(seg.clone()) {
+            let head = tag_head(seg.clone())
+            if head.contains("application/ld+json") {
+                i = i + 1u64
+                continue
+            }
+            if head.contains("src=\"") {
+                if !is_allowed_script_src(head) {
+                    external_violations = external_violations + 1u64
+                    push_finding(mut findings, "csp-script-src", "external <script src> violates same-origin/bordersquirrel.io CSP")
+                }
+            } else {
+                let body = after_tag_close(seg)
+                if body.trim().len() > 0u64 {
+                    inline_blocks = inline_blocks + 1u64
+                }
+            }
+        }
+        i = i + 1u64
+    }
+    (external_violations, inline_blocks)
+}
+
+fn check_seo_meta(doc: str, mut findings: Vec<QaFinding>) -> bool {
+    let ok = true
+    let required = [
+        "<title>",
+        "name=\"description\"",
+        "name=\"viewport\"",
+        "rel=\"canonical\"",
+        "property=\"og:title\"",
+        "property=\"og:description\"",
+        "property=\"og:url\"",
+        "property=\"og:image\"",
+        "name=\"twitter:card\"",
+    ]
+    for needle in required {
+        if !doc.contains(needle) {
+            push_finding(mut findings, "seo", "missing required SEO/OpenGraph marker '${needle}'")
+            ok = false
+        }
+    }
+    ok
+}
+
+/// Audits a single rendered HTML5 document against all BorderSquirrel QA gates.
+pub fn audit_html_document(site_slug: str, doc: str, budget_bytes: u64) -> SiteQaReport {
+    let findings: Vec<QaFinding> = []
+    let bytes_total = doc.len()
+    if bytes_total >= budget_bytes {
+        push_finding(
+            mut findings,
+            "perf-budget",
+            "initial HTML+CSS size ${bytes_total} bytes exceeds budget ${budget_bytes} bytes",
+        )
+    }
+
+    let has_landmarks = check_landmarks(doc.clone(), mut findings)
+    let h1_count = count_open_tags(doc.clone(), "h1")
+    if h1_count != 1u64 {
+        push_finding(mut findings, "heading-h1", "expected exactly 1 <h1>, found ${h1_count}")
+    }
+
+    let (img_count, img_missing_alt, img_missing_dims) = audit_images(doc.clone(), mut findings)
+    let (video_count, video_missing_track) = audit_videos(doc.clone(), mut findings)
+
+    let has_reduced_motion = doc.contains("@media (prefers-reduced-motion: reduce)")
+    if !has_reduced_motion {
+        push_finding(mut findings, "a11y-motion", "missing @media (prefers-reduced-motion: reduce) CSS")
+    }
+
+    let markup_only = strip_tag_block(strip_tag_block(doc.clone(), "script"), "style")
+    let inline_handlers = count_inline_handlers(markup_only.clone(), mut findings)
+    let js_uris = count_javascript_uris(markup_only, mut findings)
+    let unsafe_js = count_unsafe_js(doc.clone(), mut findings)
+    let (ext_violations, inline_blocks) = audit_scripts(doc.clone(), mut findings)
+    let has_seo = check_seo_meta(doc, mut findings)
+
+    let passed = findings.len() == 0u64
+    SiteQaReport {
+        site_slug: site_slug.clone(),
+        passed: passed,
+        metrics: QaMetrics {
+            bytes_total: bytes_total,
+            budget_bytes: budget_bytes,
+            h1_count: h1_count,
+            img_count: img_count,
+            img_missing_alt: img_missing_alt,
+            img_missing_dims: img_missing_dims,
+            video_count: video_count,
+            video_missing_track: video_missing_track,
+            inline_event_handlers: inline_handlers,
+            javascript_uris: js_uris,
+            unsafe_js_calls: unsafe_js,
+            external_script_violations: ext_violations,
+            inline_script_blocks: inline_blocks,
+            has_landmarks: has_landmarks,
+            has_reduced_motion_css: has_reduced_motion,
+            has_seo_meta: has_seo,
+        },
+        findings: findings,
+    }
+}
+
+/// Runs the full QA audit across all five BorderSquirrel sites.
+pub fn verify_all_sites() -> Vec<SiteQaReport> {
+    let budget = initial_budget_bytes()
+    let reports: Vec<SiteQaReport> = []
+    for spec in bsq.web.all_sites() {
+        let html_doc = bsq.web.render_site_html(spec.clone())
+        reports.push(audit_html_document(spec.slug, html_doc, budget))
+    }
+    reports
+}
+
+/// Returns `true` when every report in `reports` passed with zero findings.
+pub fn all_reports_passed(reports: Vec<SiteQaReport>) -> bool {
+    if reports.len() == 0u64 {
+        return false
+    }
+    for r in reports {
+        if !r.passed {
+            return false
+        }
+    }
+    true
+}
+
+/// Formats a single `SiteQaReport` into a compact one-line summary.
+pub fn format_report(report: SiteQaReport) -> str {
+    let status = if report.passed { "PASS" } else { "FAIL" }
+    let m = report.metrics
+    let line = "${status} ${report.site_slug}: ${m.bytes_total}/${m.budget_bytes}B h1=${m.h1_count} img=${m.img_count} video=${m.video_count} findings=${report.findings.len()}"
+    for f in report.findings {
+        line.push(" [${f.check}: ${f.message}]")
+    }
+    line
+}
