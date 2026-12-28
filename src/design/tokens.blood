@@ -1,0 +1,440 @@
+/// Canonical BorderSquirrel Design System tokens in pure Blood 0.0.25.
+///
+/// Single source of truth for Obsidian Noir (`#07080B`), Arterial Crimson (`#E11D48`),
+/// Cherenkov Cyan (`#22D3EE`), Cardiac Telemetry palettes, WCAG AAA contrast invariants,
+/// editorial grotesque + monospace typography, fluid spacing, spring motion curves,
+/// subtle geometric squirrel brand motifs, and portable exports shared across
+/// Jugular WebUI, WASMShark (BloodHeroUI v0.2.0), Pacemaker WebUI, and `*.bordersquirrel.io`.
+namespace bsq.design
+
+/// Canonical sRGB triplet in 0..=255.
+@derive(Copy, Eq)
+pub struct Rgb {
+    pub r: u8
+    pub g: u8
+    pub b: u8
+}
+
+/// Canonical OKLCH perceptual colour coordinate (`l` in 0..=1, `c` >= 0, `h` in 0..360).
+@derive(Copy)
+pub struct Oklch {
+    pub l: f64
+    pub c: f64
+    pub h: f64
+}
+
+/// Role classification for contrast gating and portable theme mapping.
+@derive(Copy, Eq)
+pub enum ColorRole {
+    Surface
+    BorderSubtle
+    BorderUi
+    BodyText
+    AccentBrand
+    AccentUi
+    AccentText
+    TelemetryData
+    TelemetryCritical
+}
+
+/// Canonical design-system colour token with dual OKLCH + hex/sRGB representations.
+pub struct ColorToken {
+    pub name: str
+    pub css_var: str
+    pub oklch: Oklch
+    pub hex: str
+    pub rgb: Rgb
+    pub role: ColorRole
+}
+
+/// Typography token descriptor using fluid `clamp(...)` sizing.
+pub struct TypeScaleToken {
+    pub name: str
+    pub css_var: str
+    pub family_var: str
+    pub size_clamp: str
+    pub line_height: str
+    pub tracking: str
+    pub weight: u64
+    pub tabular_nums: bool
+}
+
+/// Fluid spacing, radius, and layout token descriptor.
+pub struct SpaceToken {
+    pub name: str
+    pub css_var: str
+    pub value: str
+}
+
+/// Spring / cubic-bezier motion token descriptor.
+pub struct MotionToken {
+    pub name: str
+    pub css_var: str
+    pub duration_ms: u64
+    pub curve: str
+    pub reduced_duration_ms: u64
+}
+
+/// Subtle industrial-noir squirrel brand motif specifications (never cartoony).
+pub struct BrandMotif {
+    pub monogram_viewbox: str
+    pub monogram_path: str
+    pub tail_divider_viewbox: str
+    pub tail_divider_path: str
+    pub watermark_opacity: f64
+    pub watermark_tile_px: u64
+    pub tail_flick_deg: f64
+    pub acorn_lift_px: i64
+}
+
+/// Consumer application targets sharing the canonical BorderSquirrel theme.
+@derive(Copy, Eq)
+pub enum ThemeTarget {
+    StaticSite
+    JugularWebUi
+    WasmSharkHeroUi
+    PacemakerWebUi
+}
+
+/// Portable theme descriptor shared across BloodHeroUI v0.2.0 and lightweight WebUIs.
+pub struct PortableTheme {
+    pub id: str
+    pub display_name: str
+    pub version: str
+    pub target: ThemeTarget
+    pub accent_primary: str
+    pub accent_secondary: str
+    pub bg_void: str
+    pub bg_surface: str
+    pub bg_elevated: str
+    pub fg_primary: str
+    pub fg_secondary: str
+    pub fg_muted: str
+    pub border_ui: str
+    pub focus_ring: str
+    pub reduced_motion_required: bool
+}
+
+/// Natural log approximation using range reduction to `[0.5, 1.5]` and atanh series.
+fn approx_ln(x: f64) -> f64 {
+    if x <= 0.0 {
+        return 0.0
+    }
+    let ln2 = 0.6931471805599453
+    let v = x
+    let k: i64 = 0
+    while v > 1.4142135623730951 {
+        v = v * 0.5
+        k += 1
+    }
+    while v < 0.7071067811865476 {
+        v = v * 2.0
+        k -= 1
+    }
+    let y = (v - 1.0) / (v + 1.0)
+    let y2 = y * y
+    let term = y
+    let sum = y
+    for i in 1..14 {
+        term = term * y2
+        let denom = (2 * i + 1).to_f64()
+        sum += term / denom
+    }
+    (k.to_f64() * ln2) + (2.0 * sum)
+}
+
+/// Exponential approximation using range reduction and Maclaurin series.
+fn approx_exp(x: f64) -> f64 {
+    let ln2 = 0.6931471805599453
+    let inv_ln2 = 1.4426950408889634
+    let kf = x * inv_ln2
+    let k: i64 = if kf >= 0.0 { (kf + 0.5).to_i64() } else { (kf - 0.5).to_i64() }
+    let r = x - (k.to_f64() * ln2)
+    let sum = 1.0
+    let term = 1.0
+    for i in 1..16 {
+        term = term * r / i.to_f64()
+        sum += term
+    }
+    let scale: f64 = 1.0
+    if k > 0 {
+        for _ in 0..k {
+            scale = scale * 2.0
+        }
+    } else if k < 0 {
+        let neg_k = 0 - k
+        for _ in 0..neg_k {
+            scale = scale * 0.5
+        }
+    }
+    sum * scale
+}
+
+/// Linearises a single 8-bit sRGB channel per WCAG 2.1 specification.
+pub fn srgb_channel_to_linear(channel: u8) -> f64 {
+    let s = channel.to_f64() / 255.0
+    if s <= 0.04045 {
+        return s / 12.92
+    }
+    approx_exp(2.4 * approx_ln((s + 0.055) / 1.055))
+}
+
+/// Computes WCAG 2.1 relative luminance in `0.0..=1.0`.
+pub fn relative_luminance(rgb: Rgb) -> f64 {
+    let r = srgb_channel_to_linear(rgb.r)
+    let g = srgb_channel_to_linear(rgb.g)
+    let b = srgb_channel_to_linear(rgb.b)
+    (0.2126 * r) + (0.7152 * g) + (0.0722 * b)
+}
+
+/// Computes WCAG 2.1 contrast ratio between two sRGB colours (`1.0..=21.0`).
+pub fn contrast_ratio(a: Rgb, b: Rgb) -> f64 {
+    let la = relative_luminance(a)
+    let lb = relative_luminance(b)
+    let hi = if la >= lb { la } else { lb }
+    let lo = if la >= lb { lb } else { la }
+    (hi + 0.05) / (lo + 0.05)
+}
+
+/// WCAG AAA body text threshold (`>= 7.0:1`).
+pub fn wcag_aaa_body_min() -> f64 {
+    7.0
+}
+
+/// WCAG non-text / UI component and focus ring threshold (`>= 4.5:1`).
+pub fn wcag_ui_min() -> f64 {
+    4.5
+}
+
+/// Formats an OKLCH token into a valid CSS `oklch(L C H)` literal.
+pub fn format_oklch(c: Oklch) -> str {
+    let l_milli = (c.l * 1000.0 + 0.5).to_i64()
+    let c_milli = (c.c * 1000.0 + 0.5).to_i64()
+    let h_tenth = (c.h * 10.0 + 0.5).to_i64()
+    let l_int = l_milli / 1000
+    let l_frac = l_milli % 1000
+    let c_int = c_milli / 1000
+    let c_frac = c_milli % 1000
+    let h_int = h_tenth / 10
+    let h_frac = h_tenth % 10
+    "oklch(${l_int}.${pad3(l_frac)} ${c_int}.${pad3(c_frac)} ${h_int}.${h_frac})"
+}
+
+fn pad3(n: i64) -> str {
+    if n < 10 {
+        return "00${n}"
+    }
+    if n < 100 {
+        return "0${n}"
+    }
+    "${n}"
+}
+
+fn color(
+    name: str,
+    css_var: str,
+    l: f64,
+    c: f64,
+    h: f64,
+    hex: str,
+    r: u8,
+    g: u8,
+    b: u8,
+    role: ColorRole,
+) -> ColorToken {
+    ColorToken {
+        name: name.clone(),
+        css_var: css_var.clone(),
+        oklch: Oklch { l: l, c: c, h: h },
+        hex: hex.clone(),
+        rgb: Rgb { r: r, g: g, b: b },
+        role: role,
+    }
+}
+
+/// Obsidian Noir surface & border tokens rooted at `#07080B`.
+pub fn obsidian_palette() -> Vec<ColorToken> {
+    [
+        color("obsidian-void", "--bsq-surface-void", 0.135, 0.007, 269.0, "#07080B", 7, 8, 11, .Surface),
+        color("obsidian-base", "--bsq-surface-base", 0.159, 0.011, 268.0, "#0B0D12", 11, 13, 18, .Surface),
+        color("obsidian-surface", "--bsq-surface-card", 0.192, 0.017, 268.7, "#11141C", 17, 20, 28, .Surface),
+        color("obsidian-elevated", "--bsq-surface-elevated", 0.223, 0.022, 269.0, "#171B26", 23, 27, 38, .Surface),
+        color("obsidian-overlay", "--bsq-surface-overlay", 0.258, 0.027, 269.2, "#1E2331", 30, 35, 49, .Surface),
+        color("border-subtle", "--bsq-border-subtle", 0.298, 0.031, 266.2, "#262D3D", 38, 45, 61, .BorderSubtle),
+        color("border-ui", "--bsq-border-ui", 0.618, 0.041, 268.6, "#7B859F", 123, 133, 159, .BorderUi),
+        color("border-strong", "--bsq-border-strong", 0.667, 0.039, 268.1, "#8A94AD", 138, 148, 173, .BorderUi),
+        color("text-primary", "--bsq-text-primary", 0.973, 0.006, 264.5, "#F4F6FA", 244, 246, 250, .BodyText),
+        color("text-secondary", "--bsq-text-secondary", 0.856, 0.021, 264.5, "#C9D0DE", 201, 208, 222, .BodyText),
+        color("text-muted", "--bsq-text-muted", 0.730, 0.031, 264.4, "#9EA8BC", 158, 168, 188, .BodyText),
+    ]
+}
+
+/// Arterial Crimson (`#E11D48`) & Cherenkov Cyan (`#22D3EE`) brand accent palettes.
+pub fn accent_palette() -> Vec<ColorToken> {
+    [
+        color("crimson-core", "--bsq-crimson-core", 0.586, 0.222, 17.6, "#E11D48", 225, 29, 72, .AccentBrand),
+        color("crimson-action", "--bsq-crimson-action", 0.514, 0.198, 16.9, "#BE123C", 190, 18, 60, .AccentBrand),
+        color("crimson-ui", "--bsq-crimson-ui", 0.645, 0.215, 16.4, "#F43F5E", 244, 63, 94, .AccentUi),
+        color("crimson-text", "--bsq-crimson-text", 0.775, 0.136, 9.3, "#FF8FA3", 255, 143, 163, .AccentText),
+        color("crimson-deep", "--bsq-crimson-deep", 0.455, 0.171, 13.7, "#9F1239", 159, 18, 57, .AccentBrand),
+        color("cyan-core", "--bsq-cyan-core", 0.797, 0.134, 211.5, "#22D3EE", 34, 211, 238, .AccentText),
+        color("cyan-bright", "--bsq-cyan-bright", 0.865, 0.115, 207.1, "#67E8F9", 103, 232, 249, .AccentText),
+        color("cyan-deep", "--bsq-cyan-deep", 0.609, 0.111, 221.7, "#0891B2", 8, 145, 178, .AccentUi),
+    ]
+}
+
+/// Cardiac Telemetry palette for Pacemaker metrics, Jugular pipelines, and WASMShark traces.
+pub fn telemetry_palette() -> Vec<ColorToken> {
+    [
+        color("telemetry-systolic", "--bsq-tel-systolic", 0.775, 0.136, 9.3, "#FF8FA3", 255, 143, 163, .TelemetryData),
+        color("telemetry-diastolic", "--bsq-tel-diastolic", 0.785, 0.104, 274.7, "#A5B4FC", 165, 180, 252, .TelemetryData),
+        color("telemetry-sinus", "--bsq-tel-sinus", 0.797, 0.134, 211.5, "#22D3EE", 34, 211, 238, .TelemetryData),
+        color("telemetry-pacing", "--bsq-tel-pacing", 0.773, 0.153, 163.2, "#34D399", 52, 211, 153, .TelemetryData),
+        color("telemetry-arrhythmia", "--bsq-tel-arrhythmia", 0.837, 0.164, 84.4, "#FBBF24", 251, 191, 36, .TelemetryData),
+        color("telemetry-flatline", "--bsq-tel-flatline", 0.645, 0.215, 16.4, "#F43F5E", 244, 63, 94, .TelemetryCritical),
+    ]
+}
+
+/// Combined canonical BorderSquirrel colour palette.
+pub fn all_colors() -> Vec<ColorToken> {
+    let out: Vec<ColorToken> = []
+    for t in obsidian_palette() {
+        out.push(t.clone())
+    }
+    for t in accent_palette() {
+        out.push(t.clone())
+    }
+    for t in telemetry_palette() {
+        out.push(t.clone())
+    }
+    out
+}
+
+/// Editorial grotesque + precision monospace font stacks.
+pub fn font_sans_stack() -> str {
+    "\"Space Grotesk\", \"Inter\", \"Helvetica Neue\", system-ui, -apple-system, sans-serif"
+}
+
+/// Monospace telemetry & code stack.
+pub fn font_mono_stack() -> str {
+    "\"JetBrains Mono\", \"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace"
+}
+
+/// Fluid editorial grotesque + mono type scale.
+pub fn type_scale() -> Vec<TypeScaleToken> {
+    [
+        TypeScaleToken { name: "display-hero", css_var: "--bsq-type-hero", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(2.5rem, 6vw, 5.25rem)", line_height: "0.98", tracking: "-0.035em", weight: 700, tabular_nums: false },
+        TypeScaleToken { name: "display-section", css_var: "--bsq-type-section", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(1.75rem, 3.6vw, 3rem)", line_height: "1.06", tracking: "-0.025em", weight: 600, tabular_nums: false },
+        TypeScaleToken { name: "heading", css_var: "--bsq-type-heading", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(1.25rem, 2vw, 1.625rem)", line_height: "1.2", tracking: "-0.015em", weight: 600, tabular_nums: false },
+        TypeScaleToken { name: "body", css_var: "--bsq-type-body", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(1rem, 1.05vw, 1.125rem)", line_height: "1.6", tracking: "0em", weight: 400, tabular_nums: false },
+        TypeScaleToken { name: "label-ui", css_var: "--bsq-type-label", family_var: "var(--bsq-font-mono)", size_clamp: "0.8125rem", line_height: "1.35", tracking: "0.06em", weight: 500, tabular_nums: true },
+        TypeScaleToken { name: "telemetry", css_var: "--bsq-type-telemetry", family_var: "var(--bsq-font-mono)", size_clamp: "clamp(1.125rem, 1.8vw, 1.5rem)", line_height: "1.1", tracking: "-0.02em", weight: 600, tabular_nums: true },
+        TypeScaleToken { name: "micro", css_var: "--bsq-type-micro", family_var: "var(--bsq-font-mono)", size_clamp: "0.75rem", line_height: "1.3", tracking: "0.08em", weight: 500, tabular_nums: true },
+    ]
+}
+
+/// Fluid spacing, layout, and radius tokens on a 4px architectural grid.
+pub fn spacing_scale() -> Vec<SpaceToken> {
+    [
+        SpaceToken { name: "space-1", css_var: "--bsq-space-1", value: "0.25rem" },
+        SpaceToken { name: "space-2", css_var: "--bsq-space-2", value: "0.5rem" },
+        SpaceToken { name: "space-3", css_var: "--bsq-space-3", value: "0.75rem" },
+        SpaceToken { name: "space-4", css_var: "--bsq-space-4", value: "1rem" },
+        SpaceToken { name: "space-6", css_var: "--bsq-space-6", value: "1.5rem" },
+        SpaceToken { name: "space-8", css_var: "--bsq-space-8", value: "2rem" },
+        SpaceToken { name: "space-12", css_var: "--bsq-space-12", value: "3rem" },
+        SpaceToken { name: "gutter", css_var: "--bsq-gutter", value: "clamp(1rem, 3vw, 2.5rem)" },
+        SpaceToken { name: "section-y", css_var: "--bsq-section-y", value: "clamp(3rem, 7vw, 6.5rem)" },
+        SpaceToken { name: "container-max", css_var: "--bsq-container-max", value: "80rem" },
+        SpaceToken { name: "radius-xs", css_var: "--bsq-radius-xs", value: "0.25rem" },
+        SpaceToken { name: "radius-sm", css_var: "--bsq-radius-sm", value: "0.5rem" },
+        SpaceToken { name: "radius-md", css_var: "--bsq-radius-md", value: "0.875rem" },
+        SpaceToken { name: "radius-pill", css_var: "--bsq-radius-pill", value: "9999px" },
+    ]
+}
+
+/// Spring and bezier motion tokens (all paired with zero-duration reduced-motion fallbacks).
+pub fn motion_scale() -> Vec<MotionToken> {
+    [
+        MotionToken { name: "snappy", css_var: "--bsq-motion-snappy", duration_ms: 140, curve: "cubic-bezier(0.22, 1, 0.36, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "tail-flick", css_var: "--bsq-motion-tail-flick", duration_ms: 240, curve: "cubic-bezier(0.34, 1.56, 0.64, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "acorn-press", css_var: "--bsq-motion-acorn", duration_ms: 120, curve: "cubic-bezier(0.2, 0.8, 0.2, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "telemetry-sweep", css_var: "--bsq-motion-sweep", duration_ms: 360, curve: "cubic-bezier(0.16, 1, 0.3, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "panel-reveal", css_var: "--bsq-motion-reveal", duration_ms: 420, curve: "cubic-bezier(0.19, 1, 0.22, 1)", reduced_duration_ms: 0 },
+    ]
+}
+
+/// Subtle geometric squirrel brand motif tokens (industrial-noir, 4% watermark opacity).
+pub fn brand_motif() -> BrandMotif {
+    BrandMotif {
+        monogram_viewbox: "0 0 24 24",
+        monogram_path: "M5 19c0-5 2.2-9.5 6.8-11.2 1.8-.7 3.7-.3 4.8.9l1.4-2.1 1.2.9-.8 2.4c.9 1 1.2 2.4.7 3.7-.5 1.2-1.7 2-3 2h-1.8c-1.1 0-2 .9-2 2v1.4H5zm5.2-6.8c-2 1.2-3 3-3.2 4.8h3.4c.5-1.5 1.6-2.7 3.2-3.2-1-.6-2.2-1-3.4-1.6z",
+        tail_divider_viewbox: "0 0 240 16",
+        tail_divider_path: "M0 12h104c10 0 12-9 20-9s10 9 20 9h96",
+        watermark_opacity: 0.04,
+        watermark_tile_px: 192,
+        tail_flick_deg: 2.0,
+        acorn_lift_px: 1,
+    }
+}
+
+/// Returns the canonical portable theme descriptor for a target consumer application.
+pub fn portable_theme(target: ThemeTarget) -> PortableTheme {
+    let id = match target {
+        .StaticSite => "bordersquirrel-static-noir",
+        .JugularWebUi => "jugular-webui-noir",
+        .WasmSharkHeroUi => "wasmshark-bloodheroui-v020",
+        .PacemakerWebUi => "pacemaker-webui-noir",
+    }
+    let name = match target {
+        .StaticSite => "BorderSquirrel Obsidian Noir",
+        .JugularWebUi => "Jugular Autonomous Factory Noir",
+        .WasmSharkHeroUi => "WASMShark BloodHeroUI v0.2.0 Noir",
+        .PacemakerWebUi => "Pacemaker Cardiac Telemetry Noir",
+    }
+    let secondary = match target {
+        .PacemakerWebUi => "#34D399",
+        _ => "#22D3EE",
+    }
+    PortableTheme {
+        id: id,
+        display_name: name,
+        version: "0.1.0",
+        target: target,
+        accent_primary: "#E11D48",
+        accent_secondary: secondary,
+        bg_void: "#07080B",
+        bg_surface: "#11141C",
+        bg_elevated: "#171B26",
+        fg_primary: "#F4F6FA",
+        fg_secondary: "#C9D0DE",
+        fg_muted: "#9EA8BC",
+        border_ui: "#7B859F",
+        focus_ring: "#22D3EE",
+        reduced_motion_required: true,
+    }
+}
+
+/// Verifies every body-text and accent-text token meets WCAG AAA (`>= 7.0:1`) and
+/// every UI-border / UI-accent token meets `>= 4.5:1` against `#07080B` and `#11141C`.
+pub fn audit_contrast_ok() -> bool {
+    let void_rgb = Rgb { r: 7, g: 8, b: 11 }
+    let surface_rgb = Rgb { r: 17, g: 20, b: 28 }
+    for t in all_colors() {
+        let cv = contrast_ratio(t.rgb, void_rgb)
+        let cs = contrast_ratio(t.rgb, surface_rgb)
+        let min_req = match t.role {
+            .BodyText => wcag_aaa_body_min(),
+            .AccentText => wcag_aaa_body_min(),
+            .TelemetryData => wcag_aaa_body_min(),
+            .BorderUi => wcag_ui_min(),
+            .AccentUi => wcag_ui_min(),
+            .TelemetryCritical => wcag_ui_min(),
+            _ => 0.0,
+        }
+        if min_req > 0.0 && (cv < min_req || cs < min_req) {
+            return false
+        }
+    }
+    true
+}

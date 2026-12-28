@@ -1,0 +1,74 @@
+/// Deterministic unit tests for the canonical BorderSquirrel Design System tokens and exports.
+namespace bsq.design
+
+test "obsidian noir and core brand hex tokens match specification" {
+    let obs = obsidian_palette()
+    assert(obs[0].hex == "#07080B")
+    assert(obs[0].css_var == "--bsq-surface-void")
+
+    let acc = accent_palette()
+    assert(acc[0].hex == "#E11D48")
+    assert(acc[5].hex == "#22D3EE")
+
+    let tel = telemetry_palette()
+    assert(tel.len() == 6)
+}
+
+test "wcag aaa body and ui contrast invariants pass across obsidian surfaces" {
+    assert(audit_contrast_ok())
+    let void_rgb = Rgb { r: 7, g: 8, b: 11 }
+    let primary_rgb = Rgb { r: 244, g: 246, b: 250 }
+    let ratio = contrast_ratio(primary_rgb, void_rgb)
+    assert(ratio > 18.0)
+    assert(ratio < 19.0)
+}
+
+test "oklch formatting emits valid css syntax" {
+    let s = format_oklch(Oklch { l: 0.135, c: 0.007, h: 269.0 })
+    assert(s == "oklch(0.135 0.007 269.0)")
+}
+
+test "subtle squirrel brand motifs stay refined and within 3-6% watermark opacity" {
+    let m = brand_motif()
+    assert(m.watermark_opacity >= 0.03)
+    assert(m.watermark_opacity <= 0.06)
+    assert(m.tail_flick_deg > 0.0 && m.tail_flick_deg <= 3.0)
+    assert(m.acorn_lift_px == 1)
+
+    let mono = render_monogram_svg("bsq-monogram", "BorderSquirrel")
+    assert(mono.contains("viewBox=\"0 0 24 24\""))
+    assert(mono.contains("aria-label=\"BorderSquirrel\""))
+
+    let div = render_tail_divider_svg()
+    assert(div.contains("bsq-tail-divider"))
+}
+
+test "stylesheet includes oklch tokens, motif styles, and mandatory reduced-motion media query" {
+    let css = render_stylesheet()
+    assert(css.contains("--bsq-surface-void: oklch(0.135 0.007 269.0);"))
+    assert(css.contains("--bsq-crimson-core-hex: #E11D48;"))
+    assert(css.contains("--bsq-cyan-core-hex: #22D3EE;"))
+    assert(css.contains(".bsq-watermark-obsidian"))
+    assert(css.contains(".bsq-acorn-action"))
+    assert(css.contains("@media (prefers-reduced-motion: reduce)"))
+    assert(css.contains("transition-duration: 0.01ms !important;"))
+}
+
+test "portable theme exports cover jugular, wasmshark bloodheroui, pacemaker, and static sites" {
+    let j = export_theme_json(.JugularWebUi)
+    assert(j.contains("jugular-webui-noir"))
+    assert(j.contains("#07080B"))
+    assert(j.contains("#E11D48"))
+
+    let w = export_blood_hero_theme(.WasmSharkHeroUi)
+    assert(w.contains("wasmshark-bloodheroui-v020"))
+    assert(w.contains("respect_reduced_motion: true"))
+
+    let p = export_theme_json(.PacemakerWebUi)
+    assert(p.contains("pacemaker-webui-noir"))
+    assert(p.contains("#34D399"))
+
+    let s = portable_theme(.StaticSite)
+    assert(s.reduced_motion_required)
+    assert(s.bg_void == "#07080B")
+}

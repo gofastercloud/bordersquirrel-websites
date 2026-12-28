@@ -1,0 +1,157 @@
+/// BorderSquirrel Design System CSS, BloodHeroUI v0.2.0, and JSON exporters.
+///
+/// Emits deterministic, static-first stylesheets featuring OKLCH custom properties,
+/// mandatory `prefers-reduced-motion: reduce` overrides, subtle geometric squirrel
+/// brand motifs (monogram mark, tail-curve divider, 4% obsidian watermark texture,
+/// tactile acorn/tail-flick micro-interactions), and portable theme bundles shared
+/// across Jugular WebUI, WASMShark (BloodHeroUI v0.2.0), and Pacemaker WebUI.
+namespace bsq.design
+
+/// Generates the canonical `:root` CSS custom properties block.
+pub fn render_css_variables() -> str {
+    let out = ":root {\n"
+    out.push("  color-scheme: dark;\n")
+    out.push("  --bsq-font-sans: ${font_sans_stack()};\n")
+    out.push("  --bsq-font-mono: ${font_mono_stack()};\n")
+    for t in all_colors() {
+        out.push("  ${t.css_var}: ${format_oklch(t.oklch)};\n")
+        out.push("  ${t.css_var}-hex: ${t.hex};\n")
+    }
+    for ts in type_scale() {
+        out.push("  ${ts.css_var}: ${ts.size_clamp};\n")
+        out.push("  ${ts.css_var}-lh: ${ts.line_height};\n")
+        out.push("  ${ts.css_var}-tracking: ${ts.tracking};\n")
+    }
+    for sp in spacing_scale() {
+        out.push("  ${sp.css_var}: ${sp.value};\n")
+    }
+    for m in motion_scale() {
+        out.push("  ${m.css_var}: ${m.duration_ms}ms ${m.curve};\n")
+    }
+    let motif = brand_motif()
+    out.push("  --bsq-watermark-opacity: ${motif.watermark_opacity};\n")
+    out.push("  --bsq-watermark-tile: ${motif.watermark_tile_px}px;\n")
+    out.push("  --bsq-tail-flick-deg: ${motif.tail_flick_deg}deg;\n")
+    out.push("  --bsq-acorn-lift: -${motif.acorn_lift_px}px;\n")
+    out.push("  --bsq-focus-ring: 0 0 0 2px var(--bsq-surface-void), 0 0 0 4px var(--bsq-cyan-core);\n")
+    out.push("  --bsq-glow-crimson: 0 0 28px color-mix(in oklch, var(--bsq-crimson-core) 28%, transparent);\n")
+    out.push("  --bsq-glow-cyan: 0 0 28px color-mix(in oklch, var(--bsq-cyan-core) 22%, transparent);\n")
+    out.push("}\n")
+    out
+}
+
+/// Generates base surface, editorial typography, and keyboard focus rules.
+pub fn render_base_css() -> str {
+    let out = "*, *::before, *::after { box-sizing: border-box; }\n"
+    out.push("html { background: var(--bsq-surface-void); color: var(--bsq-text-primary); font-family: var(--bsq-font-sans); }\n")
+    out.push("body { margin: 0; font-size: var(--bsq-type-body); line-height: var(--bsq-type-body-lh); background: var(--bsq-surface-void); }\n")
+    out.push("code, pre, .bsq-mono { font-family: var(--bsq-font-mono); font-variant-numeric: tabular-nums; }\n")
+    out.push(".bsq-telemetry { font-family: var(--bsq-font-mono); font-size: var(--bsq-type-telemetry); line-height: var(--bsq-type-telemetry-lh); letter-spacing: var(--bsq-type-telemetry-tracking); font-variant-numeric: tabular-nums; }\n")
+    out.push(".bsq-display { font-size: var(--bsq-type-hero); line-height: var(--bsq-type-hero-lh); letter-spacing: var(--bsq-type-hero-tracking); font-weight: 700; margin: 0; }\n")
+    out.push(".bsq-container { width: 100%; max-width: var(--bsq-container-max); margin-inline: auto; padding-inline: var(--bsq-gutter); }\n")
+    out.push(":focus-visible { outline: none; box-shadow: var(--bsq-focus-ring); }\n")
+    out
+}
+
+/// Generates subtle industrial-noir squirrel brand motif styles and tactile micro-interactions.
+pub fn render_motif_css() -> str {
+    let out = ".bsq-watermark-obsidian {\n"
+    out.push("  position: relative;\n")
+    out.push("  isolation: isolate;\n")
+    out.push("}\n")
+    out.push(".bsq-watermark-obsidian::before {\n")
+    out.push("  content: \"\";\n")
+    out.push("  position: fixed;\n")
+    out.push("  inset: 0;\n")
+    out.push("  pointer-events: none;\n")
+    out.push("  z-index: -1;\n")
+    out.push("  opacity: var(--bsq-watermark-opacity);\n")
+    out.push("  background-image: radial-gradient(circle at 20% 25%, var(--bsq-text-primary) 0.75px, transparent 1px), linear-gradient(135deg, transparent 48%, var(--bsq-border-ui) 49%, transparent 51%);\n")
+    out.push("  background-size: var(--bsq-watermark-tile) var(--bsq-watermark-tile);\n")
+    out.push("}\n")
+    out.push(".bsq-monogram { width: 1.5rem; height: 1.5rem; color: currentColor; flex-shrink: 0; transition: transform var(--bsq-motion-tail-flick), color var(--bsq-motion-snappy); transform-origin: 35% 80%; }\n")
+    out.push(".bsq-monogram:hover, a:focus-visible .bsq-monogram { transform: rotate(calc(var(--bsq-tail-flick-deg) * -1)) translateY(var(--bsq-acorn-lift)); color: var(--bsq-cyan-core); }\n")
+    out.push(".bsq-tail-divider { display: block; width: 100%; max-width: 15rem; height: 1rem; color: var(--bsq-border-ui); margin-block: var(--bsq-space-6); }\n")
+    out.push(".bsq-acorn-action { transition: transform var(--bsq-motion-acorn), border-color var(--bsq-motion-snappy), box-shadow var(--bsq-motion-snappy); }\n")
+    out.push(".bsq-acorn-action:hover { transform: translateY(var(--bsq-acorn-lift)); border-color: var(--bsq-crimson-ui); box-shadow: var(--bsq-glow-crimson); }\n")
+    out.push(".bsq-acorn-action:active { transform: translateY(0); }\n")
+    out
+}
+
+/// Generates mandatory `prefers-reduced-motion: reduce` safety overrides.
+pub fn render_reduced_motion_css() -> str {
+    let out = "@media (prefers-reduced-motion: reduce) {\n"
+    out.push("  *, *::before, *::after {\n")
+    out.push("    animation-duration: 0.01ms !important;\n")
+    out.push("    animation-iteration-count: 1 !important;\n")
+    out.push("    transition-duration: 0.01ms !important;\n")
+    out.push("    scroll-behavior: auto !important;\n")
+    out.push("  }\n")
+    out.push("  .bsq-monogram:hover, a:focus-visible .bsq-monogram, .bsq-acorn-action:hover { transform: none !important; }\n")
+    out.push("}\n")
+    out
+}
+
+/// Renders the complete canonical BorderSquirrel Design System stylesheet.
+pub fn render_stylesheet() -> str {
+    let out = "/* BorderSquirrel Design System — Canonical Pure-Blood 0.0.25 Stylesheet */\n"
+    out.push(render_css_variables())
+    out.push(render_base_css())
+    out.push(render_motif_css())
+    out.push(render_reduced_motion_css())
+    out
+}
+
+/// Renders the minimalist geometric squirrel silhouette monogram as an inline SVG mark.
+pub fn render_monogram_svg(class_name: str, label: str) -> str {
+    let motif = brand_motif()
+    "<svg class=\"${class_name}\" viewBox=\"${motif.monogram_viewbox}\" fill=\"currentColor\" role=\"img\" aria-label=\"${label}\"><path d=\"${motif.monogram_path}\"/></svg>"
+}
+
+/// Renders the subtle single-curve tail accent divider SVG.
+pub fn render_tail_divider_svg() -> str {
+    let motif = brand_motif()
+    "<svg class=\"bsq-tail-divider\" viewBox=\"${motif.tail_divider_viewbox}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" aria-hidden=\"true\"><path d=\"${motif.tail_divider_path}\"/></svg>"
+}
+
+/// Exports a portable JSON theme token bundle for Jugular WebUI, WASMShark, and Pacemaker.
+pub fn export_theme_json(target: ThemeTarget) -> str {
+    let t = portable_theme(target)
+    let motif = brand_motif()
+    let out = "{"
+    out.push("\"id\":\"${t.id}\",")
+    out.push("\"name\":\"${t.display_name}\",")
+    out.push("\"version\":\"${t.version}\",")
+    out.push("\"accentPrimary\":\"${t.accent_primary}\",")
+    out.push("\"accentSecondary\":\"${t.accent_secondary}\",")
+    out.push("\"surfaces\":{\"void\":\"${t.bg_void}\",\"card\":\"${t.bg_surface}\",\"elevated\":\"${t.bg_elevated}\"},")
+    out.push("\"foreground\":{\"primary\":\"${t.fg_primary}\",\"secondary\":\"${t.fg_secondary}\",\"muted\":\"${t.fg_muted}\"},")
+    out.push("\"borderUi\":\"${t.border_ui}\",")
+    out.push("\"focusRing\":\"${t.focus_ring}\",")
+    out.push("\"reducedMotionRequired\":true,")
+    out.push("\"watermarkOpacity\":${motif.watermark_opacity},")
+    out.push("\"wcagAaaBodyMin\":${wcag_aaa_body_min()},")
+    out.push("\"wcagUiMin\":${wcag_ui_min()}")
+    out.push("}")
+    out
+}
+
+/// Exports a BloodHeroUI v0.2.0 compatible descriptor snippet for WASMShark and sibling UIs.
+pub fn export_blood_hero_theme(target: ThemeTarget) -> str {
+    let t = portable_theme(target)
+    let out = "HeroTheme {\n"
+    out.push("  id: \"${t.id}\"\n")
+    out.push("  bg_canvas: \"${t.bg_void}\"\n")
+    out.push("  bg_surface: \"${t.bg_surface}\"\n")
+    out.push("  bg_elevated: \"${t.bg_elevated}\"\n")
+    out.push("  fg_primary: \"${t.fg_primary}\"\n")
+    out.push("  fg_secondary: \"${t.fg_secondary}\"\n")
+    out.push("  fg_muted: \"${t.fg_muted}\"\n")
+    out.push("  accent_primary: \"${t.accent_primary}\"\n")
+    out.push("  accent_secondary: \"${t.accent_secondary}\"\n")
+    out.push("  border_ui: \"${t.border_ui}\"\n")
+    out.push("  focus_ring: \"${t.focus_ring}\"\n")
+    out.push("  respect_reduced_motion: true\n")
+    out.push("}\n")
+    out
+}
