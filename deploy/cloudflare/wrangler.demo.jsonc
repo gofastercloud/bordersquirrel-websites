@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for demo.bordersquirrel.io
+{
+  "name": "bordersquirrel-demo",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/demo",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "demo.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+/// Deterministic tests for the pure-Blood multi-site static generator (`bsq.web`).
+namespace bsq.web
+
+test "all_sites lists all five bordersquirrel properties with unique slugs" {
+    let sites = all_sites()
+    assert(sites.len() == 5u64)
+    assert(site_count() == sites.len())
+    let seen = Set.new<str>()
+    for spec in sites {
+        assert(seen.insert(spec.slug.clone()))
+        assert(spec.canonical_url.starts_with("https://"))
+        assert(spec.hero_assets.len() > 0u64)
+    }
+}
+
+test "robots.txt and sitemap.xml include canonical hostnames" {
+    for spec in all_sites() {
+        let robots = render_robots_txt(spec.clone())
+        assert(robots.contains("User-agent: *"))
+        assert(robots.contains("Allow: /"))
+        assert(robots.contains("Sitemap: https://${spec.hostname}/sitemap.xml"))
+
+        let sitemap = render_sitemap_xml(spec.clone())
+        assert(sitemap.contains("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"))
+        assert(sitemap.contains("<loc>${spec.canonical_url}</loc>"))
+    }
+}
+
+test "ensure_opengraph_meta injects missing tags without duplicating existing ones" {
+    let hub_spec = all_sites()[0]
+    let bare = "<!doctype html><html><head><title>Hub</title></head><body></body></html>"
+    let enriched = ensure_opengraph_meta(bare, hub_spec.clone())
+    assert(enriched.contains("property=\"og:title\""))
+    assert(enriched.contains("property=\"og:description\""))
+    assert(enriched.contains("property=\"og:url\""))
+    assert(enriched.contains("property=\"og:image\""))
+    assert(enriched.contains("name=\"twitter:card\""))
+
+    let twice = ensure_opengraph_meta(enriched.clone(), hub_spec)
+    assert(twice == enriched)
+}
+
+test "render_site_html emits OpenGraph meta for every site" {
+    for spec in all_sites() {
+        let doc = render_site_html(spec)
+        assert(doc.contains("<!DOCTYPE html>") || doc.contains("<!doctype html>"))
+        assert(doc.contains("property=\"og:title\""))
+        assert(doc.contains("property=\"og:url\""))
+        assert(doc.contains("property=\"og:image\""))
+    }
+}
+
+test "build_all_sites writes index, robots, sitemap, _headers, and hero assets" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("assets/hero")?
+        std.sys.Fs.make_dir_all("deploy/cloudflare")?
+        std.sys.write_text("deploy/cloudflare/_headers", "/*\n  X-Content-Type-Options: nosniff\n")?
+        for spec in all_sites() {
+            for asset in spec.hero_assets {
+                let src = std.path.join("assets/hero", asset)
+                std.sys.write_text(src, "jpeg-fixture")?
+            }
+        }
+
+        let summary = build_all_sites("dist", "assets", "deploy/cloudflare/_headers", "")?
+        assert(summary.sites_built == 5u64)
+        assert(summary.headers_written == 5u64)
+        assert(summary.assets_copied == 9u64)
+
+        for spec in all_sites() {
+            let site_dir = std.path.join("dist", spec.slug.clone())
+            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "index.html"))?)
+            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "robots.txt"))?)
+            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "sitemap.xml"))?)
+            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "_headers"))?)
+            for asset in spec.hero_assets {
+                let p = std.path.join(std.path.join(std.path.join(site_dir.clone(), "assets"), "hero"), asset)
+                assert(std.sys.Fs.exists(p)?)
+            }
+        }
+    }
+}
+
+test "build_all_sites filters to a single site slug" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("assets/hero")?
+        std.sys.write_text("assets/hero/jugular_poster.jpg", "jpeg-fixture")?
+        let summary = build_all_sites("dist", "assets", "", "jugular")?
+        assert(summary.sites_built == 1u64)
+        assert(summary.assets_copied == 1u64)
+        assert(summary.headers_written == 0u64)
+        assert(std.sys.Fs.exists("dist/jugular/index.html")?)
+    }
+}

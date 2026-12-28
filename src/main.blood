@@ -1,13 +1,228 @@
-/// Entrypoint for the BorderSquirrel Websites pure-Blood static + WASM site builder.
+/// Pure-Blood 0.0.25 multi-site static generator CLI for `*.bordersquirrel.io`.
+///
+/// Emits `dist/{hub,jugular,pacemaker,wasmshark,demo}/` with pre-rendered HTML5,
+/// OpenGraph metadata, `robots.txt`, `sitemap.xml`, staged hero assets, and
+/// Cloudflare `_headers` rules.
 namespace bsq.web
 
+/// Build metadata for a single BorderSquirrel web property.
+pub struct SiteBuildSpec {
+    pub slug: str
+    pub hostname: str
+    pub canonical_url: str
+    pub og_title: str
+    pub og_description: str
+    pub og_image_path: str
+    pub hero_assets: Vec<str>
+}
+
+/// Summary counts returned after building one or more sites.
+pub struct BuildSummary {
+    pub sites_built: u64
+    pub assets_copied: u64
+    pub headers_written: u64
+}
+
+/// Returns the canonical build specification for all five BorderSquirrel sites.
+pub fn all_sites() -> Vec<SiteBuildSpec> {
+    [
+        SiteBuildSpec {
+            slug: "hub",
+            hostname: "bordersquirrel.io",
+            canonical_url: "https://bordersquirrel.io/",
+            og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder",
+            og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.",
+            og_image_path: "/assets/hero/hub_hero.jpg",
+            hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"],
+        },
+        SiteBuildSpec {
+            slug: "jugular",
+            hostname: "jugular.bordersquirrel.io",
+            canonical_url: "https://jugular.bordersquirrel.io/",
+            og_title: "Jugular — Autonomous Software Factory in Pure Blood",
+            og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.",
+            og_image_path: "/assets/hero/jugular_poster.jpg",
+            hero_assets: ["jugular_poster.jpg"],
+        },
+        SiteBuildSpec {
+            slug: "pacemaker",
+            hostname: "pacemaker.bordersquirrel.io",
+            canonical_url: "https://pacemaker.bordersquirrel.io/",
+            og_title: "Pacemaker — AI-First Metrics Engine in Pure Blood",
+            og_description: "348M/s in-process ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.",
+            og_image_path: "/assets/hero/pacemaker_poster.jpg",
+            hero_assets: ["pacemaker_poster.jpg"],
+        },
+        SiteBuildSpec {
+            slug: "wasmshark",
+            hostname: "wasmshark.bordersquirrel.io",
+            canonical_url: "https://wasmshark.bordersquirrel.io/",
+            og_title: "WASMShark — Local Packet Forensics in Pure Blood WASM",
+            og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local SSLKEYLOGFILE decryption, and loopback Ollama triage.",
+            og_image_path: "/assets/hero/wasmshark_poster.jpg",
+            hero_assets: ["wasmshark_poster.jpg"],
+        },
+        SiteBuildSpec {
+            slug: "demo",
+            hostname: "demo.bordersquirrel.io",
+            canonical_url: "https://demo.bordersquirrel.io/",
+            og_title: "blood.demo — Scripted Product Demos in Pure Blood",
+            og_description: "Optical prism cinema studio combining bloodcap, bloodwright, and bloodshot with Two-Stage Fast Authoring and Multimodal Visual QA.",
+            og_image_path: "/assets/hero/demo_studio_hero.jpg",
+            hero_assets: [
+                "demo_studio_hero.jpg",
+                "jugular_poster.jpg",
+                "pacemaker_poster.jpg",
+                "wasmshark_poster.jpg",
+            ],
+        },
+    ]
+}
+
+/// Returns the number of BorderSquirrel web properties managed by the builder.
 pub fn site_count() -> u64 {
-    5u64
+    all_sites().len()
+}
+
+/// Injects OpenGraph and Twitter Card meta tags when a page does not already emit them.
+pub fn ensure_opengraph_meta(html_doc: str, spec: SiteBuildSpec) -> str {
+    if html_doc.contains("property=\"og:title\"") {
+        return html_doc.clone()
+    }
+    let img_url = "https://${spec.hostname}${spec.og_image_path}"
+    let meta = "<meta property=\"og:type\" content=\"website\">\n"
+    meta.push("<meta property=\"og:site_name\" content=\"BorderSquirrel\">\n")
+    meta.push("<meta property=\"og:locale\" content=\"en_AU\">\n")
+    meta.push("<meta property=\"og:title\" content=\"${spec.og_title}\">\n")
+    meta.push("<meta property=\"og:description\" content=\"${spec.og_description}\">\n")
+    meta.push("<meta property=\"og:url\" content=\"${spec.canonical_url}\">\n")
+    meta.push("<meta property=\"og:image\" content=\"${img_url}\">\n")
+    meta.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
+    meta.push("<meta name=\"twitter:title\" content=\"${spec.og_title}\">\n")
+    meta.push("<meta name=\"twitter:description\" content=\"${spec.og_description}\">\n")
+    meta.push("<meta name=\"twitter:image\" content=\"${img_url}\">\n")
+    html_doc.replace("</head>", "${meta}</head>")
+}
+
+/// Renders the static HTML5 document for a given site slug with OpenGraph tags guaranteed.
+pub fn render_site_html(spec: SiteBuildSpec) -> str {
+    let raw = match spec.slug {
+        "hub" => bsq.sites.hub.render_hub_page().into_str(),
+        "jugular" => bsq.sites.jugular.render_jugular_page().into_str(),
+        "pacemaker" => bsq.sites.pacemaker.render_pacemaker_page().into_str(),
+        "wasmshark" => bsq.sites.wasmshark.render_wasmshark_page().into_str(),
+        "demo" => bsq.sites.demo.render_demo_page().into_str(),
+        _ => "",
+    }
+    if raw.is_empty() {
+        return ""
+    }
+    ensure_opengraph_meta(raw, spec)
+}
+
+/// Generates `robots.txt` pointing crawlers to the site's canonical sitemap.
+pub fn render_robots_txt(spec: SiteBuildSpec) -> str {
+    "User-agent: *\nAllow: /\nSitemap: https://${spec.hostname}/sitemap.xml\n"
+}
+
+/// Generates a standards-compliant `sitemap.xml` for a site property.
+pub fn render_sitemap_xml(spec: SiteBuildSpec) -> str {
+    let out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+    out.push("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
+    out.push("  <url>\n")
+    out.push("    <loc>${spec.canonical_url}</loc>\n")
+    out.push("    <changefreq>weekly</changefreq>\n")
+    out.push("    <priority>1.0</priority>\n")
+    out.push("  </url>\n")
+    out.push("</urlset>\n")
+    out
+}
+
+fn copy_hero_assets(assets_root: str, site_dir: str, spec: SiteBuildSpec) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let target_dir = std.path.join(std.path.join(site_dir, "assets"), "hero")
+    std.sys.Fs.make_dir_all(target_dir)?
+    let copied: u64 = 0u64
+    for name in spec.hero_assets {
+        let src = std.path.join(std.path.join(assets_root, "hero"), name.clone())
+        let dst = std.path.join(target_dir.clone(), name.clone())
+        let bytes = std.sys.Fs.read(src)?
+        std.sys.Fs.write(dst, bytes)?
+        copied = copied + 1u64
+    }
+    copied
+}
+
+fn copy_headers_file(headers_src: str, site_dir: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    if headers_src.is_empty() {
+        return 0u64
+    }
+    if !std.sys.Fs.exists(headers_src)? {
+        return 0u64
+    }
+    let bytes = std.sys.Fs.read(headers_src)?
+    std.sys.Fs.write(std.path.join(site_dir, "_headers"), bytes)?
+    1u64
+}
+
+/// Emits one site directory with `index.html`, `robots.txt`, `sitemap.xml`, `_headers`, and hero assets.
+pub fn build_site(
+    spec: SiteBuildSpec,
+    out_root: str,
+    assets_root: str,
+    headers_src: str,
+) -> BuildSummary needs { std.sys.Fs } fails { std.sys.IoError } {
+    let site_dir = std.path.join(out_root, spec.slug.clone())
+    std.sys.Fs.make_dir_all(site_dir.clone())?
+    let html_doc = render_site_html(spec.clone())
+    std.sys.write_text(std.path.join(site_dir.clone(), "index.html"), html_doc)?
+    std.sys.write_text(std.path.join(site_dir.clone(), "robots.txt"), render_robots_txt(spec.clone()))?
+    std.sys.write_text(std.path.join(site_dir.clone(), "sitemap.xml"), render_sitemap_xml(spec.clone()))?
+    let assets_copied = copy_hero_assets(assets_root, site_dir.clone(), spec)?
+    let headers_written = copy_headers_file(headers_src, site_dir)?
+    BuildSummary {
+        sites_built: 1u64,
+        assets_copied: assets_copied,
+        headers_written: headers_written,
+    }
+}
+
+/// Builds all five BorderSquirrel sites, or a single site when `site_filter` is non-empty.
+pub fn build_all_sites(
+    out_root: str,
+    assets_root: str,
+    headers_src: str,
+    site_filter: str,
+) -> BuildSummary needs { std.sys.Fs } fails { std.sys.IoError } {
+    let total = BuildSummary { sites_built: 0u64, assets_copied: 0u64, headers_written: 0u64 }
+    for spec in all_sites() {
+        if !site_filter.is_empty() && spec.slug != site_filter {
+            continue
+        }
+        let one = build_site(spec, out_root.clone(), assets_root.clone(), headers_src.clone())?
+        total.sites_built = total.sites_built + one.sites_built
+        total.assets_copied = total.assets_copied + one.assets_copied
+        total.headers_written = total.headers_written + one.headers_written
+    }
+    total
 }
 
 pub fn main() -> u8 {
     provide { std.sys.Host } {
-        std.sys.Stdio.eprintln("bordersquirrel-websites builder (Blood 0.0.25) — ${site_count()} sites")
+        let out_dir = "dist"
+        let res = try {
+            build_all_sites(out_dir, "assets", "deploy/cloudflare/_headers", "")?
+        }
+        match res {
+            .Ok(summary) => {
+                std.sys.Stdio.eprintln(
+                    "bordersquirrel-websites: built ${summary.sites_built} site(s), copied ${summary.assets_copied} hero asset(s), wrote ${summary.headers_written} _headers file(s) to ${out_dir}",
+                )
+                0u8
+            }
+            .Err(err) => {
+                std.sys.Stdio.eprintln("bordersquirrel-websites: build failed at '${err.path}'")
+                1u8
+            }
+        }
     }
-    0u8
 }

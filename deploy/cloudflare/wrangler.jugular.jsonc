@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for jugular.bordersquirrel.io
+{
+  "name": "bordersquirrel-jugular",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/jugular",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "jugular.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}

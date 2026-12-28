@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for bordersquirrel.io
+{
+  "name": "bordersquirrel-hub",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/hub",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}
