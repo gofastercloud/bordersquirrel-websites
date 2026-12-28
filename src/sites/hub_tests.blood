@@ -1,0 +1,75 @@
+/// Deterministic unit tests for the `bordersquirrel.io` studio hub page.
+namespace bsq.sites.hub
+
+test "hub page includes AAA landmarks, en-AU lang, hero artwork, and LCP hints" {
+    let html = render_hub_page().into_str()
+    assert(html.contains("<!DOCTYPE html>"))
+    assert(html.contains("<html lang=\"en-AU\">"))
+    assert(html.contains("Skip to main content"))
+    assert(html.contains("role=\"banner\""))
+    assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(html.contains("role=\"contentinfo\""))
+    assert(html.contains("/assets/hero/hub_hero.jpg"))
+    assert(html.contains("fetchpriority=\"high\""))
+    assert(html.contains("width=\"1920\""))
+    assert(html.contains("height=\"1080\""))
+    assert(html.contains("/assets/hero/design_system_specimen.jpg"))
+    assert(html.contains("loading=\"lazy\""))
+}
+
+test "hub page links all four Blood ecosystem subdomains and davebarton.cc" {
+    let html = render_hub_page().into_str()
+    assert(html.contains("https://jugular.bordersquirrel.io/"))
+    assert(html.contains("https://pacemaker.bordersquirrel.io/"))
+    assert(html.contains("https://wasmshark.bordersquirrel.io/"))
+    assert(html.contains("https://demo.bordersquirrel.io/"))
+    assert(html.contains("https://davebarton.cc"))
+    assert(html.contains("analyser"))
+    assert(html.contains("colour"))
+}
+
+test "hub page showcases WorldBuilder with all key capabilities and repo link" {
+    let body = render_hub_body().into_str()
+    assert(body.contains("https://github.com/gofastercloud/worldbuilder"))
+    assert(body.contains("Antigravity"))
+    assert(body.contains("Claude Code/Cowork"))
+    assert(body.contains("Codex"))
+    assert(body.contains("Markdown + YAML"))
+    assert(body.contains("Causal contradiction checking"))
+    assert(body.contains("Magic-gate enforcement"))
+    assert(body.contains("7-view 3D/2D interactive viewer"))
+    assert(body.contains("fal.ai artwork, maps &amp; audio"))
+    assert(body.contains("D&amp;D 5e"))
+}
+
+test "hub interactive design system showcase embeds live Blood exports and a11y tabs" {
+    let body = render_hub_body().into_str()
+    assert(body.contains("WCAG AAA audit: PASS"))
+    assert(body.contains("role=\"tablist\""))
+    assert(body.contains("data-ds-tab=\"css\""))
+    assert(body.contains("data-ds-tab=\"heroui\""))
+    assert(body.contains("data-ds-tab=\"json\""))
+    assert(body.contains("data-accent-choice=\"crimson\""))
+    assert(body.contains("data-accent-choice=\"cyan\""))
+    assert(body.contains("data-accent-choice=\"pacing\""))
+    assert(body.contains("bordersquirrel-static-noir"))
+    assert(body.contains("--bsq-crimson-core"))
+    assert(body.contains("aria-live=\"polite\""))
+}
+
+test "hub page includes subtle squirrel brand motifs and reduced-motion css" {
+    let html = render_hub_page().into_str()
+    assert(html.contains("bsq-monogram"))
+    assert(html.contains("bsq-tail-divider"))
+    assert(html.contains("bsq-tail-flick"))
+    assert(html.contains("bsq-acorn-action"))
+    assert(html.contains("bsq-watermark-obsidian"))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
+}
+
+test "hub helpers return expected ecosystem card and benchmark counts" {
+    assert(hub_url() == "https://bordersquirrel.io/")
+    assert(hub_ecosystem_cards().len() == 4)
+    assert(hub_benchmarks().len() == 4)
+    assert(hub_nav_links().len() == 4)
+}

@@ -1,0 +1,413 @@
+/// `bordersquirrel.io` studio hub and pure-Blood open-source showcase.
+///
+/// Pre-renders semantic, WCAG AAA HTML/CSS using the shared BorderSquirrel Design System
+/// (`bsq.design`), Nano Banana 3 hero artwork (`1920x1080`), subtle geometric squirrel
+/// motifs, a live interactive Blood-powered Design System inspector, the Blood ecosystem
+/// showcase, WorldBuilder, and a direct link to `https://davebarton.cc`.
+namespace bsq.sites.hub
+
+/// Canonical URL for the BorderSquirrel studio hub.
+pub fn hub_url() -> str {
+    "https://bordersquirrel.io/"
+}
+
+/// Primary navigation links for the hub page shell.
+pub fn hub_nav_links() -> Vec<bsq.design.NavLink> {
+    [
+        bsq.design.NavLink { label: "Ecosystem", href: "#blood-ecosystem", is_current: false },
+        bsq.design.NavLink { label: "Design System", href: "#design-system", is_current: false },
+        bsq.design.NavLink { label: "WorldBuilder", href: "#worldbuilder", is_current: false },
+        bsq.design.NavLink { label: "davebarton.cc", href: "https://davebarton.cc", is_current: false },
+    ]
+}
+
+/// Returns the Blood ecosystem bento cards showcased on `bordersquirrel.io`.
+pub fn hub_ecosystem_cards() -> Vec<bsq.design.BentoCardSpec> {
+    [
+        bsq.design.BentoCardSpec {
+            id: "card-jugular",
+            kicker: "Autonomous factory",
+            title: "Jugular",
+            description: "Hand it a repo, a goal, and hard mechanical gates. Jugular plans the work, writes the code, runs the tests, audits complexity, and refuses to merge busted builds. Less babysitting, more shipped features.",
+            span: .Wide,
+            accent: .Crimson,
+            href: "https://jugular.bordersquirrel.io/",
+            cta_label: "Open Jugular",
+            metric_label: "Pure Blood 0.0.25 · Mechanical gates",
+        },
+        bsq.design.BentoCardSpec {
+            id: "card-pacemaker",
+            kicker: "Metrics engine",
+            title: "Pacemaker",
+            description: "An AI-first metrics engine written in Blood. Tracks pulse, drift, and anomalies with lean overhead and straight answers when something misbehaves at 2 am.",
+            span: .Normal,
+            accent: .Pacing,
+            href: "https://pacemaker.bordersquirrel.io/",
+            cta_label: "Open Pacemaker",
+            metric_label: "Low overhead · Telemetry traces",
+        },
+        bsq.design.BentoCardSpec {
+            id: "card-wasmshark",
+            kicker: "Packet analyser",
+            title: "WASMShark",
+            description: "Inspect network captures right in the browser using pure-Blood WASM and BloodHeroUI v0.2.0. Your packets stay on your machine instead of taking a detour through someone else's bucket.",
+            span: .Normal,
+            accent: .Cyan,
+            href: "https://wasmshark.bordersquirrel.io/",
+            cta_label: "Open WASMShark",
+            metric_label: "Local WASM · BloodHeroUI v0.2.0",
+        },
+        bsq.design.BentoCardSpec {
+            id: "card-demo",
+            kicker: "Capture studio",
+            title: "blood.demo",
+            description: "A pure-Blood video and capture studio for crisp launch demos. Pre-rendered posters, lazy WebM and MP4 streams, proper captions, and zero bloated player embeds hogging your main thread.",
+            span: .Wide,
+            accent: .Crimson,
+            href: "https://demo.bordersquirrel.io/",
+            cta_label: "Open blood.demo",
+            metric_label: "Lazy streams · Captioned media",
+        },
+    ]
+}
+
+/// Returns the speed and craft benchmarks displayed beneath the hub hero.
+pub fn hub_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
+    [
+        bsq.design.BenchmarkMetric {
+            label: "Edge LCP target",
+            value_text: "< 1.0",
+            unit: "s",
+            percent: 96u64,
+            accent: .Cyan,
+            note: "Pre-rendered HTML with eager 1920x1080 hero",
+        },
+        bsq.design.BenchmarkMetric {
+            label: "npm packages",
+            value_text: "0",
+            unit: "deps",
+            percent: 100u64,
+            accent: .Pacing,
+            note: "Zero React, Vite, Next, or node_modules",
+        },
+        bsq.design.BenchmarkMetric {
+            label: "Body contrast",
+            value_text: "18.3",
+            unit: ":1",
+            percent: 98u64,
+            accent: .Crimson,
+            note: "WCAG AAA #F4F6FA on #07080B obsidian",
+        },
+        bsq.design.BenchmarkMetric {
+            label: "Client JS",
+            value_text: "Tiny",
+            unit: "island",
+            percent: 94u64,
+            accent: .Neutral,
+            note: "Tabs, accent toggle, copy buttons only",
+        },
+    ]
+}
+
+fn render_hub_css() -> str {
+    let out = ".bsq-hub-hero { padding-block: clamp(2.5rem, 6vw, 5rem) var(--bsq-space-8); }\n"
+    out.push(".bsq-hub-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }\n")
+    out.push("@media (max-width: 62rem) { .bsq-hub-hero-grid { grid-template-columns: minmax(0, 1fr); } }\n")
+    out.push(".bsq-hub-media { margin: 0; border-radius: var(--bsq-radius-md); overflow: hidden; border: 1px solid var(--bsq-border-ui); background: var(--bsq-surface-card); }\n")
+    out.push(".bsq-hub-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }\n")
+    out.push(".bsq-hub-caption { padding: 0.625rem 0.875rem; border-top: 1px solid var(--bsq-border-subtle); background: var(--bsq-surface-base); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); color: var(--bsq-text-secondary); }\n")
+    out.push(".bsq-hub-dave-pill { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: var(--bsq-space-4); color: var(--bsq-cyan-core); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-label); text-decoration: none; border-bottom: 1px dashed var(--bsq-cyan-core); padding-bottom: 0.15rem; }\n")
+    out.push(".bsq-hub-dave-pill:hover, .bsq-hub-dave-pill:focus-visible { color: var(--bsq-text-primary); border-bottom-style: solid; }\n")
+    out.push(".bsq-hub-ds { padding-block: var(--bsq-space-12); border-top: 1px solid var(--bsq-border-subtle); }\n")
+    out.push(".bsq-hub-ds-frame { border: 1px solid var(--bsq-border-ui); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); padding: clamp(1.25rem, 3vw, 2rem); transition: border-color var(--bsq-motion-snappy), box-shadow var(--bsq-motion-snappy); }\n")
+    out.push(".bsq-hub-ds-frame[data-bsq-accent=\"crimson\"] { border-color: var(--bsq-crimson-ui); box-shadow: var(--bsq-glow-crimson); }\n")
+    out.push(".bsq-hub-ds-frame[data-bsq-accent=\"cyan\"] { border-color: var(--bsq-cyan-core); box-shadow: var(--bsq-glow-cyan); }\n")
+    out.push(".bsq-hub-ds-frame[data-bsq-accent=\"pacing\"] { border-color: var(--bsq-tel-pacing); }\n")
+    out.push(".bsq-hub-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bsq-space-3); margin-bottom: var(--bsq-space-6); }\n")
+    out.push(".bsq-hub-tablist { display: inline-flex; flex-wrap: wrap; gap: 0.375rem; }\n")
+    out.push(".bsq-hub-tab { padding: 0.45rem 0.875rem; border-radius: var(--bsq-radius-pill); border: 1px solid var(--bsq-border-ui); background: var(--bsq-surface-elevated); color: var(--bsq-text-secondary); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); cursor: pointer; }\n")
+    out.push(".bsq-hub-tab[aria-selected=\"true\"], .bsq-hub-tab[aria-pressed=\"true\"] { background: var(--bsq-crimson-action); border-color: var(--bsq-crimson-ui); color: var(--bsq-text-primary); }\n")
+    out.push(".bsq-hub-ds-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--bsq-space-6); align-items: start; }\n")
+    out.push("@media (max-width: 60rem) { .bsq-hub-ds-grid { grid-template-columns: minmax(0, 1fr); } }\n")
+    out.push(".bsq-hub-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.625rem; margin-top: var(--bsq-space-4); }\n")
+    out.push(".bsq-hub-swatch { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.625rem; border-radius: var(--bsq-radius-sm); border: 1px solid var(--bsq-border-subtle); background: var(--bsq-surface-base); }\n")
+    out.push(".bsq-hub-chip { width: 1.75rem; height: 1.75rem; border-radius: var(--bsq-radius-xs); border: 1px solid var(--bsq-border-ui); flex-shrink: 0; }\n")
+    out.push(".bsq-hub-code-panel { margin: 0; padding: 1rem 1.125rem; border-radius: var(--bsq-radius-sm); border: 1px solid var(--bsq-border-subtle); background: var(--bsq-surface-void); color: var(--bsq-text-primary); font-family: var(--bsq-font-mono); font-size: 0.8125rem; line-height: 1.5; max-height: 18rem; overflow: auto; white-space: pre; }\n")
+    out.push(".bsq-hub-wb { padding-block: var(--bsq-space-12); border-top: 1px solid var(--bsq-border-subtle); }\n")
+    out.push(".bsq-hub-wb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--bsq-space-4); margin-top: var(--bsq-space-6); }\n")
+    out.push(".bsq-hub-wb-card { padding: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
+    out.push(".bsq-hub-dave-band { margin-top: var(--bsq-space-8); padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--bsq-border-ui); border-radius: var(--bsq-radius-md); background: linear-gradient(135deg, var(--bsq-surface-card), var(--bsq-surface-elevated)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bsq-space-6); }\n")
+    out.push(".bsq-hub-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.65rem; border-radius: var(--bsq-radius-pill); border: 1px solid var(--bsq-tel-pacing); background: var(--bsq-surface-base); color: var(--bsq-text-primary); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); }\n")
+    out
+}
+
+fn render_hub_script() -> html.Js {
+    let js = "(function(){"
+    js.push("var frame=document.getElementById('ds-live-frame');")
+    js.push("var status=document.getElementById('ds-live-status');")
+    js.push("document.querySelectorAll('[data-accent-choice]').forEach(function(btn){btn.addEventListener('click',function(){var a=btn.getAttribute('data-accent-choice');if(frame)frame.setAttribute('data-bsq-accent',a);document.querySelectorAll('[data-accent-choice]').forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});if(status)status.textContent='Preview accent switched to '+btn.textContent;});});")
+    js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-ds-tab]'));")
+    js.push("var activate=function(tab){var target=tab.getAttribute('data-ds-tab');tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var p=document.getElementById(t.getAttribute('aria-controls'));if(p)p.hidden=!on;});if(status)status.textContent='Showing '+tab.textContent+' export ('+target+')';};")
+    js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var next=null;if(ev.key==='ArrowRight')next=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft')next=tabs[(i-1+tabs.length)%tabs.length];if(next){ev.preventDefault();next.focus();activate(next);}});});")
+    js.push("})();")
+    html.Js.raw_trusted(js)
+}
+
+fn format_ratio_tenths(r: f64) -> str {
+    let tenths = (r * 10.0 + 0.5).to_i64()
+    let whole = tenths / 10
+    let frac = tenths % 10
+    "${whole}.${frac}:1"
+}
+
+fn render_hub_hero() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("class", "bsq-hub-hero"), ("aria-labelledby", "hub-hero-title")])
+    b.open("div", [("class", "bsq-container bsq-hub-hero-grid")])
+    b.open("div", [("class", "bsq-hub-hero-copy")])
+    b.element("p", [("class", "bsq-eyebrow")], "BorderSquirrel · Pure Blood 0.0.25 · Zero npm")
+    b.element("h1", [("id", "hub-hero-title"), ("class", "bsq-display")], "Small sharp tools, zero JavaScript bloat.")
+    b.element(
+        "p",
+        [("class", "bsq-hero-subtitle")],
+        "BorderSquirrel is Dave Barton's workshop for fast systems software, pure-Blood web apps, and stubbornly consistent fictional worlds. Every page here compiles straight to static HTML and CSS on Cloudflare's free tier, with just enough squirrel energy to keep things lively.",
+    )
+    b.open("div", [("class", "bsq-cta-row")])
+    b.element("a", [("class", "bsq-btn bsq-btn--primary bsq-acorn-action"), ("href", "#blood-ecosystem")], "Explore the Blood stack")
+    b.element("a", [("class", "bsq-btn bsq-cherenkov-glow bsq-acorn-action"), ("href", "#worldbuilder")], "Meet WorldBuilder")
+    b.close("div")
+    b.element(
+        "a",
+        [("class", "bsq-hub-dave-pill"), ("href", "https://davebarton.cc"), ("rel", "noopener noreferrer")],
+        "Dave Barton's personal homepage & writing -> davebarton.cc",
+    )
+    b.html(bsq.design.render_ecg_pulse_line("bsq-ecg-line"))
+    b.close("div")
+    b.open("figure", [("class", "bsq-hub-media bsq-tail-flick")])
+    b.void_element("img", [
+        ("src", "/assets/hero/hub_hero.jpg"),
+        ("alt", "Dark obsidian BorderSquirrel engineering bay lit by glowing crimson conduits and a cyan telemetry console, with a small brass squirrel emblem resting on the steel ledge."),
+        ("width", "1920"),
+        ("height", "1080"),
+        ("fetchpriority", "high"),
+        ("decoding", "async"),
+    ])
+    b.element(
+        "figcaption",
+        [("class", "bsq-hub-caption")],
+        "Obsidian Void #07080B · Arterial Crimson #E11D48 · Cherenkov Cyan #22D3EE · 1920x1080 static hero",
+    )
+    b.close("figure")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn render_swatch_card(t: bsq.design.ColorToken) -> html.Html {
+    let b = html.Buffer.new()
+    let void_rgb = bsq.design.Rgb { r: 7, g: 8, b: 11 }
+    let ratio = format_ratio_tenths(bsq.design.contrast_ratio(t.rgb, void_rgb))
+    b.open("div", [("class", "bsq-hub-swatch"), ("role", "listitem")])
+    b.element("span", [("class", "bsq-hub-chip"), ("style", "background: ${t.hex};"), ("aria-hidden", "true")], "")
+    b.open("div", [])
+    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.75rem; color: var(--bsq-text-primary);")], t.name.clone())
+    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.7rem; color: var(--bsq-text-muted);")], "${t.hex} · ${ratio}")
+    b.close("div")
+    b.close("div")
+    b.finish()
+}
+
+fn render_palette_group(label: str, tokens: Vec<bsq.design.ColorToken>) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [("style", "margin-top: var(--bsq-space-4);")])
+    b.element("p", [("class", "bsq-mono"), ("style", "margin: 0; font-size: var(--bsq-type-micro); color: var(--bsq-text-secondary);")], label.clone())
+    b.open("div", [("class", "bsq-hub-swatches"), ("role", "list"), ("aria-label", label.clone())])
+    for t in tokens {
+        b.html(render_swatch_card(t))
+    }
+    b.close("div")
+    b.close("div")
+    b.finish()
+}
+
+fn render_export_tabs() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [])
+    b.open("div", [("class", "bsq-hub-tablist"), ("role", "tablist"), ("aria-label", "Live design system export format")])
+    b.element("button", [("id", "tab-css"), ("type", "button"), ("class", "bsq-hub-tab"), ("role", "tab"), ("aria-selected", "true"), ("aria-controls", "panel-css"), ("data-ds-tab", "css"), ("tabindex", "0")], "CSS Variables")
+    b.element("button", [("id", "tab-heroui"), ("type", "button"), ("class", "bsq-hub-tab"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-heroui"), ("data-ds-tab", "heroui"), ("tabindex", "-1")], "BloodHeroUI v0.2.0")
+    b.element("button", [("id", "tab-json"), ("type", "button"), ("class", "bsq-hub-tab"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-json"), ("data-ds-tab", "json"), ("tabindex", "-1")], "JSON Bundle")
+    b.close("div")
+    b.open("div", [("id", "panel-css"), ("role", "tabpanel"), ("aria-labelledby", "tab-css"), ("style", "margin-top: var(--bsq-space-3);")])
+    b.open("pre", [("class", "bsq-hub-code-panel")])
+    b.element("code", [("id", "ds-css-export")], bsq.design.render_css_variables())
+    b.close("pre")
+    b.close("div")
+    b.open("div", [("id", "panel-heroui"), ("role", "tabpanel"), ("aria-labelledby", "tab-heroui"), ("hidden", "hidden"), ("style", "margin-top: var(--bsq-space-3);")])
+    b.open("pre", [("class", "bsq-hub-code-panel")])
+    b.element("code", [("id", "ds-heroui-export")], bsq.design.export_blood_hero_theme(.StaticSite))
+    b.close("pre")
+    b.close("div")
+    b.open("div", [("id", "panel-json"), ("role", "tabpanel"), ("aria-labelledby", "tab-json"), ("hidden", "hidden"), ("style", "margin-top: var(--bsq-space-3);")])
+    b.open("pre", [("class", "bsq-hub-code-panel")])
+    b.element("code", [("id", "ds-json-export")], bsq.design.export_theme_json(.StaticSite))
+    b.close("pre")
+    b.close("div")
+    b.open("div", [("style", "margin-top: var(--bsq-space-4);")])
+    b.html(bsq.design.render_terminal_card(bsq.design.TerminalCardSpec {
+        id: "hub-verify-cmd",
+        title: "Pure-Blood design check",
+        shell_label: "zsh · blood 0.0.25",
+        command: "blood test && bandage audit",
+        output_lines: [
+            "ok contrast=WCAG-AAA theme=bordersquirrel-static-noir",
+            "ok complexity<=25 loc<=600 js_bloat=0",
+        ],
+        copy_label: "Copy",
+        copied_label: "Copied",
+    }))
+    b.close("div")
+    b.close("div")
+    b.finish()
+}
+
+fn render_design_system_showcase() -> html.Html {
+    let b = html.Buffer.new()
+    let audit_label = if bsq.design.audit_contrast_ok() { "WCAG AAA audit: PASS" } else { "WCAG AAA audit: CHECK" }
+    b.open("section", [("id", "design-system"), ("class", "bsq-hub-ds"), ("aria-labelledby", "ds-heading")])
+    b.open("div", [("class", "bsq-container")])
+    b.element("p", [("class", "bsq-eyebrow")], "Interactive Design System & UI speed showcase")
+    b.element("h2", [("id", "ds-heading"), ("style", "margin: 0 0 0.35rem; font-size: var(--bsq-type-section);")], "One Blood token set, four live apps.")
+    b.element(
+        "p",
+        [("style", "margin: 0 0 var(--bsq-space-6); color: var(--bsq-text-secondary); max-width: 66ch;")],
+        "Every swatch, contrast ratio, and export snippet below is computed straight from bsq.design at compile time. Flick the accent mode or switch export tabs — zero runtime CSS-in-JS, zero layout shift, and every colour stays readable on obsidian.",
+    )
+    b.open("div", [("id", "ds-live-frame"), ("class", "bsq-hub-ds-frame"), ("data-bsq-accent", "crimson")])
+    b.open("div", [("class", "bsq-hub-toolbar")])
+    b.open("div", [("class", "bsq-hub-tablist"), ("role", "group"), ("aria-label", "Preview accent mode")])
+    b.element("button", [("type", "button"), ("class", "bsq-hub-tab"), ("data-accent-choice", "crimson"), ("aria-pressed", "true")], "Obsidian / Crimson")
+    b.element("button", [("type", "button"), ("class", "bsq-hub-tab"), ("data-accent-choice", "cyan"), ("aria-pressed", "false")], "Cherenkov Cyan")
+    b.element("button", [("type", "button"), ("class", "bsq-hub-tab"), ("data-accent-choice", "pacing"), ("aria-pressed", "false")], "Cardiac Pacing")
+    b.close("div")
+    b.element("span", [("class", "bsq-hub-badge")], audit_label)
+    b.close("div")
+    b.element("span", [("id", "ds-live-status"), ("class", "bsq-sr-only"), ("aria-live", "polite")], "")
+    b.open("div", [("class", "bsq-hub-ds-grid")])
+    b.open("div", [])
+    b.open("figure", [("class", "bsq-hub-media")])
+    b.void_element("img", [
+        ("src", "/assets/hero/design_system_specimen.jpg"),
+        ("alt", "BorderSquirrel Design System hardware specimen showing glowing crimson pushbuttons, brushed aluminium dials, and Cherenkov cyan oscilloscope waveform tiles on matte obsidian."),
+        ("width", "1920"),
+        ("height", "1080"),
+        ("loading", "lazy"),
+        ("decoding", "async"),
+    ])
+    b.element("figcaption", [("class", "bsq-hub-caption")], "Shared by Jugular WebUI, Pacemaker, WASMShark (BloodHeroUI v0.2.0), and bordersquirrel.io")
+    b.close("figure")
+    b.html(render_palette_group("Accent tokens (contrast vs #07080B)", bsq.design.accent_palette()))
+    b.html(render_palette_group("Cardiac telemetry tokens (contrast vs #07080B)", bsq.design.telemetry_palette()))
+    b.close("div")
+    b.html(render_export_tabs())
+    b.close("div")
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn render_wb_card(kicker: str, title: str, body: str) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("article", [("class", "bsq-hub-wb-card bsq-tail-flick")])
+    b.element("p", [("class", "bsq-eyebrow"), ("style", "margin: 0 0 0.5rem;")], kicker)
+    b.element("h3", [("style", "margin: 0 0 0.5rem; font-size: var(--bsq-type-heading);")], title)
+    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary);")], body)
+    b.close("article")
+    b.finish()
+}
+
+fn render_worldbuilder_section() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("id", "worldbuilder"), ("class", "bsq-hub-wb"), ("aria-labelledby", "wb-heading")])
+    b.open("div", [("class", "bsq-container")])
+    b.raw_trusted(bsq.design.render_tail_divider_svg())
+    b.element("p", [("class", "bsq-eyebrow")], "Open-source plugin · Antigravity · Claude Code / Cowork · Codex")
+    b.element("h2", [("id", "wb-heading"), ("style", "margin: 0 0 0.5rem; font-size: var(--bsq-type-section);")], "WorldBuilder — fictional worlds that don't forget their own history.")
+    b.element(
+        "p",
+        [("style", "margin: 0 0 var(--bsq-space-6); color: var(--bsq-text-secondary); max-width: 68ch;")],
+        "Spreadsheets drift and campaign wikis contradict themselves by session four. WorldBuilder is a multi-agent plugin for Antigravity, Claude Code/Cowork, and Codex that keeps your setting in Git-versioned Markdown + YAML — so you can diff a continent, catch plot holes before the players do, and ship table-ready briefs.",
+    )
+    b.open("div", [("class", "bsq-cta-row")])
+    b.element("a", [("class", "bsq-btn bsq-btn--primary bsq-acorn-action"), ("href", "https://github.com/gofastercloud/worldbuilder"), ("rel", "noopener noreferrer")], "WorldBuilder on GitHub")
+    b.element("a", [("class", "bsq-btn bsq-cherenkov-glow bsq-acorn-action"), ("href", "#dave-barton")], "Read more on davebarton.cc")
+    b.close("div")
+    b.open("div", [("class", "bsq-hub-wb-grid")])
+    b.html(render_wb_card("Plain text", "Git-versioned Markdown + YAML", "Every kingdom, faction, bloodline, and river lives in clean files you can review in a pull request, branch for what-if timelines, and keep forever without vendor lock-in."))
+    b.html(render_wb_card("Guardrails", "Causal contradiction checking", "Flags impossible timelines automatically — dead monarchs signing treaties, ports importing timber from forests burned two centuries earlier, or characters teleporting across oceans."))
+    b.html(render_wb_card("Rules that stick", "Magic-gate enforcement", "Define the cost and ceiling of magic once. WorldBuilder checks new lore against those gates so one clever cantrip doesn't quietly wreck your economy or story stakes."))
+    b.html(render_wb_card("Spatial view", "7-view 3D/2D interactive viewer", "Inspect maps, elevation, factions, routes, and timelines across seven interactive views instead of scrolling endlessly through a giant PDF."))
+    b.html(render_wb_card("Media pipeline", "fal.ai artwork, maps & audio", "Generates cohesive portraits, regional cartography, and ambient soundscapes straight alongside the canonical lore entries they illustrate."))
+    b.html(render_wb_card("Ready to run", "D&D 5e & story campaign briefs", "Compiles focused session briefs, NPC dossiers, and encounter hooks for D&D 5e tables or long-form fiction whenever you're ready to roll dice or draft chapter one."))
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn render_dave_banner() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("id", "dave-barton"), ("aria-labelledby", "dave-heading"), ("style", "padding-block: var(--bsq-space-4) var(--bsq-space-8);")])
+    b.open("div", [("class", "bsq-container")])
+    b.open("div", [("class", "bsq-hub-dave-band bsq-tail-flick")])
+    b.open("div", [("style", "max-width: 56ch;")])
+    b.element("p", [("class", "bsq-eyebrow"), ("style", "margin-bottom: 0.35rem;")], "Essays, experiments & field notes")
+    b.element("h2", [("id", "dave-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-heading);")], "Built by Dave Barton.")
+    b.element(
+        "p",
+        [("style", "margin: 0; color: var(--bsq-text-secondary);")],
+        "For longer writing, architecture notes, and whatever odd side quest happens to be on the workbench this month, head over to Dave's personal homepage.",
+    )
+    b.close("div")
+    b.element("a", [("class", "bsq-btn bsq-btn--primary bsq-acorn-action"), ("href", "https://davebarton.cc"), ("rel", "noopener noreferrer")], "Visit davebarton.cc")
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+/// Renders the inner body HTML of the `bordersquirrel.io` homepage.
+pub fn render_hub_body() -> html.Html {
+    let b = html.Buffer.new()
+    b.style(html.Css.raw_trusted(render_hub_css()))
+    b.html(render_hub_hero())
+    b.html(bsq.design.render_benchmark_strip(
+        "Built for speed, not bundle size",
+        "Static-first edge HTML with WCAG AAA contrast and tiny progressive islands.",
+        hub_benchmarks(),
+    ))
+    b.html(bsq.design.render_bento_grid(
+        "blood-ecosystem",
+        "The Blood ecosystem",
+        "Four pure-Blood tools sharing one design system, one monochrome obsession with clarity, and zero npm baggage.",
+        hub_ecosystem_cards(),
+    ))
+    b.html(render_design_system_showcase())
+    b.html(render_worldbuilder_section())
+    b.html(render_dave_banner())
+    b.script(render_hub_script())
+    b.finish()
+}
+
+/// Renders the complete static-first `bordersquirrel.io` HTML5 document.
+pub fn render_hub_page() -> html.Html {
+    let spec = bsq.design.default_layout_spec(
+        "BorderSquirrel — Pure-Blood Open Source & WorldBuilder",
+        "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.",
+        hub_url(),
+        .Hub,
+        hub_nav_links(),
+    )
+    bsq.design.render_page_shell(spec, render_hub_body())
+}
