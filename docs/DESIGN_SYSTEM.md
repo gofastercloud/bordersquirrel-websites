@@ -55,9 +55,9 @@ Implemented in [`src/design/layout.blood`](../src/design/layout.blood) and [`src
 
 [`src/design/css.blood`](../src/design/css.blood) exports the canonical tokens for every consumer target:
 
-- `render_stylesheet()` / `render_full_stylesheet()` — CSS custom properties, base styles, motifs, reduced-motion overrides, and component kit CSS.
-- `export_theme_json(target)` — JSON token bundle for web UIs.
-- `export_blood_hero_theme(target)` — `HeroTheme` descriptor snippet for `BloodHeroUI v0.2.0` (`StaticSite`, `JugularWebUi`, `WasmSharkHeroUi`, `PacemakerWebUi`).
+- `render_stylesheet()` / `render_full_stylesheet()`: CSS custom properties, base styles, motifs, reduced-motion overrides, and component kit CSS.
+- `export_theme_json(target)`: JSON token bundle for web UIs.
+- `export_blood_hero_theme(target)`: `HeroTheme` descriptor snippet for `BloodHeroUI v0.2.0` (`StaticSite`, `JugularWebUi`, `WasmSharkHeroUi`, `PacemakerWebUi`).
 
 ## 5. Automated QA & Lighthouse-Readiness Gates
 
@@ -78,6 +78,6 @@ Implemented in [`src/design/layout.blood`](../src/design/layout.blood) and [`src
 
 ```sh
 blood check
-BLOOD_DB=/tmp/bt-10 blood test
+BLOOD_DB=/tmp/bt-11 blood test
 bandage audit
 ```

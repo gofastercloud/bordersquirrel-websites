@@ -265,7 +265,7 @@ fn render_review_loop_section() -> html.Html {
         true,
         "Cycle 1 · Adversarial review",
         "Independent Critic checks risk and clarity.",
-        "A separate Critic agent reads the diff, runs mechanical audits, and looks for missing edge cases, complexity drift, or sloppy prose. The Critic cannot patch files directly — it can only pass or issue numbered findings.",
+        "A separate Critic agent reads the diff, runs mechanical audits, and looks for missing edge cases, complexity drift, or sloppy prose. The Critic cannot patch files directly. It can only pass or issue numbered findings.",
         "Critic worker (read-only)",
         "Verdict + numbered findings",
         "Zero blocking findings",
@@ -438,12 +438,12 @@ fn render_seo_head_tags() -> str {
     let out = "<meta property=\"og:type\" content=\"website\">\n"
     out.push("<meta property=\"og:site_name\" content=\"BorderSquirrel\">\n")
     out.push("<meta property=\"og:locale\" content=\"en_AU\">\n")
-    out.push("<meta property=\"og:title\" content=\"Jugular — Autonomous Software Factory in Pure Blood\">\n")
+    out.push("<meta property=\"og:title\" content=\"Jugular: Autonomous Software Factory in Pure Blood\">\n")
     out.push("<meta property=\"og:description\" content=\"Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://jugular.bordersquirrel.io/\">\n")
     out.push("<meta property=\"og:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
     out.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-    out.push("<meta name=\"twitter:title\" content=\"Jugular — Autonomous Software Factory\">\n")
+    out.push("<meta name=\"twitter:title\" content=\"Jugular: Autonomous Software Factory\">\n")
     out.push("<meta name=\"twitter:description\" content=\"Ship code through hard gates: 2-cycle Builder-Critic loop, Ed25519 warrants, and OS-enforced isolation.\">\n")
     out.push("<meta name=\"twitter:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
     out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Jugular\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://jugular.bordersquirrel.io/\",\"description\":\"Pure-Blood autonomous software factory with Seatbelt/Landlock sandboxing, Ed25519 warrants, MediaAssetWarrant verification, and a 2-cycle Builder-Critic review loop.\"}</script>\n")
@@ -464,7 +464,7 @@ pub fn render_jugular_body() -> html.Html {
     b.html(bsq.design.render_bento_grid(
         "security-isolation",
         "Security, SoD & isolation",
-        "Kernel fences, signed capability warrants, and strict separation of duties — built so shortcuts fail closed.",
+        "Kernel fences, signed capability warrants, and strict separation of duties. Shortcuts fail closed.",
         jugular_security_cards(),
     ))
     b.html(render_sod_matrix())
@@ -477,7 +477,7 @@ pub fn render_jugular_body() -> html.Html {
 /// Renders the complete static-first `jugular.bordersquirrel.io` HTML5 document.
 pub fn render_jugular_page() -> html.Html {
     let spec = bsq.design.default_layout_spec(
-        "Jugular — Autonomous Software Factory | BorderSquirrel",
+        "Jugular: Autonomous Software Factory | BorderSquirrel",
         "Pure Blood 0.0.25 autonomous software factory: 2-cycle Builder-Critic loop, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, MediaAssetWarrant, and FactoryOps vs PMOps envelopes.",
         jugular_url(),
         .Jugular,

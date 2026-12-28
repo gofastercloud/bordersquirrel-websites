@@ -50,7 +50,7 @@ pub fn hub_ecosystem_cards() -> Vec<bsq.design.BentoCardSpec> {
             id: "card-wasmshark",
             kicker: "Packet analyser",
             title: "WASMShark",
-            description: "Inspect network captures right in the browser using pure-Blood WASM and BloodHeroUI v0.2.0. Your packets stay on your machine instead of taking a detour through someone else's bucket.",
+            description: "Inspect network captures in the browser with pure-Blood WASM and BloodHeroUI v0.2.0. Packets stay on your machine instead of taking a detour through someone else's bucket.",
             span: .Normal,
             accent: .Cyan,
             href: "https://wasmshark.bordersquirrel.io/",
@@ -170,7 +170,7 @@ fn render_hub_hero() -> html.Html {
     b.element(
         "p",
         [("class", "bsq-hero-subtitle")],
-        "BorderSquirrel is Dave Barton's workshop for fast systems software, pure-Blood web apps, and stubbornly consistent fictional worlds. Every page here compiles straight to static HTML and CSS on Cloudflare's free tier, with just enough squirrel energy to keep things lively.",
+        "BorderSquirrel is Dave Barton's workshop for fast systems software, pure-Blood web apps, and stubbornly consistent fictional worlds. Every page compiles to static HTML and CSS on Cloudflare's free tier, with just enough squirrel energy to keep things lively.",
     )
     b.open("div", [("class", "bsq-cta-row")])
     b.element("a", [("class", "bsq-btn bsq-btn--primary bsq-acorn-action"), ("href", "#blood-ecosystem")], "Explore the Blood stack")
@@ -276,12 +276,12 @@ fn render_design_system_showcase() -> html.Html {
     let audit_label = if bsq.design.audit_contrast_ok() { "WCAG AAA audit: PASS" } else { "WCAG AAA audit: CHECK" }
     b.open("section", [("id", "design-system"), ("class", "bsq-hub-ds"), ("aria-labelledby", "ds-heading")])
     b.open("div", [("class", "bsq-container")])
-    b.element("p", [("class", "bsq-eyebrow")], "Interactive Design System & UI speed showcase")
+    b.element("p", [("class", "bsq-eyebrow")], "Interactive Design System & UI speed demo")
     b.element("h2", [("id", "ds-heading"), ("style", "margin: 0 0 0.35rem; font-size: var(--bsq-type-section);")], "One Blood token set, four live apps.")
     b.element(
         "p",
         [("style", "margin: 0 0 var(--bsq-space-6); color: var(--bsq-text-secondary); max-width: 66ch;")],
-        "Every swatch, contrast ratio, and export snippet below is computed straight from bsq.design at compile time. Flick the accent mode or switch export tabs — zero runtime CSS-in-JS, zero layout shift, and every colour stays readable on obsidian.",
+        "Every swatch, contrast ratio, and export snippet below comes directly from bsq.design at compile time. Switch the accent mode or export tabs. No runtime CSS-in-JS, no layout shift, and every colour stays readable on obsidian.",
     )
     b.open("div", [("id", "ds-live-frame"), ("class", "bsq-hub-ds-frame"), ("data-bsq-accent", "crimson")])
     b.open("div", [("class", "bsq-hub-toolbar")])
@@ -333,11 +333,11 @@ fn render_worldbuilder_section() -> html.Html {
     b.open("div", [("class", "bsq-container")])
     b.raw_trusted(bsq.design.render_tail_divider_svg())
     b.element("p", [("class", "bsq-eyebrow")], "Open-source plugin · Antigravity · Claude Code / Cowork · Codex")
-    b.element("h2", [("id", "wb-heading"), ("style", "margin: 0 0 0.5rem; font-size: var(--bsq-type-section);")], "WorldBuilder — fictional worlds that don't forget their own history.")
+    b.element("h2", [("id", "wb-heading"), ("style", "margin: 0 0 0.5rem; font-size: var(--bsq-type-section);")], "WorldBuilder: fictional worlds that remember their own history.")
     b.element(
         "p",
         [("style", "margin: 0 0 var(--bsq-space-6); color: var(--bsq-text-secondary); max-width: 68ch;")],
-        "Spreadsheets drift and campaign wikis contradict themselves by session four. WorldBuilder is a multi-agent plugin for Antigravity, Claude Code/Cowork, and Codex that keeps your setting in Git-versioned Markdown + YAML — so you can diff a continent, catch plot holes before the players do, and ship table-ready briefs.",
+        "Spreadsheets drift and campaign wikis contradict themselves by session four. WorldBuilder is a multi-agent plugin for Antigravity, Claude Code/Cowork, and Codex that keeps your setting in Git-versioned Markdown + YAML. Diff a continent, catch plot holes before the players do, and print table-ready briefs.",
     )
     b.open("div", [("class", "bsq-cta-row")])
     b.element("a", [("class", "bsq-btn bsq-btn--primary bsq-acorn-action"), ("href", "https://github.com/gofastercloud/worldbuilder"), ("rel", "noopener noreferrer")], "WorldBuilder on GitHub")
@@ -345,10 +345,10 @@ fn render_worldbuilder_section() -> html.Html {
     b.close("div")
     b.open("div", [("class", "bsq-hub-wb-grid")])
     b.html(render_wb_card("Plain text", "Git-versioned Markdown + YAML", "Every kingdom, faction, bloodline, and river lives in clean files you can review in a pull request, branch for what-if timelines, and keep forever without vendor lock-in."))
-    b.html(render_wb_card("Guardrails", "Causal contradiction checking", "Flags impossible timelines automatically — dead monarchs signing treaties, ports importing timber from forests burned two centuries earlier, or characters teleporting across oceans."))
+    b.html(render_wb_card("Guardrails", "Causal contradiction checking", "Flags impossible timelines automatically: dead monarchs signing treaties, ports importing timber from forests burned two centuries earlier, or characters crossing oceans overnight."))
     b.html(render_wb_card("Rules that stick", "Magic-gate enforcement", "Define the cost and ceiling of magic once. WorldBuilder checks new lore against those gates so one clever cantrip doesn't quietly wreck your economy or story stakes."))
-    b.html(render_wb_card("Spatial view", "7-view 3D/2D interactive viewer", "Inspect maps, elevation, factions, routes, and timelines across seven interactive views instead of scrolling endlessly through a giant PDF."))
-    b.html(render_wb_card("Media pipeline", "fal.ai artwork, maps & audio", "Generates cohesive portraits, regional cartography, and ambient soundscapes straight alongside the canonical lore entries they illustrate."))
+    b.html(render_wb_card("Spatial view", "7-view 3D/2D interactive viewer", "Inspect maps, terrain height, factions, routes, and timelines across seven interactive views instead of scrolling endlessly through a giant PDF."))
+    b.html(render_wb_card("Media pipeline", "fal.ai artwork, maps & audio", "Generates matching portraits, regional cartography, and ambient soundscapes alongside the canonical lore entries they illustrate."))
     b.html(render_wb_card("Ready to run", "D&D 5e & story campaign briefs", "Compiles focused session briefs, NPC dossiers, and encounter hooks for D&D 5e tables or long-form fiction whenever you're ready to roll dice or draft chapter one."))
     b.close("div")
     b.close("div")
@@ -403,8 +403,8 @@ pub fn render_hub_body() -> html.Html {
 /// Renders the complete static-first `bordersquirrel.io` HTML5 document.
 pub fn render_hub_page() -> html.Html {
     let spec = bsq.design.default_layout_spec(
-        "BorderSquirrel — Pure-Blood Open Source & WorldBuilder",
-        "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.",
+        "BorderSquirrel: Pure-Blood Open Source & WorldBuilder",
+        "Pure Blood 0.0.25 open-source index: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.",
         hub_url(),
         .Hub,
         hub_nav_links(),

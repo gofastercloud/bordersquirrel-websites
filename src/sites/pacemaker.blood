@@ -268,7 +268,7 @@ fn render_pacemaker_hero() -> html.Html {
         id: "pacemaker-hero",
         eyebrow: "Pacemaker · AI-First Metrics Engine · Pure Blood 0.0.25",
         title: "Keep your metrics beating inside 1.45 MiB.",
-        subtitle: "Pacemaker takes the pulse of your services without hauling in a database cluster. Built in pure Blood 0.0.25, it replays 1.1B records inside a fixed ring buffer, spots real drift once Learning Mode settles, and answers your agent directly over an 11-tool MCP server.",
+        subtitle: "Pacemaker takes the pulse of your services without needing a database cluster. Built in pure Blood 0.0.25, it replays 1.1B records inside a fixed ring buffer, spots real drift once Learning Mode settles, and answers your agent directly over an 11-tool MCP server.",
         poster_url: "/assets/hero/pacemaker_poster.jpg",
         webm_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.webm",
         mp4_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.mp4",
@@ -310,7 +310,7 @@ fn render_benchmark_visualiser() -> html.Html {
     b.element(
         "p",
         [("class", "bsq-pm-lead")],
-        "Every throughput figure depends on where you stand. Below are the exact numbers from our 1.1B-record replay, separated into the raw ring buffer, the full anomaly pipeline, and peak resident memory — with the transport caveat right beside them.",
+        "Every throughput figure depends on where you stand. Below are the exact numbers from our 1.1B-record replay, separated into the raw ring buffer, the full anomaly pipeline, and peak resident memory, with the transport caveat right beside them.",
     )
     b.open("div", [("class", "bsq-pm-bench-card")])
     b.open("div", [("style", "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: var(--bsq-space-4);")])
@@ -328,7 +328,7 @@ fn render_benchmark_visualiser() -> html.Html {
     b.element(
         "p",
         [("style", "margin: 0.35rem 0 0; color: var(--bsq-text-secondary);")],
-        "348M/s is a tight, pre-warmed ring write inside the same process — no parsing, no socket hop, and no kernel context switch. 1.68M/s includes rolling mean, variance, drift checks, and anomaly scoring on every record. Peak RAM stays capped at 1.45 MiB because older slots overwrite in place.",
+        "348M/s is a tight, pre-warmed ring write inside the same process: no parsing, no socket hop, and no kernel context switch. 1.68M/s includes rolling mean, variance, drift checks, and anomaly scoring on every record. Peak RAM stays capped at 1.45 MiB because older slots overwrite in place.",
     )
     b.close("div")
     b.open("div", [("id", "pm-caveat-uds"), ("class", "bsq-pm-caveat-panel"), ("hidden", "hidden")])
@@ -405,7 +405,7 @@ fn render_mcp_explorer_section() -> html.Html {
     b.open("div", [("class", "bsq-container")])
     b.element("p", [("class", "bsq-eyebrow")], "11-tool MCP server explorer")
     b.element("h2", [("id", "mcp-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "Inspect every tool your agent can call.")
-    b.element("p", [("class", "bsq-pm-lead")], "Filter by group or select any tool to check its inputs and return shape. Eleven small, focused calls — no vague catch-all query language.")
+    b.element("p", [("class", "bsq-pm-lead")], "Filter by group or select any tool to check its inputs and return shape. Eleven small, focused calls instead of a vague catch-all query language.")
     b.open("div", [("role", "group"), ("aria-label", "Filter MCP tools by category"), ("style", "display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--bsq-space-4);")])
     b.element("button", [("type", "button"), ("class", "bsq-pm-chip-btn"), ("data-pm-filter", "all"), ("aria-pressed", "true")], "All (11)")
     b.element("button", [("type", "button"), ("class", "bsq-pm-chip-btn"), ("data-pm-filter", "ingest"), ("aria-pressed", "false")], "Ingest & Ring (2)")
@@ -457,12 +457,12 @@ fn render_seo_head_tags() -> str {
     let out = "<meta property=\"og:type\" content=\"website\">\n"
     out.push("<meta property=\"og:site_name\" content=\"BorderSquirrel\">\n")
     out.push("<meta property=\"og:locale\" content=\"en_AU\">\n")
-    out.push("<meta property=\"og:title\" content=\"Pacemaker — AI-First Metrics Engine in Pure Blood\">\n")
+    out.push("<meta property=\"og:title\" content=\"Pacemaker: AI-First Metrics Engine in Pure Blood\">\n")
     out.push("<meta property=\"og:description\" content=\"348M/s in-process ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://pacemaker.bordersquirrel.io/\">\n")
     out.push("<meta property=\"og:image\" content=\"https://pacemaker.bordersquirrel.io/assets/hero/pacemaker_poster.jpg\">\n")
     out.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-    out.push("<meta name=\"twitter:title\" content=\"Pacemaker — Pure-Blood Metrics Engine\">\n")
+    out.push("<meta name=\"twitter:title\" content=\"Pacemaker: Pure-Blood Metrics Engine\">\n")
     out.push("<meta name=\"twitter:description\" content=\"Honest 1.1B-record benchmarks, Learning Mode, and an 11-tool MCP server inside 1.45 MiB peak RAM.\">\n")
     out.push("<meta name=\"twitter:image\" content=\"https://pacemaker.bordersquirrel.io/assets/hero/pacemaker_poster.jpg\">\n")
     out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Pacemaker\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://pacemaker.bordersquirrel.io/\",\"description\":\"Pure Blood 0.0.25 AI-first metrics engine with 348M/s in-process ring buffer, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM, Learning Mode, and 11-tool MCP server.\"}</script>\n")
@@ -491,7 +491,7 @@ pub fn render_pacemaker_body() -> html.Html {
 /// Renders the complete static-first `pacemaker.bordersquirrel.io` HTML5 document.
 pub fn render_pacemaker_page() -> html.Html {
     let spec = bsq.design.default_layout_spec(
-        "Pacemaker — AI-First Metrics Engine | BorderSquirrel",
+        "Pacemaker: AI-First Metrics Engine | BorderSquirrel",
         "Pure Blood 0.0.25 metrics engine: 348M/s ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and 11-tool MCP server.",
         pacemaker_url(),
         .Pacemaker,

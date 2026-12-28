@@ -132,10 +132,10 @@ pub fn demo_launch_films() -> Vec<LaunchFilmSpec> {
     [
         LaunchFilmSpec {
             id: "film-jugular",
-            title: "Jugular — Autonomous build factory",
+            title: "Jugular: Autonomous build factory",
             product: "jugular",
             duration_label: "30s cut",
-            summary: "Shows task planning, isolated worktrees, mechanical test gates, and audit checks running end to end on real Blood code.",
+            summary: "Shows task planning, isolated worktrees, mechanical test gates, and audit checks running on real Blood code.",
             poster_url: "/assets/hero/jugular_poster.jpg",
             webm_url: "https://demo.bordersquirrel.io/jugular/launch-30s.webm",
             mp4_url: "https://demo.bordersquirrel.io/jugular/launch-30s.mp4",
@@ -145,7 +145,7 @@ pub fn demo_launch_films() -> Vec<LaunchFilmSpec> {
         },
         LaunchFilmSpec {
             id: "film-pacemaker",
-            title: "Pacemaker — AI-first metrics engine",
+            title: "Pacemaker: AI-first metrics engine",
             product: "pacemaker",
             duration_label: "20s cut",
             summary: "Captures live ring-buffer ingest, rolling anomaly scoring, and MCP query responses inside a bounded 1.45 MiB memory ceiling.",
@@ -158,7 +158,7 @@ pub fn demo_launch_films() -> Vec<LaunchFilmSpec> {
         },
         LaunchFilmSpec {
             id: "film-wasmshark",
-            title: "WASMShark — Local packet forensics",
+            title: "WASMShark: Local packet forensics",
             product: "wasmshark",
             duration_label: "24s cut",
             summary: "Walks through PCAP loading, JA4 fingerprint filtering, local SSLKEYLOGFILE decryption, and zero-egress browser analysis.",
@@ -219,7 +219,7 @@ fn render_demo_hero() -> html.Html {
     b.element(
         "p",
         [("class", "bsq-hero-subtitle")],
-        "An optical prism splits live app captures into crisp launch cuts. blood.demo pairs bloodcap recording, bloodwright scripts, and bloodshot rendering so every BorderSquirrel product ships captioned WebM and MP4 films straight from code.",
+        "An optical prism splits live app captures into crisp launch cuts. blood.demo pairs bloodcap recording, bloodwright scripts, and bloodshot rendering so every BorderSquirrel product ships captioned WebM and MP4 films from code.",
     )
     b.open("div", [("class", "bsq-cta-row")])
     b.element("a", [("class", "bsq-btn bsq-btn--primary bsq-acorn-action"), ("href", "#launch-films")], "Watch 3 launch films")
@@ -407,12 +407,12 @@ fn render_seo_head_tags() -> str {
     let out = "<meta property=\"og:type\" content=\"website\">\n"
     out.push("<meta property=\"og:site_name\" content=\"BorderSquirrel\">\n")
     out.push("<meta property=\"og:locale\" content=\"en_AU\">\n")
-    out.push("<meta property=\"og:title\" content=\"blood.demo — Scripted Product Demos in Pure Blood\">\n")
+    out.push("<meta property=\"og:title\" content=\"blood.demo: Scripted Product Demos in Pure Blood\">\n")
     out.push("<meta property=\"og:description\" content=\"Optical prism cinema studio combining bloodcap, bloodwright, and bloodshot with Two-Stage Fast Authoring and Multimodal Visual QA.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://demo.bordersquirrel.io/\">\n")
     out.push("<meta property=\"og:image\" content=\"https://demo.bordersquirrel.io/assets/hero/demo_studio_hero.jpg\">\n")
     out.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-    out.push("<meta name=\"twitter:title\" content=\"blood.demo — Capture & Render Studio\">\n")
+    out.push("<meta name=\"twitter:title\" content=\"blood.demo: Capture & Render Studio\">\n")
     out.push("<meta name=\"twitter:description\" content=\"Three rendered launch films built with bloodcap, bloodwright, and bloodshot. Captioned WebM and MP4 streams with zero npm bloat.\">\n")
     out.push("<meta name=\"twitter:image\" content=\"https://demo.bordersquirrel.io/assets/hero/demo_studio_hero.jpg\">\n")
     out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"blood.demo\",\"applicationCategory\":\"MultimediaApplication\",\"operatingSystem\":\"Cross-platform\",\"url\":\"https://demo.bordersquirrel.io/\",\"description\":\"Pure-Blood 0.0.25 product demo studio combining bloodcap capture, bloodwright scripting, and bloodshot rendering with Two-Stage Fast Authoring and Multimodal Visual QA.\"}</script>\n")
@@ -439,7 +439,7 @@ pub fn render_demo_body() -> html.Html {
 /// Renders the complete static-first `demo.bordersquirrel.io` HTML5 document.
 pub fn render_demo_page() -> html.Html {
     let spec = bsq.design.default_layout_spec(
-        "blood.demo — Capture & Render Studio | BorderSquirrel",
+        "blood.demo: Capture & Render Studio | BorderSquirrel",
         "Pure Blood 0.0.25 demo studio: bloodcap + bloodwright -> bloodshot architecture, Two-Stage Fast Authoring + Multimodal Visual QA pipeline, and 3 captioned launch films.",
         demo_url(),
         .Demo,

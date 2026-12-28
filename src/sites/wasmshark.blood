@@ -57,7 +57,7 @@ pub fn wasmshark_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "only",
             percent: 98u64,
             accent: .Neutral,
-            note: "127.0.0.1:11434 — no cloud packet API",
+            note: "127.0.0.1:11434 (no cloud packet API)",
         },
     ]
 }
@@ -69,7 +69,7 @@ pub fn wasmshark_privacy_cards() -> Vec<bsq.design.BentoCardSpec> {
             id: "priv-local-wasm",
             kicker: "Zero-egress parsing",
             title: "Captures never leave the browser tab",
-            description: "Drop a PCAP or PCAPNG file into WASMShark and the binary dissector runs inside local WebAssembly memory. Nothing is uploaded to a backend collector, no third-party beacon fires, and closing the tab drops the buffers cleanly.",
+            description: "Drop a PCAP or PCAPNG file into WASMShark and the binary dissector runs inside local WebAssembly memory. Nothing uploads to a backend collector, no third-party tracker fires, and closing the tab drops the buffers cleanly.",
             span: .Wide,
             accent: .Cyan,
             href: "#architecture-flow",
@@ -209,7 +209,7 @@ fn render_filter_playground() -> html.Html {
     b.element(
         "p",
         [("class", "bsq-ws-lead")],
-        "Draft display filters and inspect JA4 TLS fingerprint structure right in the page. Tokenising and validation run locally with zero network calls, mirroring the exact grammar WASMShark uses over a loaded capture.",
+        "Draft display filters and inspect JA4 TLS fingerprint structure in the page. Tokenising and validation run locally with zero network calls, matching the exact grammar WASMShark uses over a loaded capture.",
     )
     b.open("div", [("class", "bsq-ws-playground")])
     b.open("div", [("class", "bsq-ws-presets"), ("role", "group"), ("aria-label", "Filter and JA4 presets")])
@@ -343,7 +343,7 @@ fn render_comparison_section() -> html.Html {
     b.close("tr")
     b.open("tr", [])
     b.element("th", [("scope", "row")], "AI triage path")
-    b.element("td", [], "Optional loopback Ollama on 127.0.0.1:11434 — works air-gapped")
+    b.element("td", [], "Optional loopback Ollama on 127.0.0.1:11434 (works air-gapped)")
     b.element("td", [], "Cloud LLM endpoints requiring packet metadata egress")
     b.close("tr")
     b.open("tr", [])
@@ -392,12 +392,12 @@ fn render_seo_head_tags() -> str {
     let out = "<meta property=\"og:type\" content=\"website\">\n"
     out.push("<meta property=\"og:site_name\" content=\"BorderSquirrel\">\n")
     out.push("<meta property=\"og:locale\" content=\"en_AU\">\n")
-    out.push("<meta property=\"og:title\" content=\"WASMShark — Local Packet Forensics in Pure Blood WASM\">\n")
+    out.push("<meta property=\"og:title\" content=\"WASMShark: Local Packet Forensics in Pure Blood WASM\">\n")
     out.push("<meta property=\"og:description\" content=\"Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local SSLKEYLOGFILE decryption, and loopback Ollama triage.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://wasmshark.bordersquirrel.io/\">\n")
     out.push("<meta property=\"og:image\" content=\"https://wasmshark.bordersquirrel.io/assets/hero/wasmshark_poster.jpg\">\n")
     out.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-    out.push("<meta name=\"twitter:title\" content=\"WASMShark — Pure-Blood WASM Packet Analyser\">\n")
+    out.push("<meta name=\"twitter:title\" content=\"WASMShark: Pure-Blood WASM Packet Analyser\">\n")
     out.push("<meta name=\"twitter:description\" content=\"Dissect packets locally with zero npm bloat, JA4 decoding, SSLKEYLOGFILE decryption, and loopback Ollama.\">\n")
     out.push("<meta name=\"twitter:image\" content=\"https://wasmshark.bordersquirrel.io/assets/hero/wasmshark_poster.jpg\">\n")
     out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"WASMShark\",\"applicationCategory\":\"SecurityApplication\",\"operatingSystem\":\"WebAssembly (Browser)\",\"url\":\"https://wasmshark.bordersquirrel.io/\",\"description\":\"Pure-Blood 0.0.25 WebAssembly packet analyser with zero-egress PCAP/PCAPNG parsing, JA4 TLS fingerprinting, Wireshark Display Filters, local SSLKEYLOGFILE decryption, and loopback Ollama integration.\"}</script>\n")
@@ -431,7 +431,7 @@ pub fn render_wasmshark_body() -> html.Html {
 /// Renders the complete static-first `wasmshark.bordersquirrel.io` HTML5 document.
 pub fn render_wasmshark_page() -> html.Html {
     let spec = bsq.design.default_layout_spec(
-        "WASMShark — Local Packet Forensics | BorderSquirrel",
+        "WASMShark: Local Packet Forensics | BorderSquirrel",
         "Pure Blood 0.0.25 WebAssembly packet analyser: zero-egress PCAP parsing, JA4 & Wireshark Display Filter playground, local SSLKEYLOGFILE decryption, loopback Ollama, and zero npm bloat.",
         wasmshark_url(),
         .WasmShark,
