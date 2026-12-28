@@ -1,0 +1,98 @@
+/// Deterministic unit tests for the `demo.bordersquirrel.io` product site.
+namespace bsq.sites.demo
+
+test "demo page includes AAA landmarks, en-AU lang, SEO tags, and JSON-LD" {
+    let html = render_demo_page().into_str()
+    assert(html.contains("<!DOCTYPE html>"))
+    assert(html.contains("<html lang=\"en-AU\">"))
+    assert(html.contains("Skip to main content"))
+    assert(html.contains("role=\"banner\""))
+    assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(html.contains("role=\"contentinfo\""))
+    assert(html.contains("rel=\"canonical\" href=\"https://demo.bordersquirrel.io/\""))
+    assert(html.contains("property=\"og:locale\" content=\"en_AU\""))
+    assert(html.contains("property=\"og:image\" content=\"https://demo.bordersquirrel.io/assets/hero/demo_studio_hero.jpg\""))
+    assert(html.contains("name=\"twitter:card\" content=\"summary_large_image\""))
+    assert(html.contains("application/ld+json"))
+    assert(html.contains("MultimediaApplication"))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
+}
+
+test "demo hero displays optical prism cinema artwork eagerly" {
+    let body = render_demo_body().into_str()
+    assert(body.contains("bsq-dm-hero-shell"))
+    assert(body.contains("optical prism"))
+    assert(body.contains("/assets/hero/demo_studio_hero.jpg"))
+    assert(body.contains("loading=\"eager\""))
+    assert(body.contains("fetchpriority=\"high\""))
+    assert(body.contains("width=\"1920\""))
+    assert(body.contains("height=\"1080\""))
+}
+
+test "demo showcases bloodcap + bloodwright -> bloodshot architecture" {
+    let body = render_demo_body().into_str()
+    assert(body.contains("id=\"architecture\""))
+    assert(body.contains("bloodcap"))
+    assert(body.contains("bloodwright"))
+    assert(body.contains("bloodshot"))
+    assert(body.contains("demo.bordersquirrel.io/&lt;product&gt;/launch-&lt;dur&gt;s.*") || body.contains("demo.bordersquirrel.io/<product>/launch-<dur>s.*"))
+    assert(body.contains("One manifest across every site"))
+}
+
+test "demo explains Two-Stage Fast Authoring and Multimodal Visual QA pipeline" {
+    let body = render_demo_body().into_str()
+    assert(body.contains("id=\"pipeline\""))
+    assert(body.contains("Two-Stage Fast Authoring + Multimodal Visual QA"))
+    assert(body.contains("Stage 1 · Fast Authoring"))
+    assert(body.contains("Stage 2 · Multimodal Visual QA"))
+    assert(body.contains("WebVTT"))
+    assert(body.contains("Cloudflare Workers"))
+}
+
+test "demo launch films gallery mounts all 3 rendered cuts with lazy video and en-AU captions" {
+    let body = render_demo_body().into_str()
+    assert(body.contains("id=\"launch-films\""))
+    assert(body.contains("id=\"film-jugular\""))
+    assert(body.contains("/assets/hero/jugular_poster.jpg"))
+    assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.webm"))
+    assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.mp4"))
+    assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.en-AU.vtt"))
+    assert(body.contains("id=\"film-pacemaker\""))
+    assert(body.contains("/assets/hero/pacemaker_poster.jpg"))
+    assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.webm"))
+    assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.mp4"))
+    assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.en-AU.vtt"))
+    assert(body.contains("id=\"film-wasmshark\""))
+    assert(body.contains("/assets/hero/wasmshark_poster.jpg"))
+    assert(body.contains("https://demo.bordersquirrel.io/wasmshark/launch-24s.webm"))
+    assert(body.contains("https://demo.bordersquirrel.io/wasmshark/launch-24s.mp4"))
+    assert(body.contains("https://demo.bordersquirrel.io/wasmshark/launch-24s.en-AU.vtt"))
+    assert(body.contains("preload=\"none\""))
+    assert(body.contains("srclang=\"en-AU\""))
+    assert(body.contains("data-video-stage=\"true\""))
+}
+
+test "demo prose avoids common AI-slop clichés" {
+    let page = render_demo_page().into_str()
+    assert(!page.contains("revolutionar"))
+    assert(!page.contains("game-changer"))
+    assert(!page.contains("seamless"))
+    assert(!page.contains("unleash"))
+    assert(!page.contains("next-level"))
+    assert(!page.contains("delve"))
+    assert(!page.contains("tapestry"))
+    assert(!page.contains("synergy"))
+    assert(!page.contains("cutting-edge"))
+    assert(!page.contains("empower"))
+    assert(!page.contains("harness"))
+    assert(!page.contains("effortless"))
+    assert(!page.contains("paradigm"))
+}
+
+test "demo helpers return expected URL, nav, benchmark, card, and film counts" {
+    assert(demo_url() == "https://demo.bordersquirrel.io/")
+    assert(demo_nav_links().len() == 5)
+    assert(demo_benchmarks().len() == 4)
+    assert(demo_architecture_cards().len() == 4)
+    assert(demo_launch_films().len() == 3)
+}
