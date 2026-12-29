@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for cutaway.bordersquirrel.io
+{
+  "name": "bordersquirrel-cutaway",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/cutaway",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "cutaway.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}

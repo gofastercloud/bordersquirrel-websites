@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for telltale.bordersquirrel.io
+{
+  "name": "bordersquirrel-telltale",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/telltale",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "telltale.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,6 +1,31 @@
 /// Deterministic tests for the pure-Blood multi-site static generator (`bsq.web`).
 namespace bsq.web
 
+test "deploy_sites lists all five v2 wrangler targets with unique slugs and studio hero plates" {
+    let sites = deploy_sites()
+    assert(sites.len() == 5u64)
+    let seen = Set.new<str>()
+    let posters = Set.new<str>()
+    for spec in sites {
+        assert(seen.insert(spec.slug.clone()))
+        assert(spec.slug != "pacemaker" && spec.slug != "wasmshark" && spec.slug != "demo")
+        assert(spec.canonical_url.starts_with("https://"))
+        assert(spec.hero_assets.len() > 0u64)
+        for asset in spec.hero_assets {
+            posters.insert(asset.clone())
+        }
+    }
+    assert(seen.contains("hub"))
+    assert(seen.contains("jugular"))
+    assert(seen.contains("telltale"))
+    assert(seen.contains("wireglass"))
+    assert(seen.contains("cutaway"))
+    assert(posters.len() == 6u64)
+    assert(posters.contains("telltale_poster.jpg"))
+    assert(posters.contains("wireglass_poster.jpg"))
+    assert(posters.contains("cutaway_hero.jpg"))
+}
+
 test "all_sites lists all five bordersquirrel properties with unique slugs and all 6 hero posters" {
     let sites = all_sites()
     assert(sites.len() == 5u64)
@@ -65,21 +90,43 @@ test "render_site_html_and_bundles extracts executable scripts into BLAKE3-hashe
     }
 }
 
-test "render_site_headers isolates Ollama connect-src to wasmshark and enforces COOP/CORP" {
-    for spec in all_sites() {
+test "render_site_headers isolates Ollama connect-src and omits upgrade-insecure-requests strictly on wireglass" {
+    for spec in deploy_sites() {
         let hdr = render_site_headers(spec.clone())
         assert(hdr.contains("script-src 'self';"))
         assert(!hdr.contains("script-src 'self' 'unsafe-inline'"))
         assert(!hdr.contains("'unsafe-eval'"))
+        assert(hdr.contains("media-src 'self' https://cutaway.bordersquirrel.io;"))
+        assert(!hdr.contains("https://demo.bordersquirrel.io"))
         assert(hdr.contains("Cross-Origin-Opener-Policy: same-origin"))
         assert(hdr.contains("Cross-Origin-Resource-Policy: same-origin"))
+        assert(hdr.contains("\n/404.html\n  Cache-Control: public, max-age=300, must-revalidate\n"))
+        assert(hdr.contains("\n/favicon.svg\n  Cache-Control: public, max-age=86400, must-revalidate\n"))
         assert(hdr.contains("\n/llms.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n"))
         assert(hdr.contains("\n/.well-known/security.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n"))
-        if spec.slug == "wasmshark" {
+        if spec.slug == "wireglass" {
             assert(hdr.contains("connect-src 'self' http://127.0.0.1:11434;"))
+            assert(!hdr.contains("upgrade-insecure-requests"))
         } else {
             assert(hdr.contains("connect-src 'self';"))
             assert(!hdr.contains("127.0.0.1:11434"))
+            assert(hdr.contains("; upgrade-insecure-requests\n"))
+        }
+        if spec.slug == "cutaway" {
+            assert(hdr.contains("Cross-Origin-Resource-Policy: cross-origin"))
+        }
+    }
+
+    for spec in all_sites() {
+        let hdr = render_site_headers(spec.clone())
+        assert(hdr.contains("media-src 'self' https://cutaway.bordersquirrel.io;"))
+        if spec.slug == "wasmshark" {
+            assert(hdr.contains("connect-src 'self' http://127.0.0.1:11434;"))
+            assert(!hdr.contains("upgrade-insecure-requests"))
+        } else {
+            assert(hdr.contains("connect-src 'self';"))
+            assert(!hdr.contains("127.0.0.1:11434"))
+            assert(hdr.contains("; upgrade-insecure-requests\n"))
         }
         if spec.slug == "demo" {
             assert(hdr.contains("Cross-Origin-Resource-Policy: cross-origin"))
@@ -87,11 +134,91 @@ test "render_site_headers isolates Ollama connect-src to wasmshark and enforces 
     }
 }
 
-test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS bundles, manifest, and _headers" {
+test "404.html and favicon.svg render accessible Border-Spiral assets with zero inline scripts" {
+    let hub_spec = all_sites()[0]
+    let page_404 = render_404_html(hub_spec)
+    assert(page_404.contains("<!DOCTYPE html>"))
+    assert(page_404.contains("<html lang=\"en-AU\">"))
+    assert(page_404.contains("<meta name=\"robots\" content=\"noindex\">"))
+    assert(page_404.contains("href=\"/favicon.svg\""))
+    assert(page_404.contains("<h1>") || page_404.contains("<h1 id=\"not-found-title\">Page not found</h1>"))
+    assert(page_404.contains("https://wireglass.bordersquirrel.io/"))
+    assert(page_404.contains("https://telltale.bordersquirrel.io/"))
+    assert(page_404.contains("https://cutaway.bordersquirrel.io/"))
+    assert(!page_404.contains("<script"))
+    assert(!page_404.contains("bsq"))
+    assert(page_404.contains("@media (prefers-reduced-motion: reduce)"))
+
+    let fav = bds.media.render_favicon_svg()
+    assert(fav.contains("viewBox=\"0 0 64 64\""))
+    assert(fav.contains("role=\"img\""))
+    assert(fav.contains("aria-label=\"BorderSquirrel\""))
+    assert(fav.contains("<title>BorderSquirrel</title>"))
+    assert(fav.contains("#E11D48"))
+    assert(!fav.contains("bsq"))
+}
+
+test "bds.media.MediaStage renders lazy captioned video and static poster with zero legacy names" {
+    let video_stage = bds.media.render_media_stage(bds.media.MediaStage {
+        id: "cutaway-launch",
+        label: "Cutaway launch film",
+        caption: "Scripted product walkthrough with captions.",
+        duration_label: "00:30",
+        poster_url: "./assets/hero/cutaway_hero.jpg",
+        poster_alt: "Cutaway studio stage",
+        webm_url: bds.media.cutaway_media_url("jugular", "launch-30s.webm"),
+        mp4_url: bds.media.cutaway_media_url("jugular", "launch-30s.mp4"),
+        captions_url: bds.media.cutaway_media_url("jugular", "launch-30s.en-AU.vtt"),
+        captions_label: "Australian English",
+        captions_lang: "en-AU",
+        width: 1280u64,
+        height: 720u64,
+        is_hero: true,
+    }).into_str()
+    assert(video_stage.contains("class=\"bds-media-stage\""))
+    assert(video_stage.contains("data-media-stage=\"video\""))
+    assert(video_stage.contains("preload=\"none\""))
+    assert(video_stage.contains("data-src=\"https://cutaway.bordersquirrel.io/jugular/launch-30s.webm\""))
+    assert(video_stage.contains("data-src=\"https://cutaway.bordersquirrel.io/jugular/launch-30s.mp4\""))
+    assert(video_stage.contains("<track kind=\"captions\""))
+    assert(video_stage.contains("srclang=\"en-AU\""))
+    assert(video_stage.contains("role=\"toolbar\""))
+    assert(video_stage.contains("00:30"))
+    assert(!video_stage.contains("bsq"))
+
+    let poster_stage = bds.media.render_media_stage(bds.media.MediaStage {
+        id: "telltale-still",
+        label: "Telltale dashboard still",
+        caption: "",
+        duration_label: "",
+        poster_url: "./assets/hero/telltale_poster.jpg",
+        poster_alt: "Telltale telemetry still",
+        webm_url: "",
+        mp4_url: "",
+        captions_url: "",
+        captions_label: "",
+        captions_lang: "",
+        width: 1280u64,
+        height: 720u64,
+        is_hero: false,
+    }).into_str()
+    assert(poster_stage.contains("data-media-stage=\"poster\""))
+    assert(poster_stage.contains("loading=\"lazy\""))
+    assert(poster_stage.contains("alt=\"Telltale telemetry still\""))
+    assert(!poster_stage.contains("<video"))
+
+    let css = bds.media.render_media_stage_css()
+    assert(css.contains(".bds-media-stage"))
+    assert(css.contains("aspect-ratio: 16 / 9;"))
+    assert(css.contains("@media (prefers-reduced-motion: reduce)"))
+    assert(!css.contains("bsq"))
+}
+
+test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS bundles, manifest, and _headers for v2 targets" {
     provide { std.sys.MemFs } {
         std.sys.Fs.make_dir_all("assets/hero")?
         std.sys.Fs.make_dir_all("assets/fonts")?
-        for spec in all_sites() {
+        for spec in deploy_sites() {
             for asset in spec.hero_assets {
                 let src = std.path.join("assets/hero", asset.clone())
                 std.sys.write_text(src, "jpeg-fixture-${asset}")?
@@ -110,9 +237,15 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
         assert(summary.assets_copied == 9u64)
         assert(summary.fonts_copied == 25u64)
 
-        for spec in all_sites() {
+        assert(!std.sys.Fs.exists("dist/pacemaker/index.html")?)
+        assert(!std.sys.Fs.exists("dist/wasmshark/index.html")?)
+        assert(!std.sys.Fs.exists("dist/demo/index.html")?)
+
+        for spec in deploy_sites() {
             let site_dir = std.path.join("dist", spec.slug.clone())
             let index_path = std.path.join(site_dir.clone(), "index.html")
+            let not_found_path = std.path.join(site_dir.clone(), "404.html")
+            let favicon_path = std.path.join(site_dir.clone(), "favicon.svg")
             let headers_path = std.path.join(site_dir.clone(), "_headers")
             let manifest_path = std.path.join(site_dir.clone(), "asset-manifest.json")
             let robots_path = std.path.join(site_dir.clone(), "robots.txt")
@@ -120,12 +253,24 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
             let llms_path = std.path.join(site_dir.clone(), "llms.txt")
             let sec_path = std.path.join(std.path.join(site_dir.clone(), ".well-known"), "security.txt")
             assert(std.sys.Fs.exists(index_path.clone())?)
+            assert(std.sys.Fs.exists(not_found_path.clone())?)
+            assert(std.sys.Fs.exists(favicon_path.clone())?)
             assert(std.sys.Fs.exists(robots_path.clone())?)
             assert(std.sys.Fs.exists(sitemap_path.clone())?)
             assert(std.sys.Fs.exists(llms_path.clone())?)
             assert(std.sys.Fs.exists(sec_path.clone())?)
             assert(std.sys.Fs.exists(headers_path.clone())?)
             assert(std.sys.Fs.exists(manifest_path.clone())?)
+
+            let index_html = std.sys.Fs.read_text(index_path)?
+            assert(index_html.contains("rel=\"icon\" type=\"image/svg+xml\" href=\"./favicon.svg\""))
+            assert(!index_html.contains("./assets/hero/pacemaker_poster.jpg"))
+            assert(!index_html.contains("./assets/hero/wasmshark_poster.jpg"))
+            assert(!index_html.contains("./assets/hero/demo_studio_hero.jpg"))
+            let not_found_html = std.sys.Fs.read_text(not_found_path)?
+            assert(not_found_html.contains("Page not found"))
+            let favicon_svg = std.sys.Fs.read_text(favicon_path)?
+            assert(favicon_svg.contains("viewBox=\"0 0 64 64\""))
 
             let robots_text = std.sys.Fs.read_text(robots_path)?
             assert(robots_text.contains("Sitemap: https://${spec.hostname}/sitemap.xml"))
@@ -141,7 +286,6 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
             assert(sec_text.contains("Preferred-Languages: en"))
             assert(sec_text.contains("Policy: https://bordersquirrel.io/#security"))
 
-            let index_html = std.sys.Fs.read_text(index_path)?
             assert(index_html.contains("rel=\"stylesheet\" href=\"./assets/${spec.slug}."))
             assert(index_html.contains("rel=\"preload\" as=\"font\" type=\"font/woff2\""))
             let manifest = std.sys.Fs.read_text(manifest_path)?
@@ -158,10 +302,15 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
             }
 
             let headers_text = std.sys.Fs.read_text(headers_path)?
-            if spec.slug == "wasmshark" {
+            if spec.slug == "wireglass" {
                 assert(headers_text.contains("127.0.0.1:11434"))
+                assert(!headers_text.contains("upgrade-insecure-requests"))
             } else {
                 assert(!headers_text.contains("127.0.0.1:11434"))
+                assert(headers_text.contains("; upgrade-insecure-requests\n"))
+            }
+            if spec.slug == "cutaway" {
+                assert(headers_text.contains("Cross-Origin-Resource-Policy: cross-origin"))
             }
         }
     }
@@ -171,21 +320,22 @@ test "build_all_sites filters to a single site slug" {
     provide { std.sys.MemFs } {
         std.sys.Fs.make_dir_all("assets/hero")?
         std.sys.Fs.make_dir_all("assets/fonts")?
-        std.sys.write_text("assets/hero/jugular_poster.jpg", "jpeg-fixture")?
+        std.sys.write_text("assets/hero/wireglass_poster.jpg", "jpeg-fixture")?
         for font in bsq.design.default_font_faces() {
             let src = std.path.join("assets/fonts", font.filename.clone())
             std.sys.write_text(src, "woff2-fixture-${font.filename}")?
         }
-        let summary = build_all_sites("dist", "assets", "", "jugular")?
+        let summary = build_all_sites("dist", "assets", "", "wireglass")?
         assert(summary.sites_built == 1u64)
         assert(summary.assets_copied == 1u64)
         assert(summary.fonts_copied == 5u64)
         assert(summary.styles_written == 1u64)
         assert(summary.scripts_written == 1u64)
         assert(summary.headers_written == 1u64)
-        assert(std.sys.Fs.exists("dist/jugular/index.html")?)
-        let hdr = std.sys.Fs.read_text("dist/jugular/_headers")?
-        assert(!hdr.contains("127.0.0.1:11434"))
+        assert(std.sys.Fs.exists("dist/wireglass/index.html")?)
+        let hdr = std.sys.Fs.read_text("dist/wireglass/_headers")?
+        assert(hdr.contains("127.0.0.1:11434"))
+        assert(!hdr.contains("upgrade-insecure-requests"))
     }
 }
 

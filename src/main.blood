@@ -1,11 +1,11 @@
 /// Pure-Blood 0.0.25 multi-site static generator CLI for `*.bordersquirrel.io`.
 ///
-/// Emits `dist/{hub,jugular,pacemaker,wasmshark,demo}/` with pre-rendered HTML5,
+/// Emits `dist/{hub,jugular,telltale,wireglass,cutaway}/` with pre-rendered HTML5,
 /// external BLAKE3-hashed JavaScript bundles (`./assets/<slug>.<blake3-12>.js`),
 /// BLAKE3-hashed hero posters (`./assets/hero/<stem>.<blake3-12>.<ext>`),
 /// `asset-manifest.json`, OpenGraph metadata, `robots.txt`, `sitemap.xml`,
 /// `llms.txt`, `.well-known/security.txt`, and strict per-site Cloudflare
-/// `_headers` rules (isolating loopback Ollama `connect-src` to WASMShark).
+/// `_headers` rules (isolating loopback Ollama `connect-src` to Wireglass).
 namespace bsq.web
 
 /// Build metadata for a single BorderSquirrel web property.
@@ -61,7 +61,18 @@ pub struct BuildSummary {
     pub headers_written: u64
 }
 
-/// Returns the canonical build specification for all five BorderSquirrel sites.
+/// Returns the five canonical v2 Cloudflare deploy targets matching `deploy/cloudflare/wrangler.*.jsonc`.
+pub fn deploy_sites() -> Vec<SiteBuildSpec> {
+    [
+        SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Telltale, Wireglass, Cutaway, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
+        SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular — Autonomous Software Factory in Pure Blood", og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
+        SiteBuildSpec { slug: "telltale", hostname: "telltale.bordersquirrel.io", canonical_url: "https://telltale.bordersquirrel.io/", og_title: "Telltale — AI-First Metrics Engine in Pure Blood", og_description: "Low-overhead anomaly ingest, baseline drift detection, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/telltale_poster.jpg", hero_assets: ["telltale_poster.jpg"] },
+        SiteBuildSpec { slug: "wireglass", hostname: "wireglass.bordersquirrel.io", canonical_url: "https://wireglass.bordersquirrel.io/", og_title: "Wireglass — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local TLS decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wireglass_poster.jpg", hero_assets: ["wireglass_poster.jpg"] },
+        SiteBuildSpec { slug: "cutaway", hostname: "cutaway.bordersquirrel.io", canonical_url: "https://cutaway.bordersquirrel.io/", og_title: "Cutaway — Scripted Product Films in Pure Blood", og_description: "Scripted product demo studio delivering captioned launch films with visual quality checks.", og_image_path: "/assets/hero/cutaway_hero.jpg", hero_assets: ["cutaway_hero.jpg", "jugular_poster.jpg", "telltale_poster.jpg", "wireglass_poster.jpg"] },
+    ]
+}
+
+/// Legacy five-site build list retained as a temporary shim for unowned `site_qa.blood` / `site_meta_tests.blood` / `smoke_tests.blood`.
 pub fn all_sites() -> Vec<SiteBuildSpec> {
     [
         SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
@@ -175,6 +186,14 @@ pub fn ensure_opengraph_meta(html_doc: str, spec: SiteBuildSpec) -> str {
     html_doc.replace("</head>", "${meta}</head>")
 }
 
+/// Injects the standalone Border-Spiral SVG favicon link when `<head>` omits one.
+pub fn ensure_favicon_link(html_doc: str) -> str {
+    if html_doc.contains("rel=\"icon\"") || !html_doc.contains("</head>") {
+        return html_doc.clone()
+    }
+    html_doc.replace("</head>", "<link rel=\"icon\" type=\"image/svg+xml\" href=\"./favicon.svg\">\n</head>")
+}
+
 /// Renders HTML5, extracted external JS bundles, and external hashed CSS bundles for a site.
 pub fn render_site_artifacts(
     spec: SiteBuildSpec,
@@ -183,6 +202,9 @@ pub fn render_site_artifacts(
     let raw = match spec.slug {
         "hub" => bsq.sites.hub.render_hub_page().into_str(),
         "jugular" => bsq.sites.jugular.render_jugular_page().into_str(),
+        "telltale" => bsq.sites.pacemaker.render_pacemaker_page().into_str(),
+        "wireglass" => bsq.sites.wasmshark.render_wasmshark_page().into_str(),
+        "cutaway" => bsq.sites.demo.render_demo_page().into_str(),
         "pacemaker" => bsq.sites.pacemaker.render_pacemaker_page().into_str(),
         "wasmshark" => bsq.sites.wasmshark.render_wasmshark_page().into_str(),
         "demo" => bsq.sites.demo.render_demo_page().into_str(),
@@ -191,7 +213,7 @@ pub fn render_site_artifacts(
     if raw.is_empty() {
         return ("", [], [])
     }
-    let enriched = ensure_opengraph_meta(raw, spec.clone())
+    let enriched = ensure_favicon_link(ensure_opengraph_meta(raw, spec.clone()))
     let (no_js_html, js_bundles) = extract_script_bundles(spec.slug.clone(), enriched)
     let (final_html, css_bundles) = bsq.design.extract_style_bundles(spec.slug, no_js_html, fonts)
     (final_html, js_bundles, css_bundles)
@@ -205,17 +227,25 @@ pub fn render_site_html_and_bundles(spec: SiteBuildSpec) -> (str, Vec<ScriptBund
 
 /// Generates strict per-site Cloudflare `_headers` rules.
 ///
-/// Omits `'unsafe-inline'` from `script-src`, grants loopback Ollama
-/// `connect-src` exclusively to `wasmshark.bordersquirrel.io`, and sets
-/// `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
+/// Omits `'unsafe-inline'` from `script-src`, allows media from `https://cutaway.bordersquirrel.io`,
+/// isolates loopback Ollama `connect-src` and `upgrade-insecure-requests` omission strictly to
+/// `wireglass` (retaining legacy `wasmshark`/`demo` slug shims until unowned `site_qa.blood` migrates),
+/// and sets `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 pub fn render_site_headers(spec: SiteBuildSpec) -> str {
-    let connect_src = if spec.slug == "wasmshark" {
+    let is_wireglass_origin = spec.slug == "wireglass" || spec.slug == "wasmshark"
+    let is_cutaway_origin = spec.slug == "cutaway" || spec.slug == "demo"
+    let connect_src = if is_wireglass_origin {
         "'self' http://127.0.0.1:11434"
     } else {
         "'self'"
     }
+    let upgrade_directive = if is_wireglass_origin {
+        ""
+    } else {
+        "; upgrade-insecure-requests"
+    }
     let out = "/*\n"
-    out.push("  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.bordersquirrel.io; media-src 'self' https://demo.bordersquirrel.io; font-src 'self'; connect-src ${connect_src}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests\n")
+    out.push("  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.bordersquirrel.io; media-src 'self' https://cutaway.bordersquirrel.io; font-src 'self'; connect-src ${connect_src}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'${upgrade_directive}\n")
     out.push("  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\n")
     out.push("  X-Content-Type-Options: nosniff\n")
     out.push("  X-Frame-Options: DENY\n")
@@ -224,18 +254,94 @@ pub fn render_site_headers(spec: SiteBuildSpec) -> str {
     out.push("  Cross-Origin-Opener-Policy: same-origin\n")
     out.push("  Cross-Origin-Resource-Policy: same-origin\n")
     out.push("\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n")
-    if spec.slug == "demo" {
+    if is_cutaway_origin {
         out.push("\n/*.webm\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n")
         out.push("\n/*.mp4\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n")
         out.push("\n/*.vtt\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n")
     }
     out.push("\n/index.html\n  Cache-Control: public, max-age=300, must-revalidate\n")
+    out.push("\n/404.html\n  Cache-Control: public, max-age=300, must-revalidate\n")
+    out.push("\n/favicon.svg\n  Cache-Control: public, max-age=86400, must-revalidate\n")
     out.push("\n/asset-manifest.json\n  Cache-Control: public, max-age=300, must-revalidate\n")
     out.push("\n/robots.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n")
     out.push("\n/sitemap.xml\n  Cache-Control: public, max-age=3600, must-revalidate\n")
     out.push("\n/llms.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n")
     out.push("\n/.well-known/security.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n")
     out
+}
+
+/// Renders a standalone, CSP-strict `404.html` page with Australian English copy and v2 links.
+pub fn render_404_html(spec: SiteBuildSpec) -> str {
+    let css = "*,*::before,*::after{box-sizing:border-box}"
+    css.push("html,body{margin:0;min-height:100%;background:#07080B;color:#F4F6FA;font-family:system-ui,-apple-system,sans-serif;line-height:1.6}")
+    css.push("body{display:flex;flex-direction:column;min-height:100vh}")
+    css.push(".bds-skip{position:absolute;transform:translateY(-200%);left:1rem;top:1rem;padding:0.5rem 0.875rem;background:#171B26;color:#F4F6FA;border:2px solid #22D3EE;border-radius:0.375rem;text-decoration:none}")
+    css.push(".bds-skip:focus-visible{position:fixed;transform:translateY(0)}")
+    css.push("header,footer{padding:1.25rem 1.5rem;border-color:#262D3D;border-style:solid;border-width:0}")
+    css.push("header{border-bottom-width:1px}footer{border-top-width:1px;color:#9EA8BC;font-size:0.875rem}")
+    css.push("main{flex:1;display:grid;place-items:center;padding:3rem 1.5rem}")
+    css.push(".bds-card{width:min(100%,38rem);padding:2.25rem;border:1px solid #262D3D;border-radius:0.875rem;background:#11141C}")
+    css.push(".bds-code{margin:0 0 0.5rem;font-family:ui-monospace,Menlo,monospace;font-size:0.8125rem;letter-spacing:0.08em;text-transform:uppercase;color:#22D3EE}")
+    css.push("h1{margin:0 0 0.75rem;font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.1}")
+    css.push("p{margin:0 0 1.25rem;color:#C9D0DE}")
+    css.push(".bds-actions{display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.5rem}")
+    css.push(".bds-btn{display:inline-flex;align-items:center;padding:0.625rem 1.125rem;border-radius:0.5rem;border:1px solid #7B859F;background:#171B26;color:#F4F6FA;text-decoration:none;font-weight:600}")
+    css.push(".bds-btn--primary{background:#BE123C;border-color:#F43F5E}")
+    css.push(".bds-links{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;list-style:none;margin:0;padding:0;font-family:ui-monospace,Menlo,monospace;font-size:0.8125rem}")
+    css.push(".bds-links a{color:#22D3EE;text-decoration:none}.bds-links a:hover{text-decoration:underline}")
+    css.push(":focus-visible{outline:none;box-shadow:0 0 0 2px #07080B,0 0 0 4px #22D3EE}")
+    css.push("@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}")
+
+    let b = html.Buffer.new()
+    b.doctype()
+    b.open("html", [("lang", "en-AU")])
+    b.open("head", [])
+    b.void_element("meta", [("charset", "utf-8")])
+    b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
+    b.void_element("meta", [("name", "color-scheme"), ("content", "dark")])
+    b.void_element("meta", [("name", "theme-color"), ("content", "#07080B")])
+    b.void_element("meta", [("name", "robots"), ("content", "noindex")])
+    b.void_element("link", [("rel", "icon"), ("type", "image/svg+xml"), ("href", "/favicon.svg")])
+    b.element("title", [], "Page not found — ${spec.hostname}")
+    b.style(html.Css.raw_trusted(css))
+    b.close("head")
+    b.open("body", [])
+    b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")
+    b.open("header", [("role", "banner")])
+    b.element("a", [("href", "/"), ("class", "bds-btn")], "BorderSquirrel")
+    b.close("header")
+    b.open("main", [("id", "main-content"), ("tabindex", "-1")])
+    b.open("section", [("class", "bds-card"), ("aria-labelledby", "not-found-title")])
+    b.element("p", [("class", "bds-code")], "HTTP 404 · ${spec.hostname}")
+    b.element("h1", [("id", "not-found-title")], "Page not found")
+    b.element("p", [], "The address you requested could not be found on this site. Check the link or head back to the home page.")
+    b.open("div", [("class", "bds-actions")])
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "/")], "Return to home")
+    b.element("a", [("class", "bds-btn"), ("href", "https://bordersquirrel.io/")], "Visit ecosystem hub")
+    b.close("div")
+    b.open("nav", [("aria-label", "BorderSquirrel ecosystem")])
+    b.open("ul", [("class", "bds-links")])
+    for (label, href) in [
+        ("hub", "https://bordersquirrel.io/"),
+        ("jugular", "https://jugular.bordersquirrel.io/"),
+        ("wireglass", "https://wireglass.bordersquirrel.io/"),
+        ("telltale", "https://telltale.bordersquirrel.io/"),
+        ("cutaway", "https://cutaway.bordersquirrel.io/"),
+    ] {
+        b.open("li", [])
+        b.element("a", [("href", href.clone())], label.clone())
+        b.close("li")
+    }
+    b.close("ul")
+    b.close("nav")
+    b.close("section")
+    b.close("main")
+    b.open("footer", [("role", "contentinfo")])
+    b.text("BorderSquirrel · Static-first engineering showcase.")
+    b.close("footer")
+    b.close("body")
+    b.close("html")
+    b.finish().into_str()
 }
 
 /// Generates `robots.txt` pointing crawlers to the site's canonical sitemap.
@@ -261,6 +367,15 @@ pub fn render_sitemap_xml(spec: SiteBuildSpec) -> str {
     out
 }
 
+fn legacy_hero_alias(logical_name: str) -> str {
+    match logical_name {
+        "telltale_poster.jpg" => "pacemaker_poster.jpg",
+        "wireglass_poster.jpg" => "wasmshark_poster.jpg",
+        "cutaway_hero.jpg" => "demo_studio_hero.jpg",
+        _ => "",
+    }
+}
+
 /// Rewrites relative and OpenGraph hero asset URLs to their BLAKE3-hashed filenames.
 pub fn rewrite_asset_urls(html_doc: str, spec: SiteBuildSpec, assets: Vec<HashedAsset>) -> str {
     let out = html_doc.clone()
@@ -270,6 +385,10 @@ pub fn rewrite_asset_urls(html_doc: str, spec: SiteBuildSpec, assets: Vec<Hashed
         let abs_new = "https://${spec.hostname}/assets/hero/${a.filename}"
         out = out.replace(rel_old, a.relative_path.clone())
         out = out.replace(abs_old, abs_new)
+        let alias = legacy_hero_alias(a.logical_name)
+        if !alias.is_empty() {
+            out = out.replace("./assets/hero/${alias}", a.relative_path.clone())
+        }
     }
     out
 }
@@ -372,6 +491,8 @@ pub fn build_site(
     let well_known_dir = std.path.join(site_dir.clone(), ".well-known")
     std.sys.Fs.make_dir_all(well_known_dir.clone())?
     std.sys.write_text(std.path.join(site_dir.clone(), "index.html"), html_doc)?
+    std.sys.write_text(std.path.join(site_dir.clone(), "404.html"), render_404_html(spec.clone()))?
+    std.sys.write_text(std.path.join(site_dir.clone(), "favicon.svg"), bds.media.render_favicon_svg())?
     std.sys.write_text(std.path.join(site_dir.clone(), "robots.txt"), render_robots_txt(spec.clone()))?
     std.sys.write_text(std.path.join(site_dir.clone(), "sitemap.xml"), render_sitemap_xml(spec.clone()))?
     std.sys.write_text(std.path.join(site_dir.clone(), "llms.txt"), render_llms_txt(spec.clone()))?
@@ -391,7 +512,7 @@ pub fn build_site(
     }
 }
 
-/// Builds all five BorderSquirrel sites, or a single site when `site_filter` is non-empty.
+/// Builds all five v2 BorderSquirrel deploy targets, or a single site when `site_filter` is non-empty.
 pub fn build_all_sites(
     out_root: str,
     assets_root: str,
@@ -406,7 +527,7 @@ pub fn build_all_sites(
         scripts_written: 0u64,
         headers_written: 0u64,
     }
-    for spec in all_sites() {
+    for spec in deploy_sites() {
         if !site_filter.is_empty() && spec.slug != site_filter {
             continue
         }

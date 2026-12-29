@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for wireglass.bordersquirrel.io
+{
+  "name": "bordersquirrel-wireglass",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/wireglass",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "wireglass.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}
