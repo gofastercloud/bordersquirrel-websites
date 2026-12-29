@@ -73,6 +73,7 @@ fn render_video_body(mut b: html.Buffer, stage: MediaStage) {
         ("controls", "controls"),
         ("playsinline", "playsinline"),
         ("preload", "none"),
+        ("crossorigin", "anonymous"),
         ("poster", stage.poster_url.clone()),
         ("width", w),
         ("height", h),

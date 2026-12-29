@@ -113,7 +113,11 @@ test "render_site_headers isolates Ollama connect-src and omits upgrade-insecure
             assert(hdr.contains("; upgrade-insecure-requests\n"))
         }
         if spec.slug == "cutaway" {
-            assert(hdr.contains("Cross-Origin-Resource-Policy: cross-origin"))
+            assert(hdr.contains("\n/*.webm\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n"))
+            assert(hdr.contains("\n/*.mp4\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n"))
+            assert(hdr.contains("\n/*.vtt\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n"))
+        } else {
+            assert(!hdr.contains("Access-Control-Allow-Origin"))
         }
     }
 
@@ -129,7 +133,11 @@ test "render_site_headers isolates Ollama connect-src and omits upgrade-insecure
             assert(hdr.contains("; upgrade-insecure-requests\n"))
         }
         if spec.slug == "demo" {
-            assert(hdr.contains("Cross-Origin-Resource-Policy: cross-origin"))
+            assert(hdr.contains("\n/*.webm\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n"))
+            assert(hdr.contains("\n/*.mp4\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n"))
+            assert(hdr.contains("\n/*.vtt\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n"))
+        } else {
+            assert(!hdr.contains("Access-Control-Allow-Origin"))
         }
     }
 }
@@ -178,6 +186,7 @@ test "bds.media.MediaStage renders lazy captioned video and static poster with z
     assert(video_stage.contains("class=\"bds-media-stage\""))
     assert(video_stage.contains("data-media-stage=\"video\""))
     assert(video_stage.contains("preload=\"none\""))
+    assert(video_stage.contains("crossorigin=\"anonymous\""))
     assert(video_stage.contains("data-src=\"https://cutaway.bordersquirrel.io/jugular/launch-30s.webm\""))
     assert(video_stage.contains("data-src=\"https://cutaway.bordersquirrel.io/jugular/launch-30s.mp4\""))
     assert(video_stage.contains("<track kind=\"captions\""))
@@ -311,6 +320,7 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
             }
             if spec.slug == "cutaway" {
                 assert(headers_text.contains("Cross-Origin-Resource-Policy: cross-origin"))
+                assert(headers_text.contains("\n/*.vtt\n  Cache-Control: public, max-age=31536000, immutable\n  Cross-Origin-Resource-Policy: cross-origin\n  Access-Control-Allow-Origin: *\n"))
             }
         }
     }
