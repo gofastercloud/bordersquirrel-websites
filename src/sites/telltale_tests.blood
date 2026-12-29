@@ -1,0 +1,74 @@
+/// Deterministic unit tests for `telltale.bordersquirrel.io` product site.
+namespace bds.sites.telltale
+
+test "telltale page includes AAA landmarks, en-AU lang, MIT JSON-LD, and Ironbark/Obsidian BDS" {
+    let html = render_telltale_page().into_str()
+    assert(html.contains("<!DOCTYPE html>"))
+    assert(html.contains("<html lang=\"en-AU\">"))
+    assert(html.contains("Skip to main content"))
+    assert(html.contains("role=\"banner\""))
+    assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(html.contains("role=\"contentinfo\""))
+    assert(html.contains("rel=\"canonical\" href=\"https://telltale.bordersquirrel.io/\""))
+    assert(html.contains("property=\"og:locale\" content=\"en_AU\""))
+    assert(html.contains("property=\"og:image\" content=\"https://telltale.bordersquirrel.io/assets/hero/telltale_poster.jpg\""))
+    assert(html.contains("application/ld+json"))
+    assert(html.contains("https://github.com/gofastercloud/telltale"))
+    assert(html.contains("https://opensource.org/license/mit"))
+    assert(html.contains("--bds-surface-canvas"))
+    assert(html.contains("data-bds-theme=\"obsidian\""))
+    assert(html.contains("data-bds-theme=\"ironbark\""))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
+}
+
+test "telltale hero uses renamed studio plate, lazy Cutaway 20s video, and unboxed proof ledger" {
+    let body = render_telltale_body().into_str()
+    assert(body.contains("data-zone=\"hero\""))
+    assert(body.contains("data-zone=\"proof\""))
+    assert(body.contains("Agent-ready metrics engine"))
+    assert(body.contains("Catch real service drift without heavy metrics clusters."))
+    assert(body.contains("poster=\"./assets/hero/telltale_poster.jpg\""))
+    assert(body.contains("https://cutaway.bordersquirrel.io/telltale/launch-20s.webm"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/telltale/launch-20s.mp4"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/telltale/launch-20s.en-AU.vtt"))
+    assert(body.contains("preload=\"none\""))
+    assert(body.contains("srclang=\"en-AU\""))
+    assert(body.contains("1.45 MiB"))
+    assert(body.contains("1.1B"))
+    assert(body.contains("1.68M/s"))
+    assert(body.contains("11 tools"))
+}
+
+test "telltale includes 1.1B replay caveats, setup prompt, and 11-tool MCP explorer" {
+    let html = render_telltale_page().into_str()
+    assert(html.contains("348M /s"))
+    assert(html.contains("data-tt-transport=\"inproc\""))
+    assert(html.contains("data-tt-transport=\"uds\""))
+    assert(html.contains("Unix Domain Socket"))
+    assert(html.contains("data-copy-target=\"tt-prompt-code\""))
+    assert(html.contains("Learning Mode"))
+    assert(html.contains("visualiser"))
+    assert(html.contains("role=\"listbox\""))
+    assert(html.contains("data-tt-filter=\"all\""))
+    let tools = telltale_mcp_tools()
+    assert(tools.len() == 11u64)
+    for t in tools {
+        assert(html.contains(t.name))
+    }
+}
+
+test "telltale omits legacy Pacemaker/bsq names and honesty tables" {
+    let html = render_telltale_page().into_str()
+    assert(!html.contains("bsq"))
+    assert(!html.contains("Pacemaker"))
+    assert(!html.contains("pacemaker"))
+    assert(!html.contains("pm_ingest"))
+    assert(!html.contains("demo.bordersquirrel.io"))
+    assert(!html.contains("Wave 1"))
+    assert(!html.contains("Wave 2"))
+    assert(!html.contains("revolutionar"))
+    assert(!html.contains("seamless"))
+    assert(telltale_url() == "https://telltale.bordersquirrel.io/")
+    assert(telltale_repo_url() == "https://github.com/gofastercloud/telltale")
+    assert(telltale_nav_links().len() == 5u64)
+}

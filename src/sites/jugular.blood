@@ -1,144 +1,74 @@
-/// `jugular.bordersquirrel.io` product site in Blood 0.0.25.
-namespace bsq.sites.jugular
+/// `jugular.bordersquirrel.io` product site in pure Blood using Ironbark and Obsidian BDS.
+///
+/// Strict IP and licence boundary: Jugular by Bordersquirrel is proprietary private-beta
+/// software (source-closed initially, no public GitHub repository link). Copy describes
+/// black-box buyer outcomes and high-level security guarantees only.
+namespace bds.sites.jugular
 
-/// Canonical URL for the Jugular product site.
+/// Descriptor for a single buyer-visible guarantee card.
+pub struct JugularGuaranteeSpec {
+    pub id: str
+    pub kicker: str
+    pub title: str
+    pub description: str
+    pub accent_class: str
+}
+
+/// Canonical URL for Jugular by Bordersquirrel.
 pub fn jugular_url() -> str {
     "https://jugular.bordersquirrel.io/"
 }
 
-/// Primary navigation links for the Jugular page shell.
-pub fn jugular_nav_links() -> Vec<bsq.design.NavLink> {
-    [
-        bsq.design.NavLink { label: "Review Loop", href: "#review-loop", is_current: false },
-        bsq.design.NavLink { label: "Security", href: "#security-isolation", is_current: false },
-        bsq.design.NavLink { label: "Envelopes", href: "#ops-envelopes", is_current: false },
-        bsq.design.NavLink { label: "Get Started", href: "#get-started", is_current: false },
-    ]
+/// Primary navigation links for the Jugular header.
+pub fn jugular_nav_links() -> Vec<(str, str)> {
+    [("Workflow", "#workflow"), ("Guarantees", "#guarantees"), ("Early Access", "#early-access"), ("Trust", "./trust/index.html")]
 }
 
-/// Returns Zone B quantitative gates shown beneath the Jugular hero.
-pub fn jugular_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
+/// High-level security guarantees described strictly as black-box buyer outcomes.
+pub fn jugular_guarantees() -> Vec<JugularGuaranteeSpec> {
     [
-        bsq.design.BenchmarkMetric {
-            label: "Review ceiling",
-            value_text: "2",
-            unit: "cycles",
-            percent: 100u64,
-            accent: .Crimson,
-            note: "Builder and Critic rounds before CTO Tie-Breaker",
+        JugularGuaranteeSpec {
+            id: "g-scope", kicker: "Change boundaries", title: "Strict per-task scope",
+            description: "Each task stays inside its assigned set of files and an isolated working environment. Unrelated paths remain untouched when a change runs.",
+            accent_class: "bds-jug-card--secondary",
         },
-        bsq.design.BenchmarkMetric {
-            label: "OS isolation",
-            value_text: "Kernel",
-            unit: "enforced",
-            percent: 98u64,
-            accent: .Cyan,
-            note: "Seatbelt on macOS and Landlock on Linux; writes pinned to worktree",
+        JugularGuaranteeSpec {
+            id: "g-separation", kicker: "Role separation", title: "Independent review",
+            description: "The role writing a patch never holds the approval stamp. Separate author, reviewer, and escalation roles prevent quiet self-approval.",
+            accent_class: "bds-jug-card--primary",
         },
-        bsq.design.BenchmarkMetric {
-            label: "Warrant signing",
-            value_text: "Ed25519",
-            unit: "scoped",
-            percent: 96u64,
-            accent: .Pacing,
-            note: "Short-lived grants plus MediaAssetWarrant provenance checks",
+        JugularGuaranteeSpec {
+            id: "g-gates", kicker: "Verification checks", title: "Fail-closed quality gates",
+            description: "Failing checks halt progress automatically until resolved. Red builds stay shut with zero manual waivers or skipped tests.",
+            accent_class: "bds-jug-card--ok",
         },
-        bsq.design.BenchmarkMetric {
-            label: "Hand-cranking",
-            value_text: "0",
-            unit: "overrides",
-            percent: 100u64,
-            accent: .Neutral,
-            note: "Red gates stay shut until blood check, blood test, and bandage audit pass",
+        JugularGuaranteeSpec {
+            id: "g-bounds", kicker: "Predictable spend", title: "Capped two-cycle retries",
+            description: "Tasks stop after two review rounds and produce one written escalation decision instead of looping endlessly over the same disagreement.",
+            accent_class: "bds-jug-card--primary",
         },
     ]
 }
 
-/// Returns the Security, Separation of Duties, and Isolation bento cards.
-pub fn jugular_security_cards() -> Vec<bsq.design.BentoCardSpec> {
-    [
-        bsq.design.BentoCardSpec {
-            id: "sec-sandbox",
-            kicker: "Process isolation",
-            title: "Seatbelt & Landlock sandboxes",
-            description: "Every worker runs inside an OS-enforced fence: Seatbelt profiles on macOS and Landlock rules on Linux. File writes are pinned to the task worktree, secret paths stay unreadable, and outbound network access stays shut unless a warrant permits it.",
-            span: .Wide,
-            accent: .Cyan,
-            href: "#sod-matrix",
-            cta_label: "Inspect SoD matrix",
-            metric_label: "Per-task worktree · Kernel enforced",
-        },
-        bsq.design.BentoCardSpec {
-            id: "sec-ed25519",
-            kicker: "Cryptographic authority",
-            title: "Ed25519 warrants",
-            description: "Workers never inherit raw operator credentials. Each task carries a short-lived, Ed25519-signed warrant listing exact paths, tools, and expiry. Out-of-scope calls fail closed at the boundary.",
-            span: .Normal,
-            accent: .Crimson,
-            href: "#ops-envelopes",
-            cta_label: "See envelopes",
-            metric_label: "Short-lived · Fail-closed",
-        },
-        bsq.design.BentoCardSpec {
-            id: "sec-media-warrant",
-            kicker: "Asset provenance",
-            title: "MediaAssetWarrant",
-            description: "Generated posters, hero frames, and demo captures require a signed MediaAssetWarrant before landing in the repo. Hash, origin, and target directory are verified before the merge gate opens.",
-            span: .Normal,
-            accent: .Pacing,
-            href: "#get-started",
-            cta_label: "Check commands",
-            metric_label: "SHA-bound · Explicit path",
-        },
-        bsq.design.BentoCardSpec {
-            id: "sec-no-crank",
-            kicker: "Separation of Duties",
-            title: "Zero hand-cranking",
-            description: "The worker that writes a patch cannot approve it, waive a failing test, or bump its own complexity budget. Red gates stay closed until code clears pure Blood 0.0.25 checks (<= 600 non-blank LOC, <= 25 cognitive complexity).",
-            span: .Wide,
-            accent: .Crimson,
-            href: "#review-loop",
-            cta_label: "Walk the 2-cycle loop",
-            metric_label: "Separate author, critic, and tie-breaker",
-        },
-    ]
-}
-
-fn render_jugular_css() -> str {
-    let out = ".bsq-jug-hero-shell { position: relative; isolation: isolate; overflow: clip; background: radial-gradient(ellipse 68% 55% at 18% 12%, color-mix(in oklch, var(--bsq-crimson-core) 18%, transparent), transparent 68%), radial-gradient(ellipse 52% 45% at 88% 22%, color-mix(in oklch, var(--bsq-cyan-core) 10%, transparent), transparent 72%), linear-gradient(180deg, var(--bsq-surface-void) 0%, var(--bsq-surface-base) 100%); border-bottom: 1px solid var(--bsq-border-subtle); }\n"
-    out.push(".bsq-jug-section { padding-block: var(--bsq-space-12); border-top: 1px solid var(--bsq-border-subtle); }\n")
-    out.push(".bsq-jug-lead { margin: 0 0 var(--bsq-space-6); color: var(--bsq-text-secondary); max-width: 66ch; }\n")
-    out.push(".bsq-jug-flow-box { border: 1px solid var(--bsq-border-ui); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); padding: clamp(1.25rem, 3vw, 2rem); }\n")
-    out.push(".bsq-jug-tablist { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--bsq-space-6); }\n")
-    out.push(".bsq-jug-tab { padding: 0.5rem 0.9rem; border-radius: var(--bsq-radius-pill); border: 1px solid var(--bsq-border-ui); background: var(--bsq-surface-elevated); color: var(--bsq-text-secondary); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); cursor: pointer; transition: border-color var(--bsq-motion-snappy), background-color var(--bsq-motion-snappy), color var(--bsq-motion-snappy); }\n")
-    out.push(".bsq-jug-tab:hover, .bsq-jug-tab:focus-visible { border-color: var(--bsq-cyan-core); color: var(--bsq-text-primary); }\n")
-    out.push(".bsq-jug-tab[aria-selected=\"true\"] { background: var(--bsq-crimson-action); border-color: var(--bsq-crimson-ui); color: var(--bsq-text-primary); box-shadow: var(--bsq-glow-crimson); }\n")
-    out.push(".bsq-jug-step-panel { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr); gap: var(--bsq-space-6); align-items: start; }\n")
-    out.push(".bsq-jug-step-panel[hidden] { display: none; }\n")
-    out.push("@media (max-width: 56rem) { .bsq-jug-step-panel { grid-template-columns: minmax(0, 1fr); } }\n")
-    out.push(".bsq-jug-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bsq-space-3); }\n")
-    out.push("@media (max-width: 34rem) { .bsq-jug-meta-grid { grid-template-columns: minmax(0, 1fr); } }\n")
-    out.push(".bsq-jug-meta-cell { padding: var(--bsq-space-3) var(--bsq-space-4); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-sm); background: var(--bsq-surface-base); }\n")
-    out.push(".bsq-jug-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; margin-top: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
-    out.push(".bsq-jug-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; min-width: 38rem; }\n")
-    out.push(".bsq-jug-table th, .bsq-jug-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--bsq-border-subtle); vertical-align: top; }\n")
-    out.push(".bsq-jug-table thead th { font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bsq-cyan-core); background: var(--bsq-surface-base); }\n")
-    out.push(".bsq-jug-table tbody tr:last-child th, .bsq-jug-table tbody tr:last-child td { border-bottom: 0; }\n")
-    out.push(".bsq-jug-envelopes { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--bsq-space-4); align-items: stretch; margin-top: var(--bsq-space-6); }\n")
-    out.push("@media (max-width: 58rem) { .bsq-jug-envelopes { grid-template-columns: minmax(0, 1fr); } .bsq-jug-env-seam { min-width: 0; max-width: 100%; } }\n")
-    out.push(".bsq-jug-env-card { padding: var(--bsq-space-6); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); border: 1px solid var(--bsq-border-ui); display: flex; flex-direction: column; gap: var(--bsq-space-3); }\n")
-    out.push(".bsq-jug-env-card--factory { border-top: 3px solid var(--bsq-crimson-ui); }\n")
-    out.push(".bsq-jug-env-card--pm { border-top: 3px solid var(--bsq-cyan-core); }\n")
-    out.push(".bsq-jug-env-seam { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: var(--bsq-space-4); border: 1px dashed var(--bsq-border-ui); border-radius: var(--bsq-radius-sm); background: var(--bsq-surface-base); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); color: var(--bsq-text-secondary); text-align: center; min-width: 9.5rem; }\n")
-    out.push(".bsq-jug-list { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.45rem; color: var(--bsq-text-secondary); }\n")
-    out.push(".bsq-jug-list strong { color: var(--bsq-text-primary); }\n")
-    out.push("@media (prefers-reduced-motion: reduce) { .bsq-jug-tab { transition: none !important; } }\n")
+fn jugular_css() -> str {
+    let out = bds.sites.trust.bds_base_css()
+    out.push(".bds-jug-flow{border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);padding:clamp(1.15rem,2.8vw,1.85rem)}\n")
+    out.push(".bds-jug-tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.25rem}\n")
+    out.push(".bds-jug-panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:1.25rem;align-items:start}.bds-jug-panel[hidden]{display:none}@media(max-width:54rem){.bds-jug-panel{grid-template-columns:minmax(0,1fr)}}\n")
+    out.push(".bds-jug-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}@media(max-width:34rem){.bds-jug-meta{grid-template-columns:minmax(0,1fr)}}\n")
+    out.push(".bds-jug-cell{padding:.75rem .9rem;border:1px solid var(--bds-border-subtle);border-radius:var(--bds-radius-sm);background:var(--bds-surface-canvas)}\n")
+    out.push(".bds-jug-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}@media(max-width:52rem){.bds-jug-grid{grid-template-columns:minmax(0,1fr)}}\n")
+    out.push(".bds-jug-card{padding:1.25rem;border:1px solid var(--bds-border-ui);border-top:3px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card)}\n")
+    out.push(".bds-jug-card--primary{border-top-color:var(--bds-accent-primary)}.bds-jug-card--secondary{border-top-color:var(--bds-accent-secondary)}.bds-jug-card--ok{border-top-color:var(--bds-accent-ok)}\n")
+    out.push(".bds-jug-access{padding:clamp(1.25rem,3vw,2rem);border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem}\n")
     out
 }
 
-fn render_jugular_script() -> html.Js {
+fn jugular_island_script() -> html.Js {
     let js = "(function(){"
-    js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-jug-step]'));var status=document.getElementById('jug-flow-status');")
+    js.push("var tb=document.getElementById('bds-jug-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
+    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v)return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});")
+    js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-jug-step]')),status=document.getElementById('jug-flow-status');")
     js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var panel=document.getElementById(t.getAttribute('aria-controls'));if(panel)panel.hidden=!on;});if(status)status.textContent='Selected stage: '+tab.textContent;};")
     js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var next=null;if(ev.key==='ArrowRight')next=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft')next=tabs[(i-1+tabs.length)%tabs.length];else if(ev.key==='Home')next=tabs[0];else if(ev.key==='End')next=tabs[tabs.length-1];if(next){ev.preventDefault();next.focus();activate(next);}});});")
     js.push("})();")
@@ -147,244 +77,211 @@ fn render_jugular_script() -> html.Js {
 
 fn render_jugular_hero() -> html.Html {
     let b = html.Buffer.new()
-    b.open("div", [("class", "bsq-jug-hero-shell")])
-    b.html(bsq.design.render_video_hero_stage(bsq.design.VideoHeroSpec {
-        id: "jugular-hero",
-        eyebrow: "Autonomous software factory for engineering teams",
-        title: "Delegate coding tasks without waking up to broken builds.",
-        subtitle: "Give your coding workers a clear goal, an exact set of files, and hard checks they cannot waive. Each patch faces independent review, caps retries so loops never spin forever, and halts cleanly when human judgement is needed.",
+    b.open("section", [("class", "bds-hero"), ("data-zone", "hero"), ("aria-labelledby", "jugular-hero-title")])
+    b.open("div", [("class", "bds-container bds-hero-grid")])
+    b.open("div", [])
+    b.element("p", [("class", "bds-eyebrow")], "Autonomous software factory")
+    b.element("h1", [("id", "jugular-hero-title"), ("class", "bds-display")], "Delegate coding tasks without waking to broken builds.")
+    b.element("p", [("class", "bds-subtitle")], "Set a clear goal, explicit scope boundaries, and automated pass checks. Every patch faces independent review, capped retries, and clean stops for judgement.")
+    b.open("div", [("class", "bds-cta-row")])
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#early-access")], "Request Early Access")
+    b.element("a", [("class", "bds-btn"), ("href", "#workflow")], "Inspect Workflow")
+    b.close("div")
+    b.open("div", [("class", "bds-quiet-links")])
+    b.element("a", [("href", "./trust/index.html")], "Read trust receipts")
+    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-jugular")], "Watch launch film")
+    b.close("div")
+    b.close("div")
+    b.html(bds.media.render_media_stage(bds.media.MediaStage {
+        id: "jugular-hero", label: "Jugular by Bordersquirrel thirty-second walkthrough video",
+        caption: "", duration_label: "",
         poster_url: "./assets/hero/jugular_poster.jpg",
-        webm_url: "https://demo.bordersquirrel.io/jugular/launch-30s.webm",
-        mp4_url: "https://demo.bordersquirrel.io/jugular/launch-30s.mp4",
-        captions_url: "https://demo.bordersquirrel.io/jugular/launch-30s.en-AU.vtt",
-        captions_label: "English (Australia)",
-        captions_lang: "en-AU",
-        video_label: "Jugular thirty-second product walkthrough video",
-        primary_cta_label: "Walk the review loop",
-        primary_cta_href: "#review-loop",
-        secondary_cta_label: "Read the safety rules",
-        secondary_cta_href: "#security-isolation",
+        poster_alt: "Jugular autonomous factory visual showing gated task review.",
+        webm_url: bds.media.cutaway_media_url("jugular", "launch-30s.webm"),
+        mp4_url: bds.media.cutaway_media_url("jugular", "launch-30s.mp4"),
+        captions_url: bds.media.cutaway_media_url("jugular", "launch-30s.en-AU.vtt"),
+        captions_label: "English (Australia)", captions_lang: "en-AU",
+        width: 1280u64, height: 720u64, is_hero: true,
     }))
     b.close("div")
+    b.close("section")
     b.finish()
 }
 
-fn render_meta_cell(label: str, value: str) -> html.Html {
-    let b = html.Buffer.new()
-    b.open("div", [("class", "bsq-jug-meta-cell")])
-    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.72rem; color: var(--bsq-text-muted);")], label)
-    b.element("div", [("style", "margin-top: 0.25rem; font-weight: 600;")], value)
-    b.close("div")
-    b.finish()
-}
-
-fn render_flow_step(id: str, is_hidden: bool, kicker: str, title: str, summary: str, role_name: str, artefact: str, gate: str, on_fail: str) -> html.Html {
+fn render_step_panel(id: str, is_hidden: bool, kicker: str, title: str, summary: str, role_name: str, deliverable: str, exit_cond: str, on_stop: str) -> html.Html {
     let b = html.Buffer.new()
     if is_hidden {
-        b.open("div", [("id", "panel-${id}"), ("class", "bsq-jug-step-panel"), ("role", "tabpanel"), ("aria-labelledby", "tab-${id}"), ("hidden", "hidden")])
+        b.open("div", [("id", "panel-${id}"), ("class", "bds-jug-panel"), ("role", "tabpanel"), ("aria-labelledby", "tab-${id}"), ("hidden", "hidden")])
     } else {
-        b.open("div", [("id", "panel-${id}"), ("class", "bsq-jug-step-panel"), ("role", "tabpanel"), ("aria-labelledby", "tab-${id}")])
+        b.open("div", [("id", "panel-${id}"), ("class", "bds-jug-panel"), ("role", "tabpanel"), ("aria-labelledby", "tab-${id}")])
     }
     b.open("div", [])
-    b.element("p", [("class", "bsq-eyebrow"), ("style", "margin-bottom: 0.4rem;")], kicker)
-    b.element("h3", [("style", "margin: 0 0 0.6rem; font-size: var(--bsq-type-heading);")], title)
-    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary); max-width: 60ch;")], summary)
+    b.element("p", [("class", "bds-eyebrow"), ("style", "margin-bottom:.35rem;")], kicker)
+    b.element("h3", [("style", "margin:0 0 .5rem;font-size:1.25rem;")], title)
+    b.element("p", [("style", "margin:0;color:var(--bds-text-secondary);max-width:58ch;")], summary)
     b.close("div")
-    b.open("div", [("class", "bsq-jug-meta-grid")])
-    b.html(render_meta_cell("Authority", role_name))
-    b.html(render_meta_cell("Output artefact", artefact))
-    b.html(render_meta_cell("Exit gate", gate))
-    b.html(render_meta_cell("If blocked", on_fail))
+    b.open("div", [("class", "bds-jug-meta")])
+    for (lbl, val) in [("Role", role_name.clone()), ("Deliverable", deliverable.clone()), ("Exit condition", exit_cond.clone()), ("If blocked", on_stop.clone())] {
+        b.open("div", [("class", "bds-jug-cell")])
+        b.element("div", [("style", "font-family:var(--bds-font-mono);font-size:.72rem;color:var(--bds-text-muted);")], lbl.clone())
+        b.element("div", [("style", "margin-top:.2rem;font-weight:600;")], val.clone())
+        b.close("div")
+    }
     b.close("div")
     b.close("div")
     b.finish()
 }
 
-fn render_review_loop_section() -> html.Html {
+fn render_workflow_section() -> html.Html {
     let b = html.Buffer.new()
-    b.open("section", [("id", "review-loop"), ("class", "bsq-jug-section"), ("aria-labelledby", "review-loop-heading")])
-    b.open("div", [("class", "bsq-container")])
-    b.element("p", [("class", "bsq-eyebrow")], "Interactive flow explorer · Bounded convergence")
-    b.element("h2", [("id", "review-loop-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "Two-cycle Builder to Critic review loop.")
-    b.element("p", [("class", "bsq-jug-lead")], "Unbounded agent loops burn tokens and drift off spec. Jugular caps every task at two Builder and Critic review cycles. If the patch still splits opinion after cycle two, it escalates to the CTO Tie-Breaker for a binding ruling.")
-    b.open("div", [("class", "bsq-jug-flow-box")])
-    b.open("div", [("class", "bsq-jug-tablist"), ("role", "tablist"), ("aria-label", "Jugular review loop stages")])
-    b.element("button", [("id", "tab-c1-build"), ("type", "button"), ("class", "bsq-jug-tab"), ("role", "tab"), ("aria-selected", "true"), ("aria-controls", "panel-c1-build"), ("data-jug-step", "c1-build"), ("tabindex", "0")], "1. Cycle 1 · Builder")
-    b.element("button", [("id", "tab-c1-critic"), ("type", "button"), ("class", "bsq-jug-tab"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-c1-critic"), ("data-jug-step", "c1-critic"), ("tabindex", "-1")], "2. Cycle 1 · Critic")
-    b.element("button", [("id", "tab-c2-build"), ("type", "button"), ("class", "bsq-jug-tab"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-c2-build"), ("data-jug-step", "c2-build"), ("tabindex", "-1")], "3. Cycle 2 · Builder")
-    b.element("button", [("id", "tab-c2-critic"), ("type", "button"), ("class", "bsq-jug-tab"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-c2-critic"), ("data-jug-step", "c2-critic"), ("tabindex", "-1")], "4. Cycle 2 · Critic")
-    b.element("button", [("id", "tab-cto"), ("type", "button"), ("class", "bsq-jug-tab"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-cto"), ("data-jug-step", "cto"), ("tabindex", "-1")], "5. CTO Tie-Breaker")
+    b.open("section", [("id", "workflow"), ("class", "bds-section"), ("aria-labelledby", "workflow-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "Bounded workflow")
+    b.element("h2", [("id", "workflow-heading")], "Two-cycle independent review with clean escalation.")
+    b.element("p", [("class", "bds-lead")], "Unbounded agent loops burn budget and drift off brief. Jugular by Bordersquirrel caps every task at two author and reviewer rounds before recording a single escalation ruling.")
+    b.open("div", [("class", "bds-jug-flow")])
+    b.open("div", [("class", "bds-jug-tabs"), ("role", "tablist"), ("aria-label", "Jugular review workflow stages")])
+    b.element("button", [("id", "tab-c1-author"), ("type", "button"), ("class", "bds-chip-btn"), ("role", "tab"), ("aria-selected", "true"), ("aria-controls", "panel-c1-author"), ("data-jug-step", "c1-author"), ("tabindex", "0")], "1. Cycle 1 Author")
+    b.element("button", [("id", "tab-c1-review"), ("type", "button"), ("class", "bds-chip-btn"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-c1-review"), ("data-jug-step", "c1-review"), ("tabindex", "-1")], "2. Cycle 1 Reviewer")
+    b.element("button", [("id", "tab-c2-author"), ("type", "button"), ("class", "bds-chip-btn"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-c2-author"), ("data-jug-step", "c2-author"), ("tabindex", "-1")], "3. Cycle 2 Author")
+    b.element("button", [("id", "tab-c2-review"), ("type", "button"), ("class", "bds-chip-btn"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-c2-review"), ("data-jug-step", "c2-review"), ("tabindex", "-1")], "4. Cycle 2 Reviewer")
+    b.element("button", [("id", "tab-escalation"), ("type", "button"), ("class", "bds-chip-btn"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-escalation"), ("data-jug-step", "escalation"), ("tabindex", "-1")], "5. Escalation Ruling")
     b.close("div")
-    b.element("span", [("id", "jug-flow-status"), ("class", "bsq-sr-only"), ("aria-live", "polite")], "")
-    b.html(render_flow_step("c1-build", false, "Cycle 1 · Implementation", "Builder writes inside the task worktree.", "Working under a signed Ed25519 warrant, the Builder edits only owned files, keeps every file under the LOC ceiling, and attaches focused tests. Out-of-scope edits are rejected by the OS sandbox before a diff exists.", "Builder worker", "Scoped diff + unit tests", "blood check & blood test green", "Repair inside worktree"))
-    b.html(render_flow_step("c1-critic", true, "Cycle 1 · Adversarial review", "Independent Critic checks risk and clarity.", "A separate Critic agent reads the diff, runs mechanical audits, and looks for missing edge cases, complexity drift, or sloppy prose. The Critic cannot patch files directly. It can only pass or issue numbered findings.", "Critic worker (read-only)", "Verdict + numbered findings", "Zero blocking findings", "Advance to Cycle 2 Builder"))
-    b.html(render_flow_step("c2-build", true, "Cycle 2 · Targeted revision", "Builder answers Cycle 1 findings only.", "Instead of starting over, the Builder responds point-by-point to Cycle 1 blockers, adds regression tests where behaviour changed, and re-runs the full mechanical gate suite in the same isolated worktree.", "Builder worker", "Updated diff + responses", "All checks & audits green", "Escalate with gate log"))
-    b.html(render_flow_step("c2-critic", true, "Cycle 2 · Final peer check", "Critic verifies fixes without moving goalposts.", "The second review checks that Cycle 1 findings are closed and no new regressions slipped in. Clean diffs move to merge. Any remaining disagreement goes to the tie-breaker instead of spinning forever.", "Critic worker (read-only)", "Pass or deadlock packet", "Signed approval", "Hand off to CTO Tie-Breaker"))
-    b.html(render_flow_step("cto", true, "Escalation · Binding decision", "CTO Tie-Breaker breaks deadlocks cleanly.", "When two cycles cannot agree, the CTO Tie-Breaker inspects the frozen diff, both review logs, and the task envelope. It records one concrete ruling: accept, reject and re-slice, or stop for operator sign-off.", "CTO Tie-Breaker", "Signed decision record", "Merge, re-slice, or halt", "Hold branch untouched"))
+    b.element("span", [("id", "jug-flow-status"), ("class", "bds-sr-only"), ("aria-live", "polite")], "")
+    b.html(render_step_panel("c1-author", false, "Cycle 1 · Author", "Implement inside assigned scope.", "The author works inside an isolated task boundary, modifies only assigned files, and attaches focused verification tests.", "Author", "Scoped diff and tests", "All automated checks green", "Repair inside scope"))
+    b.html(render_step_panel("c1-review", true, "Cycle 1 · Reviewer", "Separate reviewer inspects risk.", "An independent read-only reviewer checks edge cases, clarity, and check output. Reviewers cannot edit files directly.", "Reviewer (read-only)", "Verdict and numbered notes", "Zero blocking findings", "Return to Cycle 2 Author"))
+    b.html(render_step_panel("c2-author", true, "Cycle 2 · Author", "Address numbered findings only.", "The author resolves Cycle 1 blockers specifically, adds regression checks where behaviour changed, and re-runs every verification gate.", "Author", "Updated diff and responses", "All automated checks green", "Hold with check log"))
+    b.html(render_step_panel("c2-review", true, "Cycle 2 · Reviewer", "Verify fixes without drifting.", "The second review confirms Cycle 1 blockers are closed and no new regressions entered. Disagreements escalate instead of looping.", "Reviewer (read-only)", "Pass or escalation packet", "Approval granted", "Hand off to escalation"))
+    b.html(render_step_panel("escalation", true, "Escalation · Binding decision", "One written ruling resolves deadlocks.", "When two cycles split opinion, an independent escalation approver reviews the diff and both logs, then records one clear decision: accept, re-slice, or stop.", "Escalation approver", "Written decision record", "Accept, re-slice, or stop", "Hold branch untouched"))
     b.close("div")
     b.close("div")
     b.close("section")
     b.finish()
 }
 
-fn render_sod_row(role: str, write: str, approve: str, mint: str, break_lock: str) -> html.Html {
+fn render_guarantees_section() -> html.Html {
     let b = html.Buffer.new()
-    b.open("tr", [])
-    b.element("th", [("scope", "row")], role)
-    b.element("td", [], write)
-    b.element("td", [], approve)
-    b.element("td", [], mint)
-    b.element("td", [], break_lock)
-    b.close("tr")
-    b.finish()
-}
-
-fn render_sod_matrix() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("div", [("id", "sod-matrix"), ("class", "bsq-container"), ("style", "margin-top: var(--bsq-space-6);")])
-    b.element("h3", [("style", "margin: 0 0 0.35rem; font-size: var(--bsq-type-heading);")], "Separation of Duties matrix")
-    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary);")], "No single role holds both the pen and the merge stamp.")
-    b.open("div", [("class", "bsq-jug-table-wrap")])
-    b.open("table", [("class", "bsq-jug-table"), ("aria-label", "Jugular separation of duties permissions")])
-    b.open("thead", [])
-    b.open("tr", [])
-    b.element("th", [("scope", "col")], "Role")
-    b.element("th", [("scope", "col")], "Write owned files")
-    b.element("th", [("scope", "col")], "Approve merge")
-    b.element("th", [("scope", "col")], "Mint warrants")
-    b.element("th", [("scope", "col")], "Break deadlock")
-    b.close("tr")
-    b.close("thead")
+    b.open("section", [("id", "guarantees"), ("class", "bds-section"), ("aria-labelledby", "guarantees-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "High-level security guarantees")
+    b.element("h2", [("id", "guarantees-heading")], "Separation of duties where shortcuts fail closed.")
+    b.element("p", [("class", "bds-lead")], "No single role holds both the pen and the approval stamp. Automated checks stay mandatory from draft through merge readiness.")
+    b.open("div", [("class", "bds-jug-grid")])
+    for g in jugular_guarantees() {
+        b.open("article", [("id", g.id.clone()), ("class", "bds-jug-card ${g.accent_class}")])
+        b.element("p", [("class", "bds-eyebrow"), ("style", "margin:0 0 .35rem;")], g.kicker.clone())
+        b.element("h3", [("style", "margin:0 0 .45rem;font-size:1.15rem;")], g.title.clone())
+        b.element("p", [("style", "margin:0;color:var(--bds-text-secondary);")], g.description.clone())
+        b.close("article")
+    }
+    b.close("div")
+    b.open("div", [("class", "bds-table-wrap")])
+    b.open("table", [("class", "bds-table"), ("aria-label", "Jugular role separation matrix")])
+    b.raw_trusted("<thead><tr><th scope=\"col\">Role</th><th scope=\"col\">Modify task files</th><th scope=\"col\">Approve change</th><th scope=\"col\">Break deadlock</th></tr></thead>")
     b.open("tbody", [])
-    b.html(render_sod_row("Builder", "Yes (sandboxed)", "No", "No", "No"))
-    b.html(render_sod_row("Critic", "No (read-only)", "Yes (with green gates)", "No", "No"))
-    b.html(render_sod_row("CTO Tie-Breaker", "No", "Yes (final ruling)", "No", "Yes"))
-    b.html(render_sod_row("Control Plane", "No", "Gate enforcement only", "Yes (Ed25519)", "No"))
+    for (role_name, modify, approve, break_lock) in [
+        ("Author", "Yes (assigned scope)", "No", "No"),
+        ("Reviewer", "No (read-only)", "Yes (with green checks)", "No"),
+        ("Escalation approver", "No", "Yes (final ruling)", "Yes"),
+        ("Gate enforcement", "No", "Blocks failing checks", "No"),
+    ] {
+        b.open("tr", [])
+        b.element("th", [("scope", "row")], role_name.clone())
+        b.element("td", [], modify.clone())
+        b.element("td", [], approve.clone())
+        b.element("td", [], break_lock.clone())
+        b.close("tr")
+    }
     b.close("tbody")
     b.close("table")
     b.close("div")
     b.close("div")
+    b.close("section")
     b.finish()
 }
 
-fn render_envelopes_section() -> html.Html {
+fn render_early_access_section() -> html.Html {
     let b = html.Buffer.new()
-    b.open("section", [("id", "ops-envelopes"), ("class", "bsq-jug-section"), ("aria-labelledby", "envelopes-heading")])
-    b.open("div", [("class", "bsq-container")])
-    b.raw_trusted(bsq.design.render_tail_divider_svg())
-    b.element("p", [("class", "bsq-eyebrow")], "Clear boundaries between planning and execution")
-    b.element("h2", [("id", "envelopes-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "FactoryOps vs PMOps envelopes.")
-    b.element("p", [("class", "bsq-jug-lead")], "Mixing product planning into the build runner creates noisy prompts and sloppy diffs. Jugular splits the house in two: PMOps decides what should ship; FactoryOps executes, verifies, and enforces the gates.")
-    b.open("div", [("class", "bsq-jug-envelopes")])
-    b.open("article", [("class", "bsq-jug-env-card bsq-jug-env-card--factory bsq-tail-flick")])
-    b.element("p", [("class", "bsq-eyebrow"), ("style", "margin: 0; color: var(--bsq-crimson-text);")], "Execution envelope")
-    b.element("h3", [("style", "margin: 0; font-size: var(--bsq-type-heading);")], "FactoryOps")
-    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary);")], "Owns the mechanical truth of building, testing, and protecting the repo.")
-    b.open("ul", [("class", "bsq-jug-list")])
-    b.raw_trusted("<li><strong>Worktree isolation:</strong> pinned Seatbelt/Landlock mounts per task.</li>")
-    b.raw_trusted("<li><strong>Gate runners:</strong> compiler checks, tests, complexity &amp; LOC limits.</li>")
-    b.raw_trusted("<li><strong>Warrant enforcement:</strong> Ed25519 scopes and MediaAssetWarrant hashes.</li>")
-    b.raw_trusted("<li><strong>Review cadence:</strong> 2-cycle Builder &amp; Critic plus CTO Tie-Breaker.</li>")
-    b.close("ul")
-    b.close("article")
-    b.open("div", [("class", "bsq-jug-env-seam"), ("aria-label", "Narrow handoff contract between PMOps and FactoryOps")])
-    b.element("strong", [("style", "color: var(--bsq-text-primary);")], "Contract seam")
-    b.element("span", [], "Owned files")
-    b.element("span", [], "Acceptance criteria")
-    b.element("span", [], "Signed warrant")
-    b.element("span", [], "Exit verdict")
+    b.open("section", [("id", "early-access"), ("class", "bds-section"), ("aria-labelledby", "access-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.open("div", [("class", "bds-jug-access")])
+    b.open("div", [("style", "max-width:58ch;")])
+    b.element("p", [("class", "bds-eyebrow"), ("style", "margin-bottom:.35rem;")], "Proprietary · Private beta")
+    b.element("h2", [("id", "access-heading"), ("style", "margin:0 0 .4rem;")], "Evaluate Jugular by Bordersquirrel on real tasks.")
+    b.element("p", [("style", "margin:0;color:var(--bds-text-secondary);")], "Jugular by Bordersquirrel is proprietary, source-closed software available via guided early access. Bring a repository with clear acceptance criteria and strict verification checks; vague tasks are held for clarification instead of pushed through blindly.")
     b.close("div")
-    b.open("article", [("class", "bsq-jug-env-card bsq-jug-env-card--pm bsq-tail-flick")])
-    b.element("p", [("class", "bsq-eyebrow"), ("style", "margin: 0;")], "Coordination envelope")
-    b.element("h3", [("style", "margin: 0; font-size: var(--bsq-type-heading);")], "PMOps")
-    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary);")], "Owns scope, sequencing, and when a human needs to weigh in.")
-    b.open("ul", [("class", "bsq-jug-list")])
-    b.raw_trusted("<li><strong>Task slicing:</strong> small, independent units with disjoint owned files.</li>")
-    b.raw_trusted("<li><strong>Priority &amp; order:</strong> dependency graphs and milestone readiness.</li>")
-    b.raw_trusted("<li><strong>Budget rules:</strong> retry caps, escalation thresholds, and stop conditions.</li>")
-    b.raw_trusted("<li><strong>Release briefs:</strong> honest status summaries grounded in gate output.</li>")
-    b.close("ul")
-    b.close("article")
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "mailto:hello@bordersquirrel.io?subject=Jugular%20Early%20Access")], "Request Early Access")
     b.close("div")
     b.close("div")
     b.close("section")
     b.finish()
 }
 
-fn render_get_started_section() -> html.Html {
+fn render_jugular_trust_section() -> html.Html {
     let b = html.Buffer.new()
-    b.open("section", [("id", "get-started"), ("class", "bsq-jug-section"), ("aria-labelledby", "get-started-heading")])
-    b.open("div", [("class", "bsq-container")])
-    b.element("p", [("class", "bsq-eyebrow")], "Local verification")
-    b.element("h2", [("id", "get-started-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "Run the same gates locally.")
-    b.element("p", [("class", "bsq-jug-lead")], "Check types, execute deterministic tests, and verify complexity limits before handing a branch to the factory. Vague tasks without clear acceptance criteria or disjoint owned files get held or re-sliced rather than pushed through blindly.")
-    b.html(bsq.design.render_terminal_card(bsq.design.TerminalCardSpec {
-        id: "jugular-verify",
-        title: "Jugular local gate check",
-        shell_label: "zsh · blood 0.0.25",
-        command: "blood check && blood test && bandage audit",
-        output_lines: [
-            "ok sandbox=seatbelt/landlock warrant=ed25519",
-            "ok review_cycles=2 tie_breaker=cto hand_cranking=0",
-        ],
-        copy_label: "Copy",
-        copied_label: "Copied",
-    }))
+    b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", "jug-trust-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "Ironbark trust dossier")
+    b.element("h2", [("id", "jug-trust-heading")], "Security guarantees, access model, and launch readiness.")
+    b.html(bds.sites.trust.render_trust_tables("Jugular verified trust receipts", bds.sites.trust.trust_receipts_for("jugular"), "Jugular launch readiness", bds.sites.trust.trust_status_rows_for("jugular")))
+    b.open("div", [("class", "bds-quiet-links")])
+    b.element("a", [("href", "./trust/index.html")], "Open full trust dossier")
+    b.close("div")
     b.close("div")
     b.close("section")
     b.finish()
 }
 
-fn render_seo_head_tags() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\">\n"
-    out.push("<meta property=\"og:site_name\" content=\"BorderSquirrel\">\n")
-    out.push("<meta property=\"og:locale\" content=\"en_AU\">\n")
-    out.push("<meta property=\"og:title\" content=\"Jugular: Autonomous Software Factory in Pure Blood\">\n")
-    out.push("<meta property=\"og:description\" content=\"Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://jugular.bordersquirrel.io/\">\n")
-    out.push("<meta property=\"og:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-    out.push("<meta name=\"twitter:title\" content=\"Jugular: Autonomous Software Factory\">\n")
-    out.push("<meta name=\"twitter:description\" content=\"Delegate coding tasks through hard gates: 2-cycle Builder-Critic loop, Ed25519 warrants, and OS-enforced isolation.\">\n")
-    out.push("<meta name=\"twitter:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Jugular\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://jugular.bordersquirrel.io/\",\"description\":\"Pure-Blood autonomous software factory with Seatbelt/Landlock sandboxing, Ed25519 warrants, MediaAssetWarrant verification, and a 2-cycle Builder-Critic review loop.\"}</script>\n")
+fn jugular_seo_head() -> str {
+    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
+    out.push("<meta property=\"og:title\" content=\"Jugular by Bordersquirrel: Autonomous Software Factory\"><meta property=\"og:description\" content=\"Jugular by Bordersquirrel is a proprietary private-beta autonomous software factory with scoped task boundaries, independent review, and fail-closed checks.\">\n")
+    out.push("<meta property=\"og:url\" content=\"https://jugular.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
+    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Jugular by Bordersquirrel: Autonomous Software Factory\"><meta name=\"twitter:description\" content=\"Delegate coding tasks through independent review, capped retries, and fail-closed quality gates.\"><meta name=\"twitter:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
+    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Jugular by Bordersquirrel\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://jugular.bordersquirrel.io/\",\"description\":\"Proprietary private-beta autonomous software factory with scoped task boundaries, two-cycle independent review, and fail-closed checks.\"}</script>\n")
     out
 }
 
 /// Renders the inner body HTML of `jugular.bordersquirrel.io`.
 pub fn render_jugular_body() -> html.Html {
     let b = html.Buffer.new()
-    b.style(html.Css.raw_trusted(render_jugular_css()))
     b.html(render_jugular_hero())
-    b.html(bsq.design.render_benchmark_strip(
-        "Engineering receipts",
-        "Hard gates enforced before a patch touches main. The 30s launch capture streams lazy WebM/MP4 with en-AU captions from demo.bordersquirrel.io.",
-        jugular_benchmarks(),
-    ))
-    b.html(render_review_loop_section())
-    b.html(bsq.design.render_bento_grid(
-        "security-isolation",
-        "Security, SoD & isolation",
-        "Kernel fences, signed capability warrants, and strict separation of duties. Shortcuts fail closed.",
-        jugular_security_cards(),
-    ))
-    b.html(render_sod_matrix())
-    b.html(render_envelopes_section())
-    b.html(render_get_started_section())
-    b.script(render_jugular_script())
+    b.html(bds.sites.trust.render_bds_ledger("Jugular by Bordersquirrel review guarantees", [
+        ("2 cycles", "Review ceiling", "Maximum author and reviewer rounds before escalation"),
+        ("0 overrides", "Bypassed red gates", "Failing checks halt progress until fixed"),
+        ("Strict scope", "Change boundaries", "Unrelated files stay untouched per task"),
+        ("Private beta", "Access model", "Proprietary software via early access"),
+    ]))
+    b.html(render_workflow_section())
+    b.html(render_guarantees_section())
+    b.html(render_early_access_section())
+    b.html(render_jugular_trust_section())
     b.finish()
 }
 
 /// Renders the complete static-first `jugular.bordersquirrel.io` HTML5 document.
 pub fn render_jugular_page() -> html.Html {
-    let spec = bsq.design.default_layout_spec(
-        "Jugular: Autonomous Software Factory | BorderSquirrel",
-        "Autonomous software factory with 2-cycle Builder-Critic review, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and FactoryOps vs PMOps envelopes.",
-        jugular_url(),
-        .Jugular,
-        jugular_nav_links(),
-    )
-    let page = bsq.design.render_page_shell(spec, render_jugular_body()).into_str()
-    let seo = render_seo_head_tags()
-    html.Html.raw_trusted(page.replace("</head>", "${seo}</head>"))
+    let b = html.Buffer.new()
+    b.doctype()
+    b.open("html", [("lang", "en-AU")])
+    b.open("head", [])
+    b.void_element("meta", [("charset", "utf-8")])
+    b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
+    b.void_element("meta", [("name", "color-scheme"), ("content", "dark light")])
+    b.void_element("meta", [("name", "description"), ("content", "Jugular by Bordersquirrel: proprietary private-beta autonomous software factory with scoped task boundaries, independent review, and fail-closed checks.")])
+    b.void_element("link", [("rel", "canonical"), ("href", jugular_url())])
+    b.element("title", [], "Jugular by Bordersquirrel: Autonomous Software Factory")
+    b.style(html.Css.raw_trusted(jugular_css()))
+    b.raw_trusted(jugular_seo_head())
+    b.close("head")
+    b.open("body", [("data-bds-theme", "obsidian")])
+    b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")
+    b.html(bds.sites.trust.render_bds_header("jugular", jugular_nav_links(), "Jugular by Bordersquirrel", "bds-jug-theme-toggle"))
+    b.open("main", [("id", "main-content"), ("tabindex", "-1")])
+    b.html(render_jugular_body())
+    b.close("main")
+    b.html(bds.sites.trust.render_bds_footer("Jugular by Bordersquirrel", "Proprietary private-beta autonomous software factory engineered in Australia with Ironbark and Obsidian BDS.", [("Trust dossier", "./trust/index.html"), ("Launch film", "https://cutaway.bordersquirrel.io/#film-jugular"), ("Hub", "https://bordersquirrel.io/")]))
+    b.script(jugular_island_script())
+    b.close("body")
+    b.close("html")
+    b.finish()
 }

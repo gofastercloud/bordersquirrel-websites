@@ -1,0 +1,295 @@
+/// `telltale.bordersquirrel.io` product site in pure Blood using Ironbark and Obsidian BDS.
+namespace bds.sites.telltale
+
+/// Descriptor for a single tool exposed by the Telltale MCP server.
+pub struct McpToolSpec {
+    pub id: str
+    pub name: str
+    pub group: str
+    pub summary: str
+    pub input_hint: str
+    pub returns_hint: str
+}
+
+/// Canonical URL for the Telltale product site.
+pub fn telltale_url() -> str {
+    "https://telltale.bordersquirrel.io/"
+}
+
+/// Public MIT open-source repository URL for Telltale.
+pub fn telltale_repo_url() -> str {
+    "https://github.com/gofastercloud/telltale"
+}
+
+/// Primary navigation links for the Telltale header.
+pub fn telltale_nav_links() -> Vec<(str, str)> {
+    [("Benchmarks", "#benchmarks"), ("Setup", "#agent-setup"), ("MCP Tools", "#mcp-explorer"), ("Trust", "./trust/index.html"), ("GitHub", telltale_repo_url())]
+}
+
+/// Returns the 11 tools served by the Telltale MCP server.
+pub fn telltale_mcp_tools() -> Vec<McpToolSpec> {
+    [
+        McpToolSpec { id: "tt-ingest", name: "tt_ingest", group: "ingest", summary: "Append a single sample or batch into the ring buffer and anomaly scorer.", input_hint: "metric, value, ts_ns, tags?", returns_hint: "accepted, dropped, anomaly_flag" },
+        McpToolSpec { id: "tt-ring-status", name: "tt_ring_status", group: "ingest", summary: "Inspect ring occupancy, wrap count, overwritten slots, and active capacity.", input_hint: "ring_id?", returns_hint: "capacity, used, wraps, drops" },
+        McpToolSpec { id: "tt-query-series", name: "tt_query_series", group: "query", summary: "Read raw time-window samples for a metric key and optional tag filter.", input_hint: "metric, since_ns, limit", returns_hint: "samples[], truncated" },
+        McpToolSpec { id: "tt-summary", name: "tt_summary", group: "query", summary: "Compute min, max, mean, p50, p95, and p99 across a rolling window.", input_hint: "metric, window_ms", returns_hint: "count, min, max, p50, p95, p99" },
+        McpToolSpec { id: "tt-list-metrics", name: "tt_list_metrics", group: "query", summary: "List tracked metric names with sample counts and last-seen timestamps.", input_hint: "prefix?", returns_hint: "metrics[{name, count, last_ns}]" },
+        McpToolSpec { id: "tt-anomalies", name: "tt_anomalies", group: "anomaly", summary: "Return flagged deviations ordered by severity and recency.", input_hint: "since_ns?, min_zscore?", returns_hint: "events[{metric, zscore, band}]" },
+        McpToolSpec { id: "tt-explain-anomaly", name: "tt_explain_anomaly", group: "anomaly", summary: "Show expected baseline band, observed reading, and drift delta for an event.", input_hint: "event_id", returns_hint: "expected, observed, delta, cause" },
+        McpToolSpec { id: "tt-learning-status", name: "tt_learning_status", group: "anomaly", summary: "Check Learning Mode warm-up progress, sample count, and baseline lock state.", input_hint: "metric?", returns_hint: "phase, samples, required, locked" },
+        McpToolSpec { id: "tt-baseline-reset", name: "tt_baseline_reset", group: "anomaly", summary: "Reset learned baseline statistics after a known deploy or hardware swap.", input_hint: "metric, reason", returns_hint: "reset_ok, new_phase" },
+        McpToolSpec { id: "tt-set-policy", name: "tt_set_policy", group: "ops", summary: "Set alert thresholds, quiet cooldowns, and escalation rules for a metric.", input_hint: "metric, z_thresh, cooldown_s", returns_hint: "policy_version, active" },
+        McpToolSpec { id: "tt-health", name: "tt_health", group: "ops", summary: "Report process uptime, UDS socket readiness, peak RSS, and ingest lag.", input_hint: "none", returns_hint: "ok, rss_bytes, uds_ready, lag_ms" },
+    ]
+}
+
+fn telltale_css() -> str {
+    let out = bds.sites.trust.bds_base_css()
+    out.push(".bds-tt-bench{border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);padding:clamp(1.15rem,2.8vw,1.85rem)}\n")
+    out.push(".bds-tt-row{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr) minmax(0,7rem);gap:.65rem 1rem;align-items:center;padding-block:.65rem;border-bottom:1px solid var(--bds-border-subtle)}.bds-tt-row:last-child{border-bottom:0}@media(max-width:46rem){.bds-tt-row{grid-template-columns:minmax(0,1fr)}}\n")
+    out.push(".bds-tt-track{height:.75rem;border-radius:var(--bds-radius-pill);background:var(--bds-surface-elevated);overflow:hidden}.bds-tt-fill{height:100%;border-radius:var(--bds-radius-pill);background:var(--bds-accent-ok)}.bds-tt-fill--secondary{background:var(--bds-accent-secondary)}.bds-tt-fill--primary{background:var(--bds-accent-primary)}\n")
+    out.push(".bds-tt-caveat{margin-top:1.15rem;padding:.9rem 1.15rem;border:1px solid var(--bds-border-subtle);border-left:3px solid var(--bds-accent-text);border-radius:var(--bds-radius-sm);background:var(--bds-surface-canvas)}.bds-tt-caveat[hidden]{display:none}\n")
+    out.push(".bds-tt-prompt{border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);overflow:hidden}.bds-tt-prompt-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;padding:.75rem 1rem;border-bottom:1px solid var(--bds-border-subtle);background:var(--bds-surface-elevated)}\n")
+    out.push(".bds-tt-prompt-code{margin:0;padding:1rem;font-family:var(--bds-font-mono);font-size:.875rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bds-surface-canvas)}\n")
+    out.push(".bds-tt-learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}@media(max-width:56rem){.bds-tt-learn{grid-template-columns:minmax(0,1fr)}}\n")
+    out.push(".bds-tt-mcp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:1.25rem;align-items:start}@media(max-width:58rem){.bds-tt-mcp{grid-template-columns:minmax(0,1fr)}}\n")
+    out.push(".bds-tt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.5rem}\n")
+    out.push(".bds-tt-tool{text-align:left;padding:.65rem .85rem;border-radius:var(--bds-radius-sm);border:1px solid var(--bds-border-subtle);background:var(--bds-surface-card);color:var(--bds-text-primary);cursor:pointer;display:flex;flex-direction:column;gap:.2rem}.bds-tt-tool[aria-selected=\"true\"]{border-color:var(--bds-accent-primary);background:var(--bds-surface-elevated)}.bds-tt-tool[hidden]{display:none}\n")
+    out
+}
+
+fn telltale_island_script() -> html.Js {
+    let js = "(function(){"
+    js.push("var tb=document.getElementById('bds-tt-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
+    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v)return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});")
+    js.push("var copyBtn=document.querySelector('[data-copy-target]');if(copyBtn){copyBtn.addEventListener('click',function(){var el=document.getElementById(copyBtn.getAttribute('data-copy-target'));var st=document.getElementById('tt-copy-status');if(!el)return;var done=function(){copyBtn.textContent='Copied';if(st)st.textContent='Setup prompt copied';};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(el.textContent||'').then(done,done);}else{done();}});}")
+    js.push("var benchBtns=Array.prototype.slice.call(document.querySelectorAll('[data-tt-transport]'));benchBtns.forEach(function(btn){btn.addEventListener('click',function(){var m=btn.getAttribute('data-tt-transport');benchBtns.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var i=document.getElementById('tt-caveat-inproc'),u=document.getElementById('tt-caveat-uds');if(i)i.hidden=(m!=='inproc');if(u)u.hidden=(m!=='uds');});});")
+    js.push("var opts=Array.prototype.slice.call(document.querySelectorAll('[data-tt-tool]'));var sel=function(opt){opts.forEach(function(o){var on=o===opt;o.setAttribute('aria-selected',String(on));o.setAttribute('tabindex',on?'0':'-1');});var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v||'';};set('tt-detail-name',opt.getAttribute('data-tool-name'));set('tt-detail-group',opt.getAttribute('data-tool-group'));set('tt-detail-summary',opt.getAttribute('data-tool-summary'));set('tt-detail-input',opt.getAttribute('data-tool-input'));set('tt-detail-returns',opt.getAttribute('data-tool-returns'));set('tt-mcp-live','Inspecting '+opt.getAttribute('data-tool-name'));};")
+    js.push("opts.forEach(function(opt){opt.addEventListener('click',function(){sel(opt);});opt.addEventListener('keydown',function(ev){var vis=opts.filter(function(o){return !o.hidden;});var idx=vis.indexOf(opt);if(idx<0)return;var nx=null;if(ev.key==='ArrowDown'||ev.key==='ArrowRight')nx=vis[(idx+1)%vis.length];else if(ev.key==='ArrowUp'||ev.key==='ArrowLeft')nx=vis[(idx-1+vis.length)%vis.length];else if(ev.key==='Home')nx=vis[0];else if(ev.key==='End')nx=vis[vis.length-1];else if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();sel(opt);return;}if(nx){ev.preventDefault();nx.focus();sel(nx);}});});")
+    js.push("var fbs=Array.prototype.slice.call(document.querySelectorAll('[data-tt-filter]'));fbs.forEach(function(fb){fb.addEventListener('click',function(){var f=fb.getAttribute('data-tt-filter');fbs.forEach(function(o){o.setAttribute('aria-pressed',String(o===fb));});var first=null;opts.forEach(function(tb){var show=(f==='all'||tb.getAttribute('data-tool-group')===f);tb.hidden=!show;if(show&&!first)first=tb;});if(first)sel(first);});});")
+    js.push("})();")
+    html.Js.raw_trusted(js)
+}
+
+fn render_telltale_hero() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("class", "bds-hero"), ("data-zone", "hero"), ("aria-labelledby", "telltale-hero-title")])
+    b.open("div", [("class", "bds-container bds-hero-grid")])
+    b.open("div", [])
+    b.element("p", [("class", "bds-eyebrow")], "Agent-ready metrics engine")
+    b.element("h1", [("id", "telltale-hero-title"), ("class", "bds-display")], "Catch real service drift without heavy metrics clusters.")
+    b.element("p", [("class", "bds-subtitle")], "Track service health inside a steady memory footprint. Warm-up stays quiet until traffic settles, giving your coding agent plain answers on drift.")
+    b.open("div", [("class", "bds-cta-row")])
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#benchmarks")], "Inspect benchmark receipts")
+    b.element("a", [("class", "bds-btn"), ("href", "#agent-setup")], "Copy setup prompt")
+    b.close("div")
+    b.open("div", [("class", "bds-quiet-links")])
+    b.element("a", [("href", telltale_repo_url())], "MIT source on GitHub")
+    b.element("a", [("href", "./trust/index.html")], "Read trust receipts")
+    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-telltale")], "Watch launch film")
+    b.close("div")
+    b.close("div")
+    b.html(bds.media.render_media_stage(bds.media.MediaStage {
+        id: "telltale-hero", label: "Telltale twenty-second metrics engine walkthrough video",
+        caption: "", duration_label: "",
+        poster_url: "./assets/hero/telltale_poster.jpg",
+        poster_alt: "Telltale pulse visual showing steady baseline tracking.",
+        webm_url: bds.media.cutaway_media_url("telltale", "launch-20s.webm"),
+        mp4_url: bds.media.cutaway_media_url("telltale", "launch-20s.mp4"),
+        captions_url: bds.media.cutaway_media_url("telltale", "launch-20s.en-AU.vtt"),
+        captions_label: "English (Australia)", captions_lang: "en-AU",
+        width: 1280u64, height: 720u64, is_hero: true,
+    }))
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn render_bench_row(label: str, pct: str, fill_cls: str, reading: str) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [("class", "bds-tt-row")])
+    b.element("span", [("style", "font-family:var(--bds-font-mono);font-size:.8125rem;")], label.clone())
+    b.open("div", [("class", "bds-tt-track"), ("role", "meter"), ("aria-label", label.clone()), ("aria-valuemin", "0"), ("aria-valuemax", "100"), ("aria-valuenow", pct.clone())])
+    b.element("div", [("class", "bds-tt-fill ${fill_cls}"), ("style", "width:${pct}%;")], "")
+    b.close("div")
+    b.element("strong", [("style", "font-family:var(--bds-font-mono);text-align:right;font-variant-numeric:tabular-nums;")], reading)
+    b.close("div")
+    b.finish()
+}
+
+fn render_benchmarks_section() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("id", "benchmarks"), ("class", "bds-section"), ("aria-labelledby", "bench-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "1.1B-record replay visualiser")
+    b.element("h2", [("id", "bench-heading")], "What the numbers actually measure.")
+    b.element("p", [("class", "bds-lead")], "Telltale is MIT open source under gofastercloud/telltale. Every throughput figure depends on transport scope, so in-process and Unix Domain Socket caveats sit right beside the bars.")
+    b.open("div", [("class", "bds-tt-bench")])
+    b.open("div", [("style", "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem;")])
+    b.element("strong", [("style", "font-family:var(--bds-font-mono);font-size:.8125rem;")], "Replay scope: 1.1B records · Peak RAM 1.45 MiB")
+    b.open("div", [("style", "display:flex;flex-wrap:wrap;gap:.4rem;"), ("role", "group"), ("aria-label", "Benchmark transport caveats")])
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-tt-transport", "inproc"), ("aria-pressed", "true")], "In-process caveats")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-tt-transport", "uds"), ("aria-pressed", "false")], "UDS caveats")
+    b.close("div")
+    b.close("div")
+    b.html(render_bench_row("Ring buffer write (in-process)", "100", "", "348M /s"))
+    b.html(render_bench_row("Full anomaly ingest (stats + drift)", "62", "bds-tt-fill--secondary", "1.68M /s"))
+    b.html(render_bench_row("Peak resident memory ceiling", "12", "bds-tt-fill--primary", "1.45 MiB"))
+    b.open("div", [("id", "tt-caveat-inproc"), ("class", "bds-tt-caveat")])
+    b.element("strong", [], "In-process numbers (library embedded in your binary)")
+    b.element("p", [("style", "margin:.35rem 0 0;color:var(--bds-text-secondary);")], "348M /s is a pre-warmed ring write inside the same process without parsing, socket hops, or context switches. 1.68M /s includes rolling mean, variance, drift checks, and scoring per record. Peak RAM stays capped at 1.45 MiB.")
+    b.close("div")
+    b.open("div", [("id", "tt-caveat-uds"), ("class", "bds-tt-caveat"), ("hidden", "hidden")])
+    b.element("strong", [], "UDS numbers (separate daemon over Unix Domain Socket)")
+    b.element("p", [("style", "margin:.35rem 0 0;color:var(--bds-text-secondary);")], "Crossing a Unix Domain Socket adds framing, syscalls, and scheduler jitter. Batch writes over UDS, and never quote the 348M /s in-process ring figure as a networked daemon rate.")
+    b.close("div")
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn render_setup_section() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("id", "agent-setup"), ("class", "bds-section"), ("aria-labelledby", "setup-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "One-click setup prompt")
+    b.element("h2", [("id", "setup-heading")], "Tell your agent to set up Telltale.")
+    b.element("p", [("class", "bds-lead")], "Copy this prompt into your coding agent. Telltale is not suited for multi-year cold storage or petabyte SQL joins.")
+    b.open("div", [("class", "bds-tt-prompt")])
+    b.open("div", [("class", "bds-tt-prompt-head")])
+    b.element("strong", [("style", "font-family:var(--bds-font-mono);font-size:.8125rem;")], "Setup prompt")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-copy-target", "tt-prompt-code")], "Copy prompt")
+    b.close("div")
+    b.element("pre", [("id", "tt-prompt-code"), ("class", "bds-tt-prompt-code")], "Set up Telltale in this repo: configure a bounded 1.45 MiB ring buffer, start Learning Mode on our core latency and error metrics, register the 11-tool Telltale MCP server over UDS, and confirm tt_health reports ok with zero dropped samples.")
+    b.close("div")
+    b.element("span", [("id", "tt-copy-status"), ("class", "bds-sr-only"), ("aria-live", "polite")], "")
+    b.open("div", [("class", "bds-tt-learn"), ("style", "margin-top:1.5rem;")])
+    for (kicker, title, body) in [
+        ("Phase 1 · Observe", "Collect steady samples", "Telltale records latency, error rate, and queue depth quietly while tt_learning_status tracks progress toward the baseline target."),
+        ("Phase 2 · Lock", "Freeze the normal band", "Once variance stabilises, the expected band locks in. Adjust cooldowns via tt_set_policy before arming notifications."),
+        ("Phase 3 · Guard", "Explain real drift", "When a sample jumps outside the band, Telltale logs the z-score, expected range, and observed delta. Reset cleanly with tt_baseline_reset."),
+    ] {
+        b.open("article", [("class", "bds-card")])
+        b.element("p", [("class", "bds-eyebrow"), ("style", "margin:0 0 .35rem;")], kicker.clone())
+        b.element("h3", [("style", "margin:0 0 .4rem;font-size:1.1rem;")], title.clone())
+        b.element("p", [("style", "margin:0;color:var(--bds-text-secondary);font-size:.9375rem;")], body.clone())
+        b.close("article")
+    }
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn render_mcp_section() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("id", "mcp-explorer"), ("class", "bds-section"), ("aria-labelledby", "mcp-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "11-tool MCP server explorer")
+    b.element("h2", [("id", "mcp-heading")], "Inspect every tool your agent can call.")
+    b.element("p", [("class", "bds-lead")], "Filter by group or move through the list with arrow keys, Home, End, Space, or Enter.")
+    b.open("div", [("style", "display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;"), ("role", "group"), ("aria-label", "Filter MCP tools")])
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-tt-filter", "all"), ("aria-pressed", "true")], "All (11)")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-tt-filter", "ingest"), ("aria-pressed", "false")], "Ingest (2)")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-tt-filter", "query"), ("aria-pressed", "false")], "Query (3)")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-tt-filter", "anomaly"), ("aria-pressed", "false")], "Anomalies (4)")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-tt-filter", "ops"), ("aria-pressed", "false")], "Ops (2)")
+    b.close("div")
+    b.open("div", [("class", "bds-tt-mcp")])
+    b.open("div", [("class", "bds-tt-list"), ("role", "listbox"), ("aria-label", "Telltale MCP tools")])
+    let idx: u64 = 0u64
+    for t in telltale_mcp_tools() {
+        let sel = if idx == 0u64 { "true" } else { "false" }
+        let ti = if idx == 0u64 { "0" } else { "-1" }
+        b.open("div", [("id", t.id.clone()), ("class", "bds-tt-tool"), ("role", "option"), ("tabindex", ti), ("aria-selected", sel), ("data-tt-tool", t.name.clone()), ("data-tool-name", t.name.clone()), ("data-tool-group", t.group.clone()), ("data-tool-summary", t.summary.clone()), ("data-tool-input", t.input_hint.clone()), ("data-tool-returns", t.returns_hint.clone())])
+        b.element("strong", [("style", "font-family:var(--bds-font-mono);font-size:.8125rem;")], t.name.clone())
+        b.element("span", [("style", "font-family:var(--bds-font-mono);font-size:.68rem;color:var(--bds-text-muted);text-transform:uppercase;")], t.group.clone())
+        b.close("div")
+        idx = idx + 1u64
+    }
+    b.close("div")
+    b.open("aside", [("class", "bds-card"), ("aria-label", "Selected MCP tool details")])
+    b.element("p", [("id", "tt-detail-group"), ("class", "bds-eyebrow"), ("style", "margin:0 0 .35rem;")], "ingest")
+    b.element("h3", [("id", "tt-detail-name"), ("style", "margin:0 0 .45rem;font-family:var(--bds-font-mono);")], "tt_ingest")
+    b.element("p", [("id", "tt-detail-summary"), ("style", "margin:0 0 .9rem;color:var(--bds-text-secondary);")], "Append a single sample or batch into the ring buffer and anomaly scorer.")
+    b.element("div", [("style", "font-family:var(--bds-font-mono);font-size:.72rem;color:var(--bds-text-muted);")], "Inputs")
+    b.element("p", [("id", "tt-detail-input"), ("style", "margin:.15rem 0 .75rem;font-family:var(--bds-font-mono);color:var(--bds-accent-secondary);")], "metric, value, ts_ns, tags?")
+    b.element("div", [("style", "font-family:var(--bds-font-mono);font-size:.72rem;color:var(--bds-text-muted);")], "Returns")
+    b.element("p", [("id", "tt-detail-returns"), ("style", "margin:.15rem 0 0;font-family:var(--bds-font-mono);")], "accepted, dropped, anomaly_flag")
+    b.element("span", [("id", "tt-mcp-live"), ("class", "bds-sr-only"), ("aria-live", "polite")], "")
+    b.close("aside")
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn render_telltale_trust_section() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", "tt-trust-heading")])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "Ironbark trust dossier")
+    b.element("h2", [("id", "tt-trust-heading")], "Benchmark scope, caveats, and MIT licence receipts.")
+    b.html(bds.sites.trust.render_trust_tables("Telltale verified trust receipts", bds.sites.trust.trust_receipts_for("telltale"), "Telltale launch readiness", bds.sites.trust.trust_status_rows_for("telltale")))
+    b.open("div", [("class", "bds-quiet-links")])
+    b.element("a", [("href", "./trust/index.html")], "Open full trust dossier")
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+fn telltale_seo_head() -> str {
+    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
+    out.push("<meta property=\"og:title\" content=\"Telltale: Lightweight Metrics Engine | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source metrics engine: 1.45 MiB peak RAM across 1.1B records, 1.68M/s anomaly ingest, Learning Mode, and 11 MCP tools.\">\n")
+    out.push("<meta property=\"og:url\" content=\"https://telltale.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://telltale.bordersquirrel.io/assets/hero/telltale_poster.jpg\">\n")
+    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Telltale: Lightweight Metrics Engine\"><meta name=\"twitter:description\" content=\"Honest 1.1B-record replay benchmarks, Learning Mode, and an 11-tool MCP server.\"><meta name=\"twitter:image\" content=\"https://telltale.bordersquirrel.io/assets/hero/telltale_poster.jpg\">\n")
+    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Telltale\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/telltale\",\"url\":\"https://telltale.bordersquirrel.io/\",\"description\":\"MIT open-source metrics engine with fixed 1.45 MiB peak RAM, Learning Mode, and an 11-tool MCP server.\"}</script>\n")
+    out
+}
+
+/// Renders the inner body HTML of `telltale.bordersquirrel.io`.
+pub fn render_telltale_body() -> html.Html {
+    let b = html.Buffer.new()
+    b.html(render_telltale_hero())
+    b.html(bds.sites.trust.render_bds_ledger("Telltale replay receipts", [
+        ("1.45 MiB", "Peak resident RAM", "Fixed ring ceiling overwriting older slots in place"),
+        ("1.1B", "Records replayed", "Sustained replay run confirming flat memory"),
+        ("1.68M/s", "Anomaly ingest", "In-process scoring with mean and variance"),
+        ("11 tools", "MCP interface", "Ingest, query, anomaly, and health calls"),
+    ]))
+    b.html(render_benchmarks_section())
+    b.html(render_setup_section())
+    b.html(render_mcp_section())
+    b.html(render_telltale_trust_section())
+    b.finish()
+}
+
+/// Renders the complete static-first `telltale.bordersquirrel.io` HTML5 document.
+pub fn render_telltale_page() -> html.Html {
+    let b = html.Buffer.new()
+    b.doctype()
+    b.open("html", [("lang", "en-AU")])
+    b.open("head", [])
+    b.void_element("meta", [("charset", "utf-8")])
+    b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
+    b.void_element("meta", [("name", "color-scheme"), ("content", "dark light")])
+    b.void_element("meta", [("name", "description"), ("content", "MIT open-source metrics engine: 1.45 MiB peak RAM across 1.1B records, 1.68M/s anomaly ingest, Learning Mode, and 11 MCP tools.")])
+    b.void_element("link", [("rel", "canonical"), ("href", telltale_url())])
+    b.element("title", [], "Telltale: Lightweight Metrics Engine | BorderSquirrel")
+    b.style(html.Css.raw_trusted(telltale_css()))
+    b.raw_trusted(telltale_seo_head())
+    b.close("head")
+    b.open("body", [("data-bds-theme", "obsidian")])
+    b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")
+    b.html(bds.sites.trust.render_bds_header("telltale", telltale_nav_links(), "BorderSquirrel", "bds-tt-theme-toggle"))
+    b.open("main", [("id", "main-content"), ("tabindex", "-1")])
+    b.html(render_telltale_body())
+    b.close("main")
+    b.html(bds.sites.trust.render_bds_footer("Telltale by BorderSquirrel", "MIT open-source metrics and anomaly engine engineered in Australia with Ironbark and Obsidian BDS.", [("MIT Source", telltale_repo_url()), ("Trust dossier", "./trust/index.html"), ("Hub", "https://bordersquirrel.io/")]))
+    b.script(telltale_island_script())
+    b.close("body")
+    b.close("html")
+    b.finish()
+}

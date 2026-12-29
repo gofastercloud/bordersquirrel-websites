@@ -77,9 +77,9 @@ pub fn all_sites() -> Vec<SiteBuildSpec> {
     [
         SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
         SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular — Autonomous Software Factory in Pure Blood", og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
-        SiteBuildSpec { slug: "pacemaker", hostname: "pacemaker.bordersquirrel.io", canonical_url: "https://pacemaker.bordersquirrel.io/", og_title: "Pacemaker — AI-First Metrics Engine in Pure Blood", og_description: "348M/s in-process ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/pacemaker_poster.jpg", hero_assets: ["pacemaker_poster.jpg"] },
+        SiteBuildSpec { slug: "telltale", hostname: "telltale.bordersquirrel.io", canonical_url: "https://telltale.bordersquirrel.io/", og_title: "Telltale — Lightweight Metrics Engine", og_description: "MIT open-source metrics engine with 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/telltale_poster.jpg", hero_assets: ["telltale_poster.jpg"] },
         SiteBuildSpec { slug: "wasmshark", hostname: "wasmshark.bordersquirrel.io", canonical_url: "https://wasmshark.bordersquirrel.io/", og_title: "WASMShark — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local SSLKEYLOGFILE decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wasmshark_poster.jpg", hero_assets: ["wasmshark_poster.jpg"] },
-        SiteBuildSpec { slug: "demo", hostname: "demo.bordersquirrel.io", canonical_url: "https://demo.bordersquirrel.io/", og_title: "blood.demo — Scripted Product Demos in Pure Blood", og_description: "Optical prism cinema studio combining bloodcap, bloodwright, and bloodshot with Two-Stage Fast Authoring and Multimodal Visual QA.", og_image_path: "/assets/hero/demo_studio_hero.jpg", hero_assets: ["demo_studio_hero.jpg", "jugular_poster.jpg", "pacemaker_poster.jpg", "wasmshark_poster.jpg"] },
+        SiteBuildSpec { slug: "demo", hostname: "demo.bordersquirrel.io", canonical_url: "https://demo.bordersquirrel.io/", og_title: "blood.demo — Scripted Product Demos in Pure Blood", og_description: "Optical prism cinema studio combining bloodcap, bloodwright, and bloodshot with Two-Stage Fast Authoring and Multimodal Visual QA.", og_image_path: "/assets/hero/demo_studio_hero.jpg", hero_assets: ["demo_studio_hero.jpg", "jugular_poster.jpg", "telltale_poster.jpg", "wasmshark_poster.jpg"] },
     ]
 }
 
@@ -200,12 +200,11 @@ pub fn render_site_artifacts(
     fonts: Vec<bsq.design.HashedFont>,
 ) -> (str, Vec<ScriptBundle>, Vec<bsq.design.StyleBundle>) {
     let raw = match spec.slug {
-        "hub" => bsq.sites.hub.render_hub_page().into_str(),
-        "jugular" => bsq.sites.jugular.render_jugular_page().into_str(),
-        "telltale" => bsq.sites.pacemaker.render_pacemaker_page().into_str(),
+        "hub" => bds.sites.hub.render_hub_page().into_str(),
+        "jugular" => bds.sites.jugular.render_jugular_page().into_str(),
+        "telltale" => bds.sites.telltale.render_telltale_page().into_str(),
         "wireglass" => bsq.sites.wasmshark.render_wasmshark_page().into_str(),
         "cutaway" => bsq.sites.demo.render_demo_page().into_str(),
-        "pacemaker" => bsq.sites.pacemaker.render_pacemaker_page().into_str(),
         "wasmshark" => bsq.sites.wasmshark.render_wasmshark_page().into_str(),
         "demo" => bsq.sites.demo.render_demo_page().into_str(),
         _ => "",
@@ -489,8 +488,11 @@ pub fn build_site(
     let styles_written = bsq.design.write_style_bundles(site_dir.clone(), styles.clone())?
     let scripts_written = write_script_bundles(site_dir.clone(), bundles.clone())?
     let well_known_dir = std.path.join(site_dir.clone(), ".well-known")
+    let trust_dir = std.path.join(site_dir.clone(), "trust")
     std.sys.Fs.make_dir_all(well_known_dir.clone())?
+    std.sys.Fs.make_dir_all(trust_dir.clone())?
     std.sys.write_text(std.path.join(site_dir.clone(), "index.html"), html_doc)?
+    std.sys.write_text(std.path.join(trust_dir, "index.html"), bds.sites.trust.render_trust_page(spec.slug.clone()).into_str())?
     std.sys.write_text(std.path.join(site_dir.clone(), "404.html"), render_404_html(spec.clone()))?
     std.sys.write_text(std.path.join(site_dir.clone(), "favicon.svg"), bds.media.render_favicon_svg())?
     std.sys.write_text(std.path.join(site_dir.clone(), "robots.txt"), render_robots_txt(spec.clone()))?

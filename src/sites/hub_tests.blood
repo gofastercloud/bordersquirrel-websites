@@ -1,7 +1,7 @@
-/// Deterministic unit tests for the `bordersquirrel.io` studio hub page.
-namespace bsq.sites.hub
+/// Deterministic unit tests for `bordersquirrel.io` hub and Ironbark `/trust/index.html` pages.
+namespace bds.sites.hub
 
-test "hub page includes AAA landmarks, en-AU lang, hero artwork, and LCP hints" {
+test "hub page includes AAA landmarks, en-AU lang, hero artwork, and Ironbark/Obsidian BDS" {
     let html = render_hub_page().into_str()
     assert(html.contains("<!DOCTYPE html>"))
     assert(html.contains("<html lang=\"en-AU\">"))
@@ -17,68 +17,60 @@ test "hub page includes AAA landmarks, en-AU lang, hero artwork, and LCP hints" 
     assert(html.contains("loading=\"lazy\""))
     assert(html.contains("data-zone=\"hero\""))
     assert(html.contains("data-zone=\"proof\""))
-    assert(html.contains("Find sharp engineering tools and consistent worlds in one quiet place."))
-    assert(!html.contains("Now you can "))
-    assert(html.contains(">18.3:1<"))
-    assert(!html.contains("18.3 :1"))
-    assert(html.contains("BorderSquirrel workshop for engineers and worldbuilders"))
-    assert(html.contains("&lt; 100 KiB") || html.contains("< 100"))
-    assert(!html.contains("Obsidian Void #07080B · Arterial Crimson #E11D48"))
+    assert(html.contains("Find sharp engineering tools in one place."))
+    assert(html.contains("data-bds-theme=\"obsidian\""))
+    assert(html.contains("data-bds-theme=\"ironbark\""))
+    assert(html.contains("--bds-surface-canvas"))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
 }
 
-test "hub page links all four Blood ecosystem subdomains and davebarton.cc" {
+test "hub page links all v2 subdomains with explicit licence boundaries and zero legacy names" {
     let html = render_hub_page().into_str()
     assert(html.contains("https://jugular.bordersquirrel.io/"))
-    assert(html.contains("https://pacemaker.bordersquirrel.io/"))
-    assert(html.contains("https://wasmshark.bordersquirrel.io/"))
-    assert(html.contains("https://demo.bordersquirrel.io/"))
+    assert(html.contains("Jugular by Bordersquirrel"))
+    assert(html.contains("Request Early Access"))
+    assert(html.contains("https://telltale.bordersquirrel.io/"))
+    assert(html.contains("https://github.com/gofastercloud/telltale"))
+    assert(html.contains("https://wireglass.bordersquirrel.io/"))
+    assert(html.contains("https://github.com/gofastercloud/wireglass"))
+    assert(html.contains("https://cutaway.bordersquirrel.io/"))
+    assert(html.contains("https://github.com/gofastercloud/cutaway"))
+    assert(html.contains("https://github.com/gofastercloud/worldbuilder"))
     assert(html.contains("https://davebarton.cc"))
-    assert(html.contains("analyser"))
-    assert(html.contains("colour"))
+    assert(!html.contains("github.com/gofastercloud/jugular"))
+    assert(!html.contains("bsq"))
+    assert(!html.contains("Pacemaker"))
+    assert(!html.contains("pacemaker"))
+    assert(!html.contains("WASMShark"))
+    assert(!html.contains("blood.demo"))
+    assert(!html.contains("Wave 1"))
+    assert(!html.contains("Wave 2"))
 }
 
-test "hub page showcases WorldBuilder with all key capabilities and repo link" {
-    let body = render_hub_body().into_str()
-    assert(body.contains("https://github.com/gofastercloud/worldbuilder"))
-    assert(body.contains("Antigravity"))
-    assert(body.contains("Claude Code/Cowork"))
-    assert(body.contains("Codex"))
-    assert(body.contains("Markdown + YAML"))
-    assert(body.contains("Causal contradiction checking"))
-    assert(body.contains("Magic-gate enforcement"))
-    assert(body.contains("7-view 3D/2D interactive viewer"))
-    assert(body.contains("fal.ai artwork, maps &amp; audio"))
-    assert(body.contains("D&amp;D 5e"))
-}
-
-test "hub interactive design system showcase embeds live Blood exports and a11y tabs" {
+test "hub interactive workbench and standalone Ironbark trust dossiers render cleanly" {
     let body = render_hub_body().into_str()
     assert(body.contains("WCAG AAA audit: PASS"))
     assert(body.contains("role=\"tablist\""))
     assert(body.contains("data-ds-tab=\"css\""))
-    assert(body.contains("data-ds-tab=\"heroui\""))
+    assert(body.contains("data-ds-tab=\"ironbark\""))
     assert(body.contains("data-ds-tab=\"json\""))
-    assert(body.contains("data-accent-choice=\"crimson\""))
-    assert(body.contains("data-accent-choice=\"cyan\""))
-    assert(body.contains("data-accent-choice=\"pacing\""))
-    assert(body.contains("bordersquirrel-static-noir"))
-    assert(body.contains("--bsq-crimson-core"))
     assert(body.contains("aria-live=\"polite\""))
-}
+    assert(body.contains("analyser"))
+    assert(body.contains("prioritise"))
 
-test "hub page includes subtle squirrel brand motifs and reduced-motion css" {
-    let html = render_hub_page().into_str()
-    assert(html.contains("bsq-monogram"))
-    assert(html.contains("bsq-tail-divider"))
-    assert(html.contains("bsq-tail-flick"))
-    assert(html.contains("bsq-acorn-action"))
-    assert(html.contains("bsq-watermark-obsidian"))
-    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
-}
-
-test "hub helpers return expected ecosystem card and benchmark counts" {
+    for slug in ["hub", "jugular", "telltale", "wireglass", "cutaway"] {
+        let trust = bds.sites.trust.render_trust_page(slug.clone()).into_str()
+        assert(trust.contains("<!DOCTYPE html>"))
+        assert(trust.contains("data-bds-theme=\"ironbark\""))
+        assert(trust.contains("<html lang=\"en-AU\">"))
+        assert(trust.contains("!important"))
+        assert(!trust.contains("<script"))
+        assert(!trust.contains("bsq"))
+        assert(!trust.contains("Pacemaker"))
+        assert(!trust.contains("Wave 1"))
+        assert(!trust.contains("Wave 2"))
+    }
     assert(hub_url() == "https://bordersquirrel.io/")
-    assert(hub_ecosystem_cards().len() == 4)
-    assert(hub_benchmarks().len() == 4)
-    assert(hub_nav_links().len() == 4)
+    assert(hub_tools().len() == 4u64)
+    assert(hub_nav_links().len() == 4u64)
 }
