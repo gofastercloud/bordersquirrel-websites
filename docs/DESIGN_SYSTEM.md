@@ -1,8 +1,8 @@
 # BorderSquirrel Design System (`bds`)
 
-Canonical **Pure Blood 0.0.25** design system shared across all five `*.bordersquirrel.io` websites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`) and reusable by Jugular WebUI, Wireglass (`BloodHeroUI v0.2.0`), and Telltale WebUI.
+Canonical **Pure Blood 0.0.26** design system shared across all seven `*.bordersquirrel.io` websites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`) and reusable by Jugular WebUI, Wireglass (`BloodHeroUI v0.2.0`), and Telltale WebUI.
 
-All prose, documentation, and site copy use **Australian English** (`colour`, `analyser`, `linearises`).
+All prose, documentation, and site copy use **Australian English** (`colour`, `analyser`, `linearises`, `serialisation`, `virtualised`).
 
 ## 1. Colour System & WCAG AAA Contrast
 
@@ -16,7 +16,7 @@ Tokens are defined in [`src/design/tokens.blood`](../src/design/tokens.blood) an
 | Token | CSS Variable | Hex | Role |
 | --- | --- | --- | --- |
 | `obsidian-void` | `--bds-surface-void` | `#07080B` | Primary canvas |
-| `obsidian-base` | `--bds-surface-base` | `#0B0D12` | Secondary base / headers / footers |
+| `obsidian-base` | `--bds-surface-base` | `#0B0D12` | Secondary base, headers, footers |
 | `obsidian-surface` | `--bds-surface-card` | `#11141C` | Cards and panels |
 | `obsidian-elevated` | `--bds-surface-elevated` | `#171B26` | Interactive controls |
 | `obsidian-overlay` | `--bds-surface-overlay` | `#1E2331` | Overlays |
@@ -34,7 +34,7 @@ Selected via `[data-bds-theme="ironbark"]` and audited against warm paper (`#F5F
 | Token | CSS Variable | Hex | Role |
 | --- | --- | --- | --- |
 | `ironbark-paper` | `--bds-ib-surface-paper` | `#F5F1E8` | Light canvas |
-| `ironbark-cream` | `--bds-ib-surface-cream` | `#FAF7F0` | Elevated paper |
+| `ironbark-cream` | `--bds-ib-surface-cream` | `#FAF7F0` | Raised paper |
 | `ironbark-card` | `--bds-ib-surface-card` | `#ECE5D6` | Cards and panels |
 | `ironbark-elevated` | `--bds-ib-surface-elevated` | `#E2D8C4` | Interactive controls |
 | `ironbark-border-subtle` | `--bds-ib-border-subtle` | `#C9BFA9` | Decorative dividers |
@@ -72,26 +72,34 @@ Self-hosted WOFF2 fonts live under `assets/fonts/` and are BLAKE3-hashed into `.
 - **4px architectural spacing grid:** `--bds-space-1` (`0.25rem`) through `--bds-space-12` (`3rem`), `--bds-gutter`, `--bds-section-y`, `--bds-container-max` (`80rem`), and radii `--bds-radius-xs` to `--bds-radius-pill`.
 - **Motion tokens:** `--bds-motion-snappy` (`140ms`), `--bds-motion-tail-flick` (`240ms`), `--bds-motion-acorn` (`120ms`), `--bds-motion-sweep` (`360ms`), `--bds-motion-reveal` (`420ms`). Every motion rule has a matching `@media (prefers-reduced-motion: reduce)` override collapsing animation and transition durations to `0.01ms` and disabling hover transforms.
 
-## 3. Shared Layout Shell & Components
+## 3. Shared Layout Shell, Components & Media Stages
 
-Implemented in [`src/design/layout.blood`](../src/design/layout.blood), [`src/design/components.blood`](../src/design/components.blood), and [`src/design/media_stage.blood`](../src/design/media_stage.blood):
+Implemented in [`src/design/layout.blood`](../src/design/layout.blood), [`src/design/components.blood`](../src/design/components.blood), [`src/design/media_stage.blood`](../src/design/media_stage.blood), and [`src/sites/trust_pages.blood`](../src/sites/trust_pages.blood):
 
-- **Page shell (`render_page_shell`):** `<!DOCTYPE html>`, `<html lang="en-AU">`, skip-links (`#main-content`, `#primary-nav`, `#site-footer`), sticky banner `<header role="banner">`, responsive `<nav>` with live ecosystem switcher (`hub · jugular · wireglass · telltale · cutaway`), `<main id="main-content" tabindex="-1">`, `<footer role="contentinfo">`, and same-origin View Transitions.
-- **Reusable components:** `render_video_hero_stage` (lazy WebM/MP4 with poster, explicit `1280x720`, `<track kind="captions">`, keyboard controls `Space`/`M`/`C`), `render_terminal_card`, `render_copy_prompt_card`, `render_benchmark_strip` (`role="meter"`), `render_bento_grid`, and `render_ecg_pulse_line`.
+- **Page shell (`render_page_shell` and `render_bds_header`):** `<!DOCTYPE html>`, `<html lang="en-AU">`, skip-links (`#main-content`, `#primary-nav`, `#site-footer`), sticky banner `<header role="banner">`, responsive `<nav>` with ecosystem switcher pills across all seven sites (`hub`, `jugular`, `wireglass`, `telltale`, `cutaway`, `sightline`, `bloodpool`), `<main id="main-content" tabindex="-1">`, `<footer role="contentinfo">`, and same-origin View Transitions. Neutral product sites (`sightline`, `bloodpool`) omit `jugular` from their switchers to enforce strict open-source independence.
+- **Reusable components:** `render_video_hero_stage`, `render_media_stage`, `render_terminal_card`, `render_copy_prompt_card`, `render_benchmark_strip` (`role="meter"`), `render_bento_grid`, and `render_ecg_pulse_line`.
+- **Cutaway product demo video player slot (`bds.media.render_media_stage`):** Uses `bds.media.cutaway_media_url(product_slug, filename)` to target `https://cutaway.bordersquirrel.io/<product>/<filename>`. When `webm_url` or `mp4_url` is populated, the slot renders a lazy `<video preload="none" controls playsinline crossorigin="anonymous">` (`data-media-stage="video"`, `1280x720`) with `<track kind="captions" srclang="en-AU" default>` and keyboard controls (`Space`, `M`, `C`) backed by an `aria-live="polite"` status line. When both URLs are empty, the same component renders a poster-only `<img fetchpriority="high">` (`data-media-stage="poster"`) that upgrades in place without layout changes once a rendered Cutaway film lands.
+  - **Live video slots:** `jugular` (`30s`), `telltale` (`20s`), and `wireglass` (`24s`), all hosted in the `cutaway` gallery (`#launch-films`, `CORP: cross-origin`).
+  - **Poster-only video-ready slots:** `sightline` (`./assets/hero/sightline_poster.jpg`, `1344x756`) and `bloodpool` (`./assets/hero/bloodpool_poster.jpg`, `1344x756`).
+- **Below-the-fold proof & benchmark pattern (`data-zone="proof"` / `#benchmarks`):** Hero zones remain outcome-focused with zero benchmark jargon. Verified telemetry and methodology tables live below the fold with explicit scope caveats:
+  - **`telltale`:** Verified replay summary (1.1B records, 1.45 MiB peak ring ceiling) plus Apple Silicon commit `2209af5` receipts (`--iters 512` under active load, 0 dropped) with interactive in-process versus UDS scope toggles.
+  - **`sightline`:** Four planned AST benchmark workloads marked `Pending run`, paired with workstation versus shared CI runner caveat toggles. No unverified timings are published.
+  - **`bloodpool`:** Four planned multiplexer benchmark workloads marked `Pending run`, paired with local daemon versus live provider caveat toggles. No unverified latency or throughput figures are published.
 - **Brand motifs:** Minimalist geometric Border-Spiral monogram (`.bds-monogram`, `0 0 64 64`), single-curve tail divider (`.bds-tail-divider`, `0 0 240 16`), and 4% obsidian watermark texture (`.bds-watermark-obsidian`). No hand-crafted SVGs are used for hero artwork; hero visuals are staged Nano Banana 3 JPEGs under `assets/hero/`.
 
 ## 4. Portable Theme Exports
 
-[`src/design/css.blood`](../src/design/css.blood) exports the canonical tokens for every consumer target:
+[`src/design/css.blood`](../src/design/css.blood) and [`packages/bordersquirrel_design/`](../packages/bordersquirrel_design/) export the canonical tokens for every consumer target:
 
 - `render_stylesheet()` / `render_full_stylesheet()`: CSS custom properties (Ironbark and Obsidian), base styles, motifs, polish/overflow guards, reduced-motion overrides, and component kit CSS.
 - `export_theme_json(target)`: JSON token bundle encoded via 1P `std.json.encode`.
 - `export_blood_hero_theme(target)`: `hero.theme.ThemeDocument` snippet for `BloodHeroUI v0.2.0` (`StaticSite`, `JugularWebUi`, `WireglassHeroUi`, `TelltaleWebUi`).
+- `web_kit.blood` and `native_kit.blood`: Pure 1P web and zero-FFI native adapters under `packages/bordersquirrel_design/src/`.
 - Inline SVG helpers (`render_bds_monogram_svg`, `render_tail_divider_svg`) escape all attributes with `html.escape_attr` and mark empty-label SVGs decorative with `aria-hidden="true" focusable="false"`.
 
 ## 5. Automated QA & Lighthouse-Readiness Gates
 
-[`src/verify/site_qa.blood`](../src/verify/site_qa.blood) and [`src/verify/site_qa_tests.blood`](../src/verify/site_qa_tests.blood) verify every generated page across all five sites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`):
+[`src/verify/site_qa.blood`](../src/verify/site_qa.blood), [`src/verify/site_qa_audit.blood`](../src/verify/site_qa_audit.blood), and [`src/verify/site_qa_tests.blood`](../src/verify/site_qa_tests.blood) verify every generated page across all seven sites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`):
 
 | Gate | Requirement |
 | --- | --- |
@@ -100,7 +108,9 @@ Implemented in [`src/design/layout.blood`](../src/design/layout.blood), [`src/de
 | **Image accessibility & 0 CLS** | Non-empty `alt` text and explicit `width` + `height` attributes on every `<img>` |
 | **Video captions** | Every `<video>` includes `<track kind="captions">` |
 | **Motion safety** | `@media (prefers-reduced-motion: reduce)` CSS present on every page |
-| **Strict CSP & script hygiene** | Zero inline event handlers (`on*=`), zero `javascript:` URIs, zero `eval(` / `new Function(` / `document.write(`, zero inline executable `<script>` blocks (extracted into BLAKE3-hashed `.js` bundles), and zero untrusted third-party `<script src>` origins (same-origin `/` or `https://*.bordersquirrel.io/` only; JSON-LD exempt). |
+| **Strict CSP & script hygiene** | Zero inline event handlers (`on*=`), zero `javascript:` URIs, zero `eval(` / `new Function(` / `document.write(`, zero inline executable `<script>` blocks (extracted into BLAKE3-hashed `.js` bundles), and zero untrusted third-party `<script src>` origins (same-origin `/` or `https://*.bordersquirrel.io/` only; JSON-LD exempt) |
+| **Zero legacy naming & IP guards** | Rejects deprecated brand/token prefixes across HTML, JS bundles, `_headers`, `docs/**`, and `README.md`. Blocks Jugular internal-mechanism terms in `dist/jugular/**` and blocks `jugular` references in `sightline` and `bloodpool` index pages |
+| **Page-Zone & SlopTotal prose** | Enforces outcome-first `data-zone="hero"` copy (zero exclamation marks or spec tokens), zero double-escaped entities, and `<= 25.0` average / `<= 35.0` peak SlopTotal scores across rendered pages and public docs |
 | **SEO & OpenGraph** | `<title>`, `description`, `viewport`, `canonical`, `og:title`, `og:description`, `og:url`, `og:image`, and `twitter:card` |
 | **Performance budget** | Initial HTML + CSS payload strictly under `100 KiB` (`102400` bytes) |
 
@@ -108,6 +118,6 @@ Implemented in [`src/design/layout.blood`](../src/design/layout.blood), [`src/de
 
 ```sh
 blood check
-BLOOD_DB=/tmp/bt-30 blood test
+BLOOD_DB=/tmp/bt-38 blood test
 bandage audit
 ```
