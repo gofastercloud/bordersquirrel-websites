@@ -40,10 +40,10 @@ fn render_hub_llms(hostname: str) -> str {
         md_link("Author", "https://${hostname}/#dave-barton", "Background on Dave Barton and related writing."),
     ])
     push_section(mut out, "Products", [
-        md_link("Jugular", "https://jugular.bordersquirrel.io/", "Autonomous software factory with bounded review loops and sandboxing."),
-        md_link("Pacemaker", "https://pacemaker.bordersquirrel.io/", "AI-first metrics engine with Learning Mode and an 11-tool MCP server."),
-        md_link("WASMShark", "https://wasmshark.bordersquirrel.io/", "Local browser packet analyser built in pure Blood WebAssembly."),
-        md_link("blood.demo", "https://demo.bordersquirrel.io/", "Scripted product demo studio with captioned launch films."),
+        md_link("Jugular by Bordersquirrel", "https://jugular.bordersquirrel.io/", "Autonomous software factory with bounded review loops and sandboxing."),
+        md_link("Telltale", "https://telltale.bordersquirrel.io/", "AI-first metrics engine with Learning Mode and an 11-tool MCP server."),
+        md_link("Wireglass", "https://wireglass.bordersquirrel.io/", "Local browser packet analyser built in pure Blood WebAssembly."),
+        md_link("Cutaway", "https://cutaway.bordersquirrel.io/", "Scripted product demo studio with captioned launch films."),
     ])
     let opt = optional_links(hostname)
     opt.push(md_link("WorldBuilder repository", "https://github.com/gofastercloud/worldbuilder", "Public WorldBuilder source repository."))
@@ -66,20 +66,20 @@ fn render_jugular_llms(hostname: str) -> str {
     ])
     push_section(mut out, "Ecosystem", [
         md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("Jugular launch film", "https://demo.bordersquirrel.io/#film-jugular", "Captioned launch film produced with blood.demo."),
+        md_link("Jugular launch film", "https://cutaway.bordersquirrel.io/#film-jugular", "Captioned launch film produced with Cutaway."),
     ])
     push_section(mut out, "Optional", optional_links(hostname))
     out
 }
 
-fn render_pacemaker_llms(hostname: str) -> str {
+fn render_telltale_llms(hostname: str) -> str {
     let out = llms_header(
-        "Pacemaker",
+        "Telltale",
         "AI-first metrics engine written in pure Blood 0.0.25 with Learning Mode and an 11-tool MCP server.",
         "Runs a 348M/s in-process ring buffer and 1.68M/s full anomaly ingest within 1.45 MiB peak RAM across 1.1B records, avoiding heavy cluster footprints.",
     )
     push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Overview of Pacemaker architecture and baseline drift detection."),
+        md_link("Home", "https://${hostname}/", "Overview of Telltale architecture and baseline drift detection."),
         md_link("Benchmarks", "https://${hostname}/#benchmarks", "Published throughput and memory receipts."),
         md_link("Agent setup", "https://${hostname}/#agent-setup", "Configuration snippet for connecting MCP-compatible coding agents."),
         md_link("Learning Mode", "https://${hostname}/#learning-mode", "Quiet warm-up window for establishing service baselines."),
@@ -87,15 +87,15 @@ fn render_pacemaker_llms(hostname: str) -> str {
     ])
     push_section(mut out, "Ecosystem", [
         md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("Pacemaker launch film", "https://demo.bordersquirrel.io/#film-pacemaker", "Captioned launch film produced with blood.demo."),
+        md_link("Telltale launch film", "https://cutaway.bordersquirrel.io/#film-telltale", "Captioned launch film produced with Cutaway."),
     ])
     push_section(mut out, "Optional", optional_links(hostname))
     out
 }
 
-fn render_wasmshark_llms(hostname: str) -> str {
+fn render_wireglass_llms(hostname: str) -> str {
     let out = llms_header(
-        "WASMShark",
+        "Wireglass",
         "Local browser packet analyser built in pure Blood 0.0.25 WebAssembly with zero upload egress.",
         "Parses PCAP and PCAPNG captures in volatile tab memory, decodes JA4 TLS fingerprints, supports Wireshark Display Filters, local in-memory TLS decryption, and optional loopback Ollama triage at http://127.0.0.1:11434.",
     )
@@ -107,28 +107,28 @@ fn render_wasmshark_llms(hostname: str) -> str {
     ])
     push_section(mut out, "Ecosystem", [
         md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("WASMShark launch film", "https://demo.bordersquirrel.io/#film-wasmshark", "Captioned launch film produced with blood.demo."),
+        md_link("Wireglass launch film", "https://cutaway.bordersquirrel.io/#film-wireglass", "Captioned launch film produced with Cutaway."),
     ])
     push_section(mut out, "Optional", optional_links(hostname))
     out
 }
 
-fn render_demo_llms(hostname: str) -> str {
+fn render_cutaway_llms(hostname: str) -> str {
     let out = llms_header(
-        "blood.demo",
-        "Scripted product demo studio in pure Blood 0.0.25 combining bloodcap, bloodwright, and bloodshot.",
-        "Produces versioned, captioned launch films with Two-Stage Fast Authoring and Multimodal Visual QA checks before release.",
+        "Cutaway",
+        "Scripted product demo studio in pure Blood 0.0.25 delivering captioned launch films.",
+        "Produces versioned, captioned launch films with Two-Stage Fast Authoring and Visual QA checks before release.",
     )
     push_section(mut out, "Pages", [
         md_link("Home", "https://${hostname}/", "Overview of the scripted cinema studio and media delivery model."),
-        md_link("Pipeline", "https://${hostname}/#pipeline", "Two-Stage Fast Authoring and Multimodal Visual QA workflow."),
+        md_link("Docs", "https://${hostname}/#docs", "Two-Stage Fast Authoring and Visual QA workflow."),
         md_link("Launch films", "https://${hostname}/#launch-films", "Rendered launch films with WebVTT captions."),
-        md_link("Verify", "https://${hostname}/#verify", "Local verification checks for rendered media and captions."),
+        md_link("Trust", "https://${hostname}/#trust", "Local verification receipts, headers, and MIT licence status."),
     ])
     push_section(mut out, "Launch films", [
-        md_link("Jugular film", "https://${hostname}/#film-jugular", "30-second captioned launch film for Jugular."),
-        md_link("Pacemaker film", "https://${hostname}/#film-pacemaker", "20-second captioned launch film for Pacemaker."),
-        md_link("WASMShark film", "https://${hostname}/#film-wasmshark", "24-second captioned launch film for WASMShark."),
+        md_link("Jugular film", "https://${hostname}/#film-jugular", "30-second captioned launch film for Jugular by Bordersquirrel."),
+        md_link("Telltale film", "https://${hostname}/#film-telltale", "20-second captioned launch film for Telltale."),
+        md_link("Wireglass film", "https://${hostname}/#film-wireglass", "24-second captioned launch film for Wireglass."),
     ])
     push_section(mut out, "Optional", optional_links(hostname))
     out
@@ -152,9 +152,9 @@ pub fn render_llms_txt(spec: SiteBuildSpec) -> str {
     match spec.slug {
         "hub" => render_hub_llms(spec.hostname),
         "jugular" => render_jugular_llms(spec.hostname),
-        "pacemaker" => render_pacemaker_llms(spec.hostname),
-        "wasmshark" => render_wasmshark_llms(spec.hostname),
-        "demo" => render_demo_llms(spec.hostname),
+        "telltale" => render_telltale_llms(spec.hostname),
+        "wireglass" => render_wireglass_llms(spec.hostname),
+        "cutaway" => render_cutaway_llms(spec.hostname),
         _ => render_generic_llms(spec),
     }
 }

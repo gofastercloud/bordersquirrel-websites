@@ -61,26 +61,20 @@ pub struct BuildSummary {
     pub headers_written: u64
 }
 
-/// Returns the five canonical v2 Cloudflare deploy targets matching `deploy/cloudflare/wrangler.*.jsonc`.
-pub fn deploy_sites() -> Vec<SiteBuildSpec> {
+/// Returns the five canonical v2 BorderSquirrel web properties matching `deploy/cloudflare/wrangler.*.jsonc`.
+pub fn all_sites() -> Vec<SiteBuildSpec> {
     [
         SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Telltale, Wireglass, Cutaway, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
-        SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular — Autonomous Software Factory in Pure Blood", og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
+        SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular by Bordersquirrel — Autonomous Software Factory", og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
         SiteBuildSpec { slug: "telltale", hostname: "telltale.bordersquirrel.io", canonical_url: "https://telltale.bordersquirrel.io/", og_title: "Telltale — AI-First Metrics Engine in Pure Blood", og_description: "Low-overhead anomaly ingest, baseline drift detection, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/telltale_poster.jpg", hero_assets: ["telltale_poster.jpg"] },
         SiteBuildSpec { slug: "wireglass", hostname: "wireglass.bordersquirrel.io", canonical_url: "https://wireglass.bordersquirrel.io/", og_title: "Wireglass — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local TLS decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wireglass_poster.jpg", hero_assets: ["wireglass_poster.jpg"] },
         SiteBuildSpec { slug: "cutaway", hostname: "cutaway.bordersquirrel.io", canonical_url: "https://cutaway.bordersquirrel.io/", og_title: "Cutaway — Scripted Product Films in Pure Blood", og_description: "Scripted product demo studio delivering captioned launch films with visual quality checks.", og_image_path: "/assets/hero/cutaway_hero.jpg", hero_assets: ["cutaway_hero.jpg", "jugular_poster.jpg", "telltale_poster.jpg", "wireglass_poster.jpg"] },
     ]
 }
 
-/// Legacy five-site build list retained as a temporary shim for unowned `site_qa.blood` / `site_meta_tests.blood` / `smoke_tests.blood`.
-pub fn all_sites() -> Vec<SiteBuildSpec> {
-    [
-        SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
-        SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular — Autonomous Software Factory in Pure Blood", og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
-        SiteBuildSpec { slug: "telltale", hostname: "telltale.bordersquirrel.io", canonical_url: "https://telltale.bordersquirrel.io/", og_title: "Telltale — Lightweight Metrics Engine", og_description: "MIT open-source metrics engine with 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/telltale_poster.jpg", hero_assets: ["telltale_poster.jpg"] },
-        SiteBuildSpec { slug: "wasmshark", hostname: "wasmshark.bordersquirrel.io", canonical_url: "https://wasmshark.bordersquirrel.io/", og_title: "WASMShark — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local SSLKEYLOGFILE decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wasmshark_poster.jpg", hero_assets: ["wasmshark_poster.jpg"] },
-        SiteBuildSpec { slug: "demo", hostname: "demo.bordersquirrel.io", canonical_url: "https://demo.bordersquirrel.io/", og_title: "blood.demo — Scripted Product Demos in Pure Blood", og_description: "Optical prism cinema studio combining bloodcap, bloodwright, and bloodshot with Two-Stage Fast Authoring and Multimodal Visual QA.", og_image_path: "/assets/hero/demo_studio_hero.jpg", hero_assets: ["demo_studio_hero.jpg", "jugular_poster.jpg", "telltale_poster.jpg", "wasmshark_poster.jpg"] },
-    ]
+/// Returns the five canonical Cloudflare deploy targets matching `all_sites()`.
+pub fn deploy_sites() -> Vec<SiteBuildSpec> {
+    all_sites()
 }
 
 /// Returns the number of BorderSquirrel web properties managed by the builder.
@@ -203,10 +197,8 @@ pub fn render_site_artifacts(
         "hub" => bds.sites.hub.render_hub_page().into_str(),
         "jugular" => bds.sites.jugular.render_jugular_page().into_str(),
         "telltale" => bds.sites.telltale.render_telltale_page().into_str(),
-        "wireglass" => bsq.sites.wasmshark.render_wasmshark_page().into_str(),
-        "cutaway" => bsq.sites.demo.render_demo_page().into_str(),
-        "wasmshark" => bsq.sites.wasmshark.render_wasmshark_page().into_str(),
-        "demo" => bsq.sites.demo.render_demo_page().into_str(),
+        "wireglass" => bds.sites.wireglass.render_wireglass_page().into_str(),
+        "cutaway" => bds.sites.cutaway.render_cutaway_page().into_str(),
         _ => "",
     }
     if raw.is_empty() {
@@ -228,11 +220,10 @@ pub fn render_site_html_and_bundles(spec: SiteBuildSpec) -> (str, Vec<ScriptBund
 ///
 /// Omits `'unsafe-inline'` from `script-src`, allows media from `https://cutaway.bordersquirrel.io`,
 /// isolates loopback Ollama `connect-src` and `upgrade-insecure-requests` omission strictly to
-/// `wireglass` (retaining legacy `wasmshark`/`demo` slug shims until unowned `site_qa.blood` migrates),
-/// and sets `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
+/// `wireglass`, and sets `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 pub fn render_site_headers(spec: SiteBuildSpec) -> str {
-    let is_wireglass_origin = spec.slug == "wireglass" || spec.slug == "wasmshark"
-    let is_cutaway_origin = spec.slug == "cutaway" || spec.slug == "demo"
+    let is_wireglass_origin = spec.slug == "wireglass"
+    let is_cutaway_origin = spec.slug == "cutaway"
     let connect_src = if is_wireglass_origin {
         "'self' http://127.0.0.1:11434"
     } else {
@@ -366,15 +357,6 @@ pub fn render_sitemap_xml(spec: SiteBuildSpec) -> str {
     out
 }
 
-fn legacy_hero_alias(logical_name: str) -> str {
-    match logical_name {
-        "telltale_poster.jpg" => "pacemaker_poster.jpg",
-        "wireglass_poster.jpg" => "wasmshark_poster.jpg",
-        "cutaway_hero.jpg" => "demo_studio_hero.jpg",
-        _ => "",
-    }
-}
-
 /// Rewrites relative and OpenGraph hero asset URLs to their BLAKE3-hashed filenames.
 pub fn rewrite_asset_urls(html_doc: str, spec: SiteBuildSpec, assets: Vec<HashedAsset>) -> str {
     let out = html_doc.clone()
@@ -384,10 +366,6 @@ pub fn rewrite_asset_urls(html_doc: str, spec: SiteBuildSpec, assets: Vec<Hashed
         let abs_new = "https://${spec.hostname}/assets/hero/${a.filename}"
         out = out.replace(rel_old, a.relative_path.clone())
         out = out.replace(abs_old, abs_new)
-        let alias = legacy_hero_alias(a.logical_name)
-        if !alias.is_empty() {
-            out = out.replace("./assets/hero/${alias}", a.relative_path.clone())
-        }
     }
     out
 }

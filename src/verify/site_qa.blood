@@ -451,11 +451,11 @@ pub fn audit_headers_policy(site_slug: str, headers: str, mut findings: Vec<QaFi
         push_finding(mut findings, "headers-isolation", "missing COOP or CORP same-origin header")
     }
     let has_ollama = headers.contains("127.0.0.1:11434")
-    if (site_slug == "wasmshark" && !has_ollama) || (site_slug != "wasmshark" && has_ollama) {
-        push_finding(mut findings, "headers-csp", "Ollama connect-src must be granted strictly on wasmshark")
+    if (site_slug == "wireglass" && !has_ollama) || (site_slug != "wireglass" && has_ollama) {
+        push_finding(mut findings, "headers-csp", "Ollama connect-src must be granted strictly on wireglass")
     }
-    if site_slug == "demo" && !headers.contains("Cross-Origin-Resource-Policy: cross-origin") {
-        push_finding(mut findings, "headers-isolation", "demo media routes must allow CORP cross-origin")
+    if site_slug == "cutaway" && !headers.contains("Cross-Origin-Resource-Policy: cross-origin") {
+        push_finding(mut findings, "headers-isolation", "cutaway media routes must allow CORP cross-origin")
     }
     findings.len() == before
 }

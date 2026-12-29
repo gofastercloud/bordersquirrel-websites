@@ -1,9 +1,0 @@
-/// Shim verification test ensuring `bsq.sites.demo` forwards to Cutaway.
-namespace bsq.sites.demo
-
-test "demo shim delegates directly to cutaway page" {
-    let actual = render_demo_page().into_str()
-    let expected = bds.sites.cutaway.render_cutaway_page().into_str()
-    assert(actual == expected)
-    assert(actual.contains("https://cutaway.bordersquirrel.io/"))
-}

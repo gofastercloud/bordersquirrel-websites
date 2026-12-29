@@ -40,24 +40,27 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
         assert(!doc.contains("src/"))
         assert(!doc.contains("deploy/"))
         assert(!doc.contains("analyzer"))
+        assert(!doc.contains("Pacemaker"))
+        assert(!doc.contains("WASMShark"))
+        assert(!doc.contains("blood.demo"))
         if spec.slug == "hub" {
             assert(doc.contains("# BorderSquirrel\n"))
             assert(doc.contains("https://jugular.bordersquirrel.io/"))
-            assert(doc.contains("https://pacemaker.bordersquirrel.io/"))
-            assert(doc.contains("https://wasmshark.bordersquirrel.io/"))
-            assert(doc.contains("https://demo.bordersquirrel.io/"))
+            assert(doc.contains("https://telltale.bordersquirrel.io/"))
+            assert(doc.contains("https://wireglass.bordersquirrel.io/"))
+            assert(doc.contains("https://cutaway.bordersquirrel.io/"))
         }
-        if spec.slug == "wasmshark" {
+        if spec.slug == "wireglass" {
             assert(doc.contains("analyser"))
             assert(doc.contains("http://127.0.0.1:11434"))
         }
-        if spec.slug == "pacemaker" {
+        if spec.slug == "telltale" {
             assert(doc.contains("11-tool MCP server"))
         }
-        if spec.slug == "demo" {
-            assert(doc.contains("bloodcap"))
-            assert(doc.contains("bloodwright"))
-            assert(doc.contains("bloodshot"))
+        if spec.slug == "cutaway" {
+            assert(doc.contains("captioned launch films"))
+            assert(doc.contains("Two-Stage Fast Authoring"))
+            assert(doc.contains("Visual QA"))
         }
         if spec.slug == "jugular" {
             assert(doc.contains("Ed25519"))

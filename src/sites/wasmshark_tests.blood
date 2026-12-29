@@ -1,9 +1,0 @@
-/// Shim verification test ensuring `bsq.sites.wasmshark` forwards to Wireglass.
-namespace bsq.sites.wasmshark
-
-test "wasmshark shim delegates directly to wireglass page" {
-    let actual = render_wasmshark_page().into_str()
-    let expected = bds.sites.wireglass.render_wireglass_page().into_str()
-    assert(actual == expected)
-    assert(actual.contains("https://wireglass.bordersquirrel.io/"))
-}

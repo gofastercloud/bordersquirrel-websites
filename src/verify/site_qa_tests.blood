@@ -53,11 +53,11 @@ test "media counts match expected hero images and captioned videos across sites"
         if r.site_slug == "hub" {
             assert(r.metrics.img_count >= 2u64)
         }
-        if r.site_slug == "demo" {
+        if r.site_slug == "cutaway" {
             assert(r.metrics.img_count >= 1u64)
             assert(r.metrics.video_count == 3u64)
         }
-        if r.site_slug == "jugular" || r.site_slug == "pacemaker" || r.site_slug == "wasmshark" {
+        if r.site_slug == "jugular" || r.site_slug == "telltale" || r.site_slug == "wireglass" {
             assert(r.metrics.video_count == 1u64)
         }
     }
@@ -115,8 +115,8 @@ test "CTO ORIGIN FIX: is_allowed_script_src_url parses host strictly and rejects
     assert(is_allowed_script_src_url("./assets/hub.0123456789ab.js"))
     assert(is_allowed_script_src_url("/assets/hub.0123456789ab.js"))
     assert(is_allowed_script_src_url("https://bordersquirrel.io/assets/a.js"))
-    assert(is_allowed_script_src_url("https://demo.bordersquirrel.io/assets/a.js"))
-    assert(is_allowed_script_src_url("https://wasmshark.bordersquirrel.io?v=1"))
+    assert(is_allowed_script_src_url("https://cutaway.bordersquirrel.io/assets/a.js"))
+    assert(is_allowed_script_src_url("https://wireglass.bordersquirrel.io?v=1"))
     assert(is_allowed_script_src_url("https://hub.bordersquirrel.io#top"))
 
     assert(!is_allowed_script_src_url("https://evil.example/.bordersquirrel.io/x.js"))
@@ -169,7 +169,7 @@ test "audit_headers_policy rejects unsafe-inline script-src, global Ollama, and 
     let findings: Vec<QaFinding> = []
     let bad_ollama = "script-src 'self'; connect-src 'self' http://127.0.0.1:11434; Cross-Origin-Opener-Policy: same-origin; Cross-Origin-Resource-Policy: same-origin"
     assert(!audit_headers_policy("hub", bad_ollama, mut findings))
-    assert(audit_headers_policy("wasmshark", bad_ollama, mut findings))
+    assert(audit_headers_policy("wireglass", bad_ollama, mut findings))
 
     let bad_inline = "script-src 'self' 'unsafe-inline'; connect-src 'self'; Cross-Origin-Opener-Policy: same-origin; Cross-Origin-Resource-Policy: same-origin"
     assert(!audit_headers_policy("hub", bad_inline, mut findings))

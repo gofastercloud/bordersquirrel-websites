@@ -4,7 +4,7 @@ namespace bsq.design
 test "obsidian noir and core brand hex tokens match specification" {
     let obs = obsidian_palette()
     assert(obs[0].hex == "#07080B")
-    assert(obs[0].css_var == "--bsq-surface-void")
+    assert(obs[0].css_var == "--bds-surface-void")
 
     let acc = accent_palette()
     assert(acc[0].hex == "#E11D48")
@@ -39,44 +39,46 @@ test "subtle squirrel brand motifs escape attributes and treat empty labels as d
     assert(m.tail_flick_deg > 0.0 && m.tail_flick_deg <= 3.0)
     assert(m.acorn_lift_px == 1)
 
-    let mono = render_monogram_svg("bsq-monogram", "BorderSquirrel")
-    assert(mono.contains("viewBox=\"0 0 24 24\""))
+    let mono = render_bds_monogram_svg("bds-monogram", "BorderSquirrel")
+    assert(mono.contains("viewBox=\"0 0 64 64\""))
     assert(mono.contains("role=\"img\""))
     assert(mono.contains("aria-label=\"BorderSquirrel\""))
     assert(mono.contains("focusable=\"false\""))
 
-    let escaped = render_monogram_svg("a\" onload=\"x", "B&S \"<Logo>\"")
+    let escaped = render_bds_monogram_svg("a\" onload=\"x", "B&S \"<Logo>\"")
     assert(!escaped.contains("onload=\"x"))
     assert(escaped.contains("&amp;"))
     assert(escaped.contains("&lt;Logo&gt;"))
 
-    let deco = render_monogram_svg("bsq-footer-watermark", "   ")
+    let deco = render_bds_monogram_svg("bds-footer-watermark", "   ")
     assert(deco.contains("aria-hidden=\"true\""))
     assert(deco.contains("focusable=\"false\""))
     assert(!deco.contains("role=\"img\""))
     assert(!deco.contains("aria-label="))
 
     let div = render_tail_divider_svg()
-    assert(div.contains("bsq-tail-divider"))
+    assert(div.contains("bds-tail-divider"))
     assert(div.contains("focusable=\"false\""))
 }
 
 test "stylesheet includes oklch tokens, mobile overflow fixes, specular surfaces, and reduced-motion" {
     let css = render_stylesheet()
-    assert(css.contains("--bsq-surface-void: oklch(0.135 0.007 269.0);"))
-    assert(css.contains("--bsq-crimson-core-hex: #E11D48;"))
-    assert(css.contains("--bsq-cyan-core-hex: #22D3EE;"))
-    assert(css.contains("--bsq-specular-top:"))
-    assert(css.contains("--bsq-ambient-hero:"))
+    assert(css.contains("--bds-surface-void: oklch(0.135 0.007 269.0);"))
+    assert(css.contains("--bds-crimson-core-hex: #E11D48;"))
+    assert(css.contains("--bds-cyan-core-hex: #22D3EE;"))
+    assert(css.contains("--bds-specular-top:"))
+    assert(css.contains("--bds-ambient-hero:"))
     assert(css.contains("color-mix(in oklab,"))
     assert(css.contains("overflow-x: clip;"))
     assert(css.contains("min-width: 0;"))
     assert(css.contains("flex-wrap: nowrap; overflow-x: auto;"))
-    assert(css.contains("flex-direction: column !important;"))
+    assert(css.contains("flex-direction: column;"))
     assert(css.contains("clamp(2.125rem, 5.2vw, 4.5rem)"))
     assert(css.contains("content: \"→\";"))
-    assert(css.contains(".bsq-watermark-obsidian"))
-    assert(css.contains(".bsq-acorn-action"))
+    assert(css.contains(".bds-watermark-obsidian"))
+    assert(css.contains(".bds-acorn-action"))
+    assert(!css.contains("--bsq-"))
+    assert(!css.contains(".bsq-"))
     assert(css.contains("@media (prefers-reduced-motion: reduce)"))
     assert(css.contains("transition-duration: 0.01ms !important;"))
 }
@@ -90,8 +92,8 @@ test "portable theme exports encode valid json and BloodHeroUI v0.2.0 ThemeDocum
     assert(decoded.reduced_motion_required)
     assert(decoded.wcag_aaa_body_min == 7.0)
 
-    let w = export_blood_hero_theme(.WasmSharkHeroUi)
-    assert(w.contains("wasmshark-bloodheroui-v020"))
+    let w = export_blood_hero_theme(.WireglassHeroUi)
+    assert(w.contains("wireglass-bloodheroui-v020"))
     assert(w.contains("hero.theme.ThemeDocument {"))
     assert(w.contains("appearance: .Dark,"))
     assert(w.contains("preset: .BloodRed,"))
@@ -99,9 +101,9 @@ test "portable theme exports encode valid json and BloodHeroUI v0.2.0 ThemeDocum
     assert(w.contains("field_border_width: .Some(1.0),"))
     assert(w.contains("hero.core.oklch(0.135, 0.007, 269.0)"))
 
-    let p = export_theme_json(.PacemakerWebUi)
+    let p = export_theme_json(.TelltaleWebUi)
     let pd = std.json.decode<ThemeBundleJson>(p)?
-    assert(pd.id == "pacemaker-webui-noir")
+    assert(pd.id == "telltale-webui-noir")
     assert(pd.accent_secondary == "#34D399")
 
     let s = portable_theme(.StaticSite)

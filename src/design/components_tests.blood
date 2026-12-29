@@ -5,7 +5,7 @@ fn sample_nav_links() -> Vec<NavLink> {
     [
         NavLink { label: "Overview", href: "/", is_current: true },
         NavLink { label: "Benchmarks", href: "#benchmarks", is_current: false },
-        NavLink { label: "Launch demos", href: "https://demo.bordersquirrel.io/", is_current: false },
+        NavLink { label: "Launch films", href: "https://cutaway.bordersquirrel.io/", is_current: false },
     ]
 }
 
@@ -28,12 +28,14 @@ test "page shell emits semantic landmarks, skip-links, en-AU lang, and view tran
     assert(s.contains("<main id=\"main-content\" tabindex=\"-1\">"))
     assert(s.contains("role=\"contentinfo\""))
     assert(s.contains("name=\"view-transition\" content=\"same-origin\""))
-    assert(s.contains("bsq-watermark-obsidian"))
+    assert(s.contains("bds-watermark-obsidian"))
+    assert(!s.contains("--bsq-"))
+    assert(!s.contains("bsq-"))
 }
 
 test "navbar includes Border-Spiral monogram, v2 ecosystem switcher pills, Jugular pairing, and popover" {
     let spec = default_layout_spec(
-        "Jugular",
+        "Jugular by Bordersquirrel",
         "Autonomous Blood factory.",
         "https://jugular.bordersquirrel.io/",
         .Jugular,
@@ -41,7 +43,6 @@ test "navbar includes Border-Spiral monogram, v2 ecosystem switcher pills, Jugul
     )
     let nav = render_navbar(spec).into_str()
     assert(nav.contains("bds-monogram"))
-    assert(nav.contains("bsq-monogram"))
     assert(nav.contains("viewBox=\"0 0 64 64\""))
     assert(nav.contains("Jugular"))
     assert(nav.contains("by Bordersquirrel"))
@@ -58,6 +59,8 @@ test "navbar includes Border-Spiral monogram, v2 ecosystem switcher pills, Jugul
     assert(nav.contains("popovertarget=\"bds-ecosystem-popover\""))
     assert(nav.contains("popover=\"auto\""))
     assert(nav.contains("Jugular by Bordersquirrel"))
+    assert(!nav.contains("style=\""))
+    assert(!nav.contains("bsq-"))
 }
 
 test "non-Jugular navbars omit the Jugular by Bordersquirrel pairing from lockup and popover" {
@@ -74,9 +77,9 @@ test "non-Jugular navbars omit the Jugular by Bordersquirrel pairing from lockup
 
     let wireglass_nav = render_navbar(default_layout_spec(
         "Wireglass",
-        "Browser telemetry suite.",
+        "Browser packet analyser.",
         "https://wireglass.bordersquirrel.io/",
-        .WasmShark,
+        .Wireglass,
         sample_nav_links(),
     )).into_str()
     assert(!wireglass_nav.contains("Jugular by Bordersquirrel"))
@@ -85,9 +88,9 @@ test "non-Jugular navbars omit the Jugular by Bordersquirrel pairing from lockup
 
     let telltale_nav = render_navbar(default_layout_spec(
         "Telltale",
-        "Cardiac trace telemetry.",
+        "Metrics telemetry engine.",
         "https://telltale.bordersquirrel.io/",
-        .Pacemaker,
+        .Telltale,
         sample_nav_links(),
     )).into_str()
     assert(!telltale_nav.contains("Jugular by Bordersquirrel"))
@@ -96,9 +99,9 @@ test "non-Jugular navbars omit the Jugular by Bordersquirrel pairing from lockup
 
     let cutaway_nav = render_navbar(default_layout_spec(
         "Cutaway",
-        "Live product demos.",
+        "Scripted product films.",
         "https://cutaway.bordersquirrel.io/",
-        .Demo,
+        .Cutaway,
         sample_nav_links(),
     )).into_str()
     assert(!cutaway_nav.contains("Jugular by Bordersquirrel"))
@@ -106,42 +109,44 @@ test "non-Jugular navbars omit the Jugular by Bordersquirrel pairing from lockup
     assert(cutaway_nav.contains("BorderSquirrel ecosystem"))
 }
 
-test "footer includes subtle squirrel watermark mark and tail divider" {
+test "footer includes subtle watermark mark and tail divider with zero inline styles" {
     let spec = default_layout_spec(
-        "WASMShark",
-        "Browser telemetry suite.",
-        "https://wasmshark.bordersquirrel.io/",
-        .WasmShark,
+        "Wireglass",
+        "Browser packet analyser.",
+        "https://wireglass.bordersquirrel.io/",
+        .Wireglass,
         sample_nav_links(),
     )
     let footer = render_footer(spec).into_str()
-    assert(footer.contains("bsq-footer-watermark"))
-    assert(footer.contains("bsq-tail-divider"))
+    assert(footer.contains("bds-footer-watermark"))
+    assert(footer.contains("bds-tail-divider"))
     assert(footer.contains("Engineered in Australia"))
     assert(footer.contains("colours"))
+    assert(!footer.contains("style=\""))
+    assert(!footer.contains("bsq-"))
 }
 
 test "lazy video hero stage renders data-zone hero, poster, mp4, webm, track captions, and keyboard controls" {
     let hero = render_video_hero_stage(VideoHeroSpec {
-        id: "demo-hero",
-        eyebrow: "Scripted demo studio for product engineers",
-        title: "Now you can ship captioned launch videos",
+        id: "cutaway-hero",
+        eyebrow: "Scripted film studio for product engineers",
+        title: "Now you can ship captioned launch films",
         subtitle: "Pre-rendered poster with lazy video streaming.",
-        poster_url: "./assets/hero/demo_studio_hero.jpg",
+        poster_url: "./assets/hero/cutaway_hero.jpg",
         webm_url: "/media/launch.webm",
         mp4_url: "/media/launch.mp4",
         captions_url: "/media/launch.en-AU.vtt",
         captions_label: "Australian English",
         captions_lang: "en-AU",
-        video_label: "BorderSquirrel launch demo video",
-        primary_cta_label: "Explore demos",
-        primary_cta_href: "#demos",
+        video_label: "BorderSquirrel launch film video",
+        primary_cta_label: "Explore films",
+        primary_cta_href: "#films",
         secondary_cta_label: "Read docs",
         secondary_cta_href: "#docs",
     }).into_str()
     assert(hero.contains("data-zone=\"hero\""))
     assert(hero.contains("preload=\"none\""))
-    assert(hero.contains("poster=\"./assets/hero/demo_studio_hero.jpg\""))
+    assert(hero.contains("poster=\"./assets/hero/cutaway_hero.jpg\""))
     assert(hero.contains("data-src=\"/media/launch.webm\""))
     assert(hero.contains("data-src=\"/media/launch.mp4\""))
     assert(hero.contains("<track kind=\"captions\""))
@@ -149,11 +154,12 @@ test "lazy video hero stage renders data-zone hero, poster, mp4, webm, track cap
     assert(hero.contains("role=\"toolbar\""))
     assert(hero.contains("data-video-action=\"toggle-play\""))
     assert(hero.contains("aria-pressed=\"false\""))
-    assert(hero.contains("<kbd class=\"bsq-kbd\">Space</kbd>"))
-    assert(hero.contains("bsq-ecg-line"))
+    assert(hero.contains("<kbd class=\"bds-kbd\">Space</kbd>"))
+    assert(hero.contains("bds-ecg-line"))
+    assert(!hero.contains("style=\""))
     let js = render_island_script().into_str()
     assert(js.contains("tag==='BUTTON'"))
-    assert(js.contains("navBtn.closest('.bsq-header')"))
+    assert(js.contains("navBtn.closest('.bds-header')"))
 }
 
 test "terminal and copy-prompt cards escape html via pkg/html and include aria-live feedback" {
@@ -165,7 +171,7 @@ test "terminal and copy-prompt cards escape html via pkg/html and include aria-l
     assert(!s.contains("<script>alert(1)</script>"))
 }
 
-test "benchmark bar strip clamps percents and renders accessible meter roles" {
+test "benchmark bar strip clamps percents and renders accessible meter roles without inline styles" {
     let metrics: Vec<BenchmarkMetric> = [
         BenchmarkMetric { label: "LCP", value_text: "0.42", unit: "s", percent: 94u64, accent: .Cyan, note: "Static edge HTML" },
         BenchmarkMetric { label: "Over-cap", value_text: "120", unit: "%", percent: 140u64, accent: .Crimson, note: "Clamped safely" },
@@ -175,16 +181,17 @@ test "benchmark bar strip clamps percents and renders accessible meter roles" {
     assert(s.contains("role=\"meter\""))
     assert(s.contains("aria-valuenow=\"94\""))
     assert(s.contains("aria-valuenow=\"100\""))
-    assert(s.contains("bsq-bench-fill--crimson"))
-    assert(s.contains("bsq-telemetry"))
+    assert(s.contains("bds-bench-fill--crimson"))
+    assert(s.contains("bds-telemetry"))
+    assert(!s.contains("style=\""))
 }
 
-test "bento feature grid renders span classes, accent variants, and tail-flick interaction" {
+test "bento feature grid renders span classes, accent variants, and zero inline styles" {
     let cards: Vec<BentoCardSpec> = [
         BentoCardSpec {
             id: "card-jugular",
             kicker: "Orchestration",
-            title: "Jugular",
+            title: "Jugular by Bordersquirrel",
             description: "Deterministic autonomous delivery.",
             span: .Wide,
             accent: .Crimson,
@@ -193,10 +200,10 @@ test "bento feature grid renders span classes, accent variants, and tail-flick i
             metric_label: "0 JS bloat",
         },
         BentoCardSpec {
-            id: "card-pacemaker",
+            id: "card-telltale",
             kicker: "Telemetry",
-            title: "Pacemaker",
-            description: "Low-overhead cardiac trace monitoring.",
+            title: "Telltale",
+            description: "Low-overhead metrics engine.",
             span: .Normal,
             accent: .Pacing,
             href: "",
@@ -205,11 +212,12 @@ test "bento feature grid renders span classes, accent variants, and tail-flick i
         },
     ]
     let s = render_bento_grid("features", "Ecosystem", "Five cohesive properties.", cards).into_str()
-    assert(s.contains("bsq-bento-card--wide"))
-    assert(s.contains("bsq-bento-card--crimson"))
-    assert(s.contains("bsq-bento-card--pacing"))
-    assert(s.contains("bsq-tail-flick"))
+    assert(s.contains("bds-bento-card--wide"))
+    assert(s.contains("bds-bento-card--crimson"))
+    assert(s.contains("bds-bento-card--pacing"))
+    assert(s.contains("bds-tail-flick"))
     assert(s.contains("<article id=\"card-jugular\""))
+    assert(!s.contains("style=\""))
 }
 
 test "components css enforces BUG-01 cascade order, bds tokens, container queries, popover, scroll motion, and view transitions" {
@@ -220,7 +228,9 @@ test "components css enforces BUG-01 cascade order, bds tokens, container querie
     assert(css.contains("--bds-ib-surface-paper:"))
     assert(css.contains("[data-bds-theme=\"ironbark\"]"))
     assert(css.contains("[data-bds-theme=\"obsidian\"]"))
-    assert(css.contains("--bsq-surface-void:"))
+    assert(css.contains("--bds-surface-void:"))
+    assert(!css.contains("--bsq-"))
+    assert(!css.contains(".bsq-"))
     assert(css.contains("[popover].bds-popover"))
     assert(css.contains("@container bds-bento"))
     assert(css.contains("@container bds-layout"))
@@ -228,16 +238,16 @@ test "components css enforces BUG-01 cascade order, bds tokens, container querie
     assert(css.contains("@supports (animation-timeline: view())"))
     assert(css.contains(".bds-scroll-progress"))
     assert(css.contains(".bds-scroll-reveal"))
-    assert(css.contains(".bsq-tail-flick"))
-    assert(css.contains(".bsq-ecg-line"))
-    assert(css.contains("@keyframes bsq-ecg-sweep"))
-    assert(css.contains(".bsq-cherenkov-glow"))
+    assert(css.contains(".bds-tail-flick"))
+    assert(css.contains(".bds-ecg-line"))
+    assert(css.contains("@keyframes bds-ecg-sweep"))
+    assert(css.contains(".bds-cherenkov-glow"))
     assert(css.contains("aspect-ratio: 16 / 9;"))
     assert(css.contains("@media (prefers-reduced-motion: reduce)"))
     assert(css.contains("animation: none !important;"))
 
     // BUG-01: components MUST precede polish overrides, which MUST precede reduced-motion.
-    let comp_res = try { std.text.find_from(css.clone(), ".bds-bento-card, .bsq-bento-card", 0u64)? }
+    let comp_res = try { std.text.find_from(css.clone(), ".bds-bento-card {", 0u64)? }
     let polish_res = try { std.text.find_from(css.clone(), "/* bds-layer:polish:start */", 0u64)? }
     let motion_res = try { std.text.find_from(css.clone(), "/* bds-layer:reduced-motion:start */", 0u64)? }
     let comp_pos = match comp_res { .Ok(p) => p, .Err(_) => 0u64 }

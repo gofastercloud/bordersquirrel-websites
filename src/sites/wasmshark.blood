@@ -1,5 +1,0 @@
-/// Temporary forwarding shim until `src/main.blood` repoints to `bds.sites.wireglass`.
-namespace bsq.sites.wasmshark
-
-/// Forwards legacy page rendering calls directly to Wireglass.
-pub fn render_wasmshark_page() -> html.Html { bds.sites.wireglass.render_wireglass_page() }

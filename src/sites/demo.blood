@@ -1,5 +1,0 @@
-/// Temporary forwarding shim until `src/main.blood` repoints to `bds.sites.cutaway`.
-namespace bsq.sites.demo
-
-/// Forwards legacy page rendering calls directly to Cutaway.
-pub fn render_demo_page() -> html.Html { bds.sites.cutaway.render_cutaway_page() }
