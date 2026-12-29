@@ -55,6 +55,12 @@ fn telltale_css() -> str {
     out.push(".bds-tt-mcp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:1.25rem;align-items:start}@media(max-width:58rem){.bds-tt-mcp{grid-template-columns:minmax(0,1fr)}}\n")
     out.push(".bds-tt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.5rem}\n")
     out.push(".bds-tt-tool{text-align:left;padding:.65rem .85rem;border-radius:var(--bds-radius-sm);border:1px solid var(--bds-border-subtle);background:var(--bds-surface-card);color:var(--bds-text-primary);cursor:pointer;display:flex;flex-direction:column;gap:.2rem}.bds-tt-tool[aria-selected=\"true\"]{border-color:var(--bds-accent-primary);background:var(--bds-surface-elevated)}.bds-tt-tool[hidden]{display:none}\n")
+    out.push(".bds-tt-receipts{margin-top:1.75rem;padding-top:1.35rem;border-top:1px solid var(--bds-border-subtle)}\n")
+    out.push(".bds-tt-receipts-title{margin:0;font-family:var(--bds-font-display);font-size:clamp(1.05rem,1.6vw,1.25rem);line-height:1.2}\n")
+    out.push(".bds-tt-receipts-meta{margin:.35rem 0 1rem;color:var(--bds-text-secondary);font-family:var(--bds-font-mono);font-size:.8125rem;max-width:72ch}\n")
+    out.push(".bds-tt-receipt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem 1.5rem;margin:0}@media(max-width:56rem){.bds-tt-receipt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:30rem){.bds-tt-receipt-grid{grid-template-columns:minmax(0,1fr)}}\n")
+    out.push(".bds-tt-receipt-grid .bds-ledger-val{font-size:clamp(1.1rem,1.7vw,1.4rem)}\n")
+    out.push(".bds-tt-caveat-body{margin:.35rem 0 0;color:var(--bds-text-secondary);font-size:.875rem;max-width:78ch}\n")
     out
 }
 
@@ -249,16 +255,60 @@ fn telltale_seo_head() -> str {
     out
 }
 
-/// Renders the inner body HTML of `telltale.bordersquirrel.io`.
-pub fn render_telltale_body() -> html.Html {
+fn render_proof_section() -> html.Html {
     let b = html.Buffer.new()
-    b.html(render_telltale_hero())
-    b.html(bds.sites.trust.render_bds_ledger("Telltale replay receipts", [
+    b.open("section", [("class", "bds-ledger"), ("data-zone", "proof"), ("aria-label", "Telltale replay and Apple Silicon benchmark receipts")])
+    b.open("div", [("class", "bds-container")])
+    b.open("dl", [("class", "bds-ledger-row")])
+    for (val, lbl, note) in [
         ("1.45 MiB", "Peak resident RAM", "Fixed ring ceiling overwriting older slots in place"),
         ("1.1B", "Records replayed", "Sustained replay run confirming flat memory"),
         ("1.68M/s", "Anomaly ingest", "In-process scoring with mean and variance"),
         ("11 tools", "MCP interface", "Ingest, query, anomaly, and health calls"),
-    ]))
+    ] {
+        b.open("div", [("class", "bds-ledger-item")])
+        b.element("dt", [("class", "bds-ledger-lbl")], lbl.clone())
+        b.element("dd", [("class", "bds-ledger-val")], val.clone())
+        b.element("dd", [("class", "bds-ledger-note")], note.clone())
+        b.close("div")
+    }
+    b.close("dl")
+    b.open("div", [("class", "bds-tt-receipts"), ("data-receipt-commit", "2209af5")])
+    b.element("h2", [("id", "tt-proof-heading"), ("class", "bds-tt-receipts-title")], "Apple Silicon benchmark receipts (commit 2209af5)")
+    b.element("p", [("class", "bds-tt-receipts-meta")], "Verified run: zero-fork native probes, --iters 512 under active load, 0 dropped. Single-host readings, not cross-platform guarantees.")
+    b.open("dl", [("class", "bds-tt-receipt-grid")])
+    for (val, lbl, note) in [
+        ("1.85 MB", "Release binary", "Apple Silicon build at commit 2209af5"),
+        ("4.03 MiB", "Peak RSS (live)", "Full process with native probes, 0 dropped"),
+        ("35.3M ops/s", "Welford/EWMA", "In-process online stats kernel, --iters 512"),
+        ("18.1M ops/s", "Ring push", "In-process bounded ring write, --iters 512"),
+        ("5.27M ops/s", "256-series record", "In-process multi-series fan-out, --iters 512"),
+        ("1.11M ops/s", "Full ingest+MAD", "In-process scoring and drift check, p99 1.2us"),
+        ("54,301 req/s", "Live 0700 UDS ingest", "POST /v1/ingest, p50 17.7us / p99 27.9us"),
+        ("29.2ms p50", "Host probe + scrape", "Zero-fork native probes and /metrics scrape"),
+    ] {
+        b.open("div", [("class", "bds-ledger-item")])
+        b.element("dt", [("class", "bds-ledger-lbl")], lbl.clone())
+        b.element("dd", [("class", "bds-ledger-val")], val.clone())
+        b.element("dd", [("class", "bds-ledger-note")], note.clone())
+        b.close("div")
+    }
+    b.close("dl")
+    b.open("div", [("class", "bds-tt-caveat")])
+    b.element("strong", [], "Measurement scope and caveats")
+    b.element("p", [("class", "bds-tt-caveat-body")], "In-process rates (35.3M ops/s Welford/EWMA, 18.1M ops/s ring push, 5.27M ops/s 256-series record, and 1.11M ops/s full ingest+MAD at p99 1.2us) exclude socket framing, HTTP parsing, and context switches. Compare live daemon traffic using 0700 UDS POST /v1/ingest (54,301 req/s, p50 17.7us / p99 27.9us) and host probe + /metrics scrape (29.2ms p50). Peak RSS (4.03 MiB) covers the live process with native probes, whereas 1.45 MiB is the isolated replay ring ceiling. Results from commit 2209af5 on Apple Silicon under active load (--iters 512, 0 dropped) will vary on Linux, virtualised hosts, or busy remote links.")
+    b.close("div")
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
+/// Renders the inner body HTML of `telltale.bordersquirrel.io`.
+pub fn render_telltale_body() -> html.Html {
+    let b = html.Buffer.new()
+    b.html(render_telltale_hero())
+    b.html(render_proof_section())
     b.html(render_benchmarks_section())
     b.html(render_setup_section())
     b.html(render_mcp_section())
