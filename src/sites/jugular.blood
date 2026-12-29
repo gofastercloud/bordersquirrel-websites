@@ -119,13 +119,13 @@ fn render_jugular_css() -> str {
     out.push(".bsq-jug-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bsq-space-3); }\n")
     out.push("@media (max-width: 34rem) { .bsq-jug-meta-grid { grid-template-columns: minmax(0, 1fr); } }\n")
     out.push(".bsq-jug-meta-cell { padding: var(--bsq-space-3) var(--bsq-space-4); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-sm); background: var(--bsq-surface-base); }\n")
-    out.push(".bsq-jug-table-wrap { overflow-x: auto; margin-top: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
+    out.push(".bsq-jug-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; margin-top: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
     out.push(".bsq-jug-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; min-width: 38rem; }\n")
     out.push(".bsq-jug-table th, .bsq-jug-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--bsq-border-subtle); vertical-align: top; }\n")
     out.push(".bsq-jug-table thead th { font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bsq-cyan-core); background: var(--bsq-surface-base); }\n")
     out.push(".bsq-jug-table tbody tr:last-child th, .bsq-jug-table tbody tr:last-child td { border-bottom: 0; }\n")
     out.push(".bsq-jug-envelopes { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--bsq-space-4); align-items: stretch; margin-top: var(--bsq-space-6); }\n")
-    out.push("@media (max-width: 58rem) { .bsq-jug-envelopes { grid-template-columns: minmax(0, 1fr); } }\n")
+    out.push("@media (max-width: 58rem) { .bsq-jug-envelopes { grid-template-columns: minmax(0, 1fr); } .bsq-jug-env-seam { min-width: 0; max-width: 100%; } }\n")
     out.push(".bsq-jug-env-card { padding: var(--bsq-space-6); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); border: 1px solid var(--bsq-border-ui); display: flex; flex-direction: column; gap: var(--bsq-space-3); }\n")
     out.push(".bsq-jug-env-card--factory { border-top: 3px solid var(--bsq-crimson-ui); }\n")
     out.push(".bsq-jug-env-card--pm { border-top: 3px solid var(--bsq-cyan-core); }\n")
@@ -151,7 +151,7 @@ fn render_jugular_hero() -> html.Html {
     b.html(bsq.design.render_video_hero_stage(bsq.design.VideoHeroSpec {
         id: "jugular-hero",
         eyebrow: "Autonomous software factory for engineering teams",
-        title: "Now you can delegate coding tasks without waking up to broken builds.",
+        title: "Delegate coding tasks without waking up to broken builds.",
         subtitle: "Give your coding workers a clear goal, an exact set of files, and hard checks they cannot waive. Each patch faces independent review, caps retries so loops never spin forever, and halts cleanly when human judgement is needed.",
         poster_url: "./assets/hero/jugular_poster.jpg",
         webm_url: "https://demo.bordersquirrel.io/jugular/launch-30s.webm",

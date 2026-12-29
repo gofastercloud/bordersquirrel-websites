@@ -110,12 +110,12 @@ fn render_pacemaker_css() -> str {
     out.push(".bsq-pm-bar-fill--crimson { background: var(--bsq-crimson-ui); }\n")
     out.push(".bsq-pm-caveat-panel { margin-top: var(--bsq-space-6); padding: var(--bsq-space-4) var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-left: 3px solid var(--bsq-tel-arrhythmia); border-radius: var(--bsq-radius-sm); background: var(--bsq-surface-base); }\n")
     out.push(".bsq-pm-caveat-panel[hidden] { display: none; }\n")
-    out.push(".bsq-pm-learn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--bsq-space-4); margin-top: var(--bsq-space-6); }\n")
-    out.push(".bsq-pm-learn-card, .bsq-pm-tool-detail { padding: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
-    out.push(".bsq-pm-tool-detail { border-color: var(--bsq-border-ui); }\n")
+    out.push(".bsq-pm-learn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--bsq-space-4); margin-top: var(--bsq-space-6); }\n")
+    out.push(".bsq-pm-learn-card, .bsq-pm-tool-detail { padding: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); min-width: 0; max-width: 100%; }\n")
+    out.push(".bsq-pm-tool-detail { border-color: var(--bsq-border-ui); overflow-wrap: anywhere; }\n")
     out.push(".bsq-pm-mcp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: var(--bsq-space-6); align-items: start; margin-top: var(--bsq-space-4); }\n")
     out.push("@media (max-width: 58rem) { .bsq-pm-mcp-grid { grid-template-columns: minmax(0, 1fr); } }\n")
-    out.push(".bsq-pm-tool-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 0.5rem; }\n")
+    out.push(".bsq-pm-tool-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap: 0.5rem; }\n")
     out.push(".bsq-pm-tool-btn { text-align: left; padding: 0.65rem 0.85rem; border-radius: var(--bsq-radius-sm); border: 1px solid var(--bsq-border-subtle); background: var(--bsq-surface-card); color: var(--bsq-text-primary); cursor: pointer; display: flex; flex-direction: column; gap: 0.2rem; }\n")
     out.push(".bsq-pm-tool-btn:hover, .bsq-pm-tool-btn:focus-visible { border-color: var(--bsq-cyan-core); }\n")
     out.push(".bsq-pm-tool-btn[aria-selected=\"true\"] { border-color: var(--bsq-crimson-ui); background: var(--bsq-surface-elevated); box-shadow: var(--bsq-glow-crimson); }\n")
@@ -146,7 +146,7 @@ fn render_pacemaker_hero() -> html.Html {
     b.html(bsq.design.render_video_hero_stage(bsq.design.VideoHeroSpec {
         id: "pacemaker-hero",
         eyebrow: "Metrics engine for backend and agent teams",
-        title: "Now you can catch real service drift without running a heavy metrics cluster.",
+        title: "Catch real service drift without running a heavy metrics cluster.",
         subtitle: "Watch service health inside a steady footprint that refuses to grow out of control. Warm-up stays quiet until normal traffic settles, and your coding agent gets clear answers whenever live behaviour pulls away from baseline.",
         poster_url: "./assets/hero/pacemaker_poster.jpg",
         webm_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.webm",

@@ -73,7 +73,7 @@ Every above-the-fold hero headline must pass the `"Now you can..."` gate before 
    - Does a reader who has never heard of the product understand what they can do?
    - Does it describe a real change in capability rather than internal implementation?
    - Is every word verifiable against the repository or docs?
-3. Either ship the `"Now you can..."` line directly, or trim the opening three words only if the shortened headline preserves the same clear verb and outcome.
+3. Treat `"Now you can..."` strictly as a mental-test drafting gate: strip the literal `"Now you can "` prefix before shipping so the live H1 leads with the active verb and concrete outcome (concise 2-3 lines on desktop).
 4. Record the raw gate sentence, two rejected drafts (with reasons), and the approved headline inside the brand brief so reviewers can verify the gate mechanically.
 
 ### Examples
