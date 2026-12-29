@@ -41,8 +41,8 @@ pub fn bds_base_css() -> str {
 
 /// Shared lazy video hydration, toolbar click, and keyboard shortcut island script.
 pub fn bds_video_stage_js() -> str {
-    let js = "document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v)return;var s=st.querySelector('[data-video-status]');"
-    js.push("var hy=function(){v.querySelectorAll('source[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};")
+    let js = "document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v||st.getAttribute('data-film-status')==='in-production')return;var s=st.querySelector('[data-video-status]');"
+    js.push("var hy=function(){v.querySelectorAll('source[data-src],track[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};")
     js.push("if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}")
     js.push("var act=function(a){hy();var b=st.querySelector('[data-video-action=\"'+a+'\"]');if(a==='toggle-play'){if(v.paused){v.play();if(b)b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();if(b)b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;if(b){b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}if(s)s.textContent=v.muted?'Audio muted':'Audio unmuted';}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';if(b){b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}if(s)s.textContent=on?'Captions on':'Captions off';}}};")
     js.push("st.addEventListener('keydown',function(ev){if(ev.metaKey||ev.ctrlKey||ev.altKey)return;var t=ev.target&&ev.target.tagName;if(t==='BUTTON'||t==='A'||t==='INPUT'||t==='VIDEO')return;if(ev.key===' '||ev.key==='k'){ev.preventDefault();act('toggle-play');}else if(ev.key==='m'||ev.key==='M'){act('toggle-mute');}else if(ev.key==='c'||ev.key==='C'){act('toggle-captions');}});")
@@ -177,6 +177,60 @@ pub fn render_trust_tables(
     b.finish()
 }
 
+/// Shared Open Graph, Twitter Card, analytics opt-out, and optional JSON-LD metadata.
+pub struct SeoHead {
+    pub url: str
+    pub image_url: str
+    pub og_title: str
+    pub og_description: str
+    pub twitter_title: str
+    pub twitter_description: str
+    pub json_ld: str
+}
+
+/// Renders shared SEO, Open Graph, Twitter Card, and optional JSON-LD `<head>` tags.
+pub fn render_bds_seo_head(meta: SeoHead) -> html.Html {
+    let b = html.Buffer.new()
+    b.void_element("meta", [("property", "og:type"), ("content", "website")])
+    b.void_element("meta", [("property", "og:site_name"), ("content", "BorderSquirrel")])
+    b.void_element("meta", [("property", "og:locale"), ("content", "en_AU")])
+    b.void_element("meta", [("property", "og:title"), ("content", meta.og_title.clone())])
+    b.void_element("meta", [("property", "og:description"), ("content", meta.og_description.clone())])
+    b.void_element("meta", [("property", "og:url"), ("content", meta.url.clone())])
+    b.void_element("meta", [("property", "og:image"), ("content", meta.image_url.clone())])
+    b.void_element("meta", [("name", "bds-analytics"), ("content", "disabled")])
+    b.void_element("meta", [("name", "twitter:card"), ("content", "summary_large_image")])
+    b.void_element("meta", [("name", "twitter:title"), ("content", meta.twitter_title.clone())])
+    b.void_element("meta", [("name", "twitter:description"), ("content", meta.twitter_description.clone())])
+    b.void_element("meta", [("name", "twitter:image"), ("content", meta.image_url.clone())])
+    if !meta.json_ld.is_empty() {
+        b.raw_trusted("<script type=\"application/ld+json\">${meta.json_ld}</script>\n")
+    }
+    b.finish()
+}
+
+/// Renders a shared Ironbark trust dossier section with receipts and readiness tables.
+pub fn render_bds_trust_section(
+    slug: str,
+    heading_id: str,
+    heading_text: str,
+    receipts_label: str,
+    status_label: str,
+) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", heading_id.clone())])
+    b.open("div", [("class", "bds-container")])
+    b.element("p", [("class", "bds-eyebrow")], "Ironbark trust dossier")
+    b.element("h2", [("id", heading_id.clone())], heading_text.clone())
+    b.html(render_trust_tables(receipts_label.clone(), trust_receipts_for(slug.clone()), status_label.clone(), trust_status_rows_for(slug.clone())))
+    b.open("div", [("class", "bds-quiet-links")])
+    b.element("a", [("href", "./trust/index.html")], "Open full trust dossier")
+    b.close("div")
+    b.close("div")
+    b.close("section")
+    b.finish()
+}
+
 /// Returns verified receipts for a BorderSquirrel property slug.
 pub fn trust_receipts_for(slug: str) -> Vec<TrustReceipt> {
     match slug {
@@ -187,6 +241,7 @@ pub fn trust_receipts_for(slug: str) -> Vec<TrustReceipt> {
             TrustReceipt { area: "Verification gates", value: "Fail closed", scope: "Failing checks halt progress automatically with zero manual overrides." },
             TrustReceipt { area: "Scope containment", value: "Per-task boundary", scope: "Each task stays inside an isolated boundary restricted to its assigned scope." },
             TrustReceipt { area: "Site policy", value: "script-src 'self'", scope: "External hashed bundles, same-origin COOP/CORP, and connect-src 'self'." },
+            TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
         "telltale" => [
             TrustReceipt { area: "Licence", value: "MIT open source", scope: "Permissive licence at github.com/gofastercloud/telltale for inspection and deployment." },
@@ -195,24 +250,28 @@ pub fn trust_receipts_for(slug: str) -> Vec<TrustReceipt> {
             TrustReceipt { area: "Peak resident RAM", value: "1.45 MiB", scope: "Fixed ring ceiling; older slots overwrite in place across 1.1B replayed records." },
             TrustReceipt { area: "Agent interface", value: "11 MCP tools", scope: "Grouped across ingest (2), query (3), anomalies and learning (4), and ops (2)." },
             TrustReceipt { area: "Site policy", value: "script-src 'self'", scope: "External hashed bundles, same-origin COOP/CORP, and connect-src 'self'." },
+            TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
         "wireglass" => [
             TrustReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/wireglass for audit and local deployment." },
             TrustReceipt { area: "Packet egress", value: "0 bytes", scope: "PCAP and PCAPNG bytes stay in volatile tab memory with zero remote collector." },
             TrustReceipt { area: "Loopback isolation", value: "127.0.0.1:11434", scope: "Optional local triage allowed exclusively on wireglass.bordersquirrel.io." },
             TrustReceipt { area: "Site policy", value: "script-src 'self'", scope: "External hashed bundles and same-origin COOP/CORP headers." },
+            TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
         "cutaway" => [
             TrustReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/cutaway for authoring and delivery." },
-            TrustReceipt { area: "Rendered films", value: "3 cuts (74s)", scope: "Jugular (30s), Telltale (20s), and Wireglass (24s) with en-AU WebVTT captions." },
+            TrustReceipt { area: "Launch film slate", value: "In production (74s)", scope: "Jugular (30s), Telltale (20s), and Wireglass (24s) poster plates shown until MP4, WebM, and en-AU WebVTT files publish." },
             TrustReceipt { area: "Cross-origin media", value: "CORP: cross-origin", scope: "Enabled on WebM, MP4, and VTT routes so sibling properties embed safely." },
             TrustReceipt { area: "Site policy", value: "script-src 'self'", scope: "External hashed bundles and connect-src 'self' only." },
+            TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
         "sightline" => [
             TrustReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/sightline for audit, self-hosting, and commercial use." },
             TrustReceipt { area: "Stack neutrality", value: "Zero language lock-in", scope: "Indexes polyglot repositories offline with zero Blood or runtime lock-in." },
             TrustReceipt { area: "Core pipeline", value: "AST and contracts", scope: "Symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract checks." },
             TrustReceipt { area: "Benchmarks", value: "Pending run", scope: "Published only alongside reproducible workstation and CI runner conditions." },
+            TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
         "bloodpool" => [
             TrustReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/bloodpool for audit, embedding, and self-hosting." },
@@ -220,6 +279,7 @@ pub fn trust_receipts_for(slug: str) -> Vec<TrustReceipt> {
             TrustReceipt { area: "Guard posture", value: "Fail-closed Layer 1", scope: "DLP, SSRF, and residency rules block non-compliant traffic before provider dispatch." },
             TrustReceipt { area: "Telemetry", value: "Optional Telltale", scope: "Native optional metrics export without requiring a collector." },
             TrustReceipt { area: "Benchmarks", value: "Pending run", scope: "Published only alongside reproducible local and live-provider runs." },
+            TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
         _ => [
             TrustReceipt { area: "Body contrast", value: "18.3:1", scope: "Primary text on Obsidian canvas (exceeds WCAG 2.2 AAA 7.0:1)." },
@@ -228,6 +288,7 @@ pub fn trust_receipts_for(slug: str) -> Vec<TrustReceipt> {
             TrustReceipt { area: "External packages", value: "0 packages", scope: "Static delivery with zero node_modules tree or client SPA runtime." },
             TrustReceipt { area: "Licence clarity", value: "Explicit split", scope: "Jugular by Bordersquirrel is proprietary private beta; Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and BDS are MIT open source." },
             TrustReceipt { area: "Site policy", value: "script-src 'self'", scope: "External hashed bundles, same-origin COOP/CORP, and connect-src 'self'." },
+            TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
     }
 }
@@ -256,7 +317,7 @@ pub fn trust_status_rows_for(slug: str) -> Vec<TrustStatusRow> {
             TrustStatusRow { capability: "COEP: require-corp for threaded worker memory", status: "Planned", scope: "Post-sprint addition paired with future worker threads." },
         ],
         "cutaway" => [
-            TrustStatusRow { capability: "Three captioned launch cuts with lazy playback", status: "Launch ready", scope: "WebM, MP4, poster JPEGs, and en-AU WebVTT tracks." },
+            TrustStatusRow { capability: "Three captioned launch cuts with lazy playback", status: "Planned", scope: "Poster plates are live; WebM, MP4, and en-AU WebVTT files are in production and withheld from auto-fetch until published." },
             TrustStatusRow { capability: "Cross-origin media headers and MIT licensing", status: "Launch ready", scope: "Published at github.com/gofastercloud/cutaway." },
             TrustStatusRow { capability: "Native desktop live-session capture engine", status: "Planned", scope: "Post-sprint addition not live at launch." },
         ],
@@ -327,6 +388,7 @@ pub fn render_trust_page(slug: str) -> html.Html {
     b.void_element("meta", [("property", "og:description"), ("content", desc.clone())])
     b.void_element("meta", [("property", "og:url"), ("content", canonical)])
     b.void_element("meta", [("name", "twitter:card"), ("content", "summary")])
+    b.void_element("meta", [("name", "bds-analytics"), ("content", "disabled")])
     b.element("title", [], title.clone())
     b.style(html.Css.raw_trusted(bds_base_css()))
     b.close("head")

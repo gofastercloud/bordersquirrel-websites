@@ -23,6 +23,13 @@ pub struct MediaStage {
     pub is_hero: bool
 }
 
+fn is_unrendered_cutaway_film(stage: MediaStage) -> bool {
+    let url = if !stage.webm_url.is_empty() { stage.webm_url.clone() } else { stage.mp4_url.clone() }
+    url.starts_with("https://cutaway.bordersquirrel.io/jugular/launch-")
+        || url.starts_with("https://cutaway.bordersquirrel.io/telltale/launch-")
+        || url.starts_with("https://cutaway.bordersquirrel.io/wireglass/launch-")
+}
+
 fn has_video_sources(stage: MediaStage) -> bool {
     !stage.webm_url.is_empty() || !stage.mp4_url.is_empty()
 }
@@ -43,7 +50,19 @@ pub fn render_favicon_svg() -> str {
     out
 }
 
-fn render_video_controls(mut b: html.Buffer) {
+fn render_video_controls(mut b: html.Buffer, pending: bool) {
+    if pending {
+        b.open("div", [("class", "bds-media-controls bds-media-controls--pending"), ("role", "toolbar"), ("aria-label", "Video playback controls")])
+        b.open("div", [("class", "bds-media-actions")])
+        b.element("button", [("type", "button"), ("class", "bds-media-btn"), ("data-video-action", "toggle-play"), ("disabled", "disabled"), ("aria-disabled", "true")], "Play")
+        b.element("button", [("type", "button"), ("class", "bds-media-btn"), ("data-video-action", "toggle-mute"), ("disabled", "disabled"), ("aria-disabled", "true"), ("aria-pressed", "false")], "Mute")
+        b.element("button", [("type", "button"), ("class", "bds-media-btn"), ("data-video-action", "toggle-captions"), ("disabled", "disabled"), ("aria-disabled", "true"), ("aria-pressed", "false")], "Captions queued")
+        b.close("div")
+        b.element("span", [("class", "bds-media-hints")], "Poster preview while final video renders.")
+        b.element("span", [("class", "bds-sr-only"), ("aria-live", "polite"), ("data-video-status", "true")], "Launch film in production")
+        b.close("div")
+        return
+    }
     b.open("div", [("class", "bds-media-controls"), ("role", "toolbar"), ("aria-label", "Video playback controls")])
     b.open("div", [("class", "bds-media-actions")])
     b.element("button", [("type", "button"), ("class", "bds-media-btn"), ("data-video-action", "toggle-play")], "Play")
@@ -63,22 +82,36 @@ fn render_video_controls(mut b: html.Buffer) {
     b.close("div")
 }
 
-fn render_video_body(mut b: html.Buffer, stage: MediaStage) {
+fn render_video_body(mut b: html.Buffer, stage: MediaStage, pending: bool) {
     let w = "${stage.width}"
     let h = "${stage.height}"
     b.open("div", [("class", "bds-media-viewport")])
-    b.open("video", [
-        ("id", "${stage.id}-video"),
-        ("class", "bds-media-el"),
-        ("controls", "controls"),
-        ("playsinline", "playsinline"),
-        ("preload", "none"),
-        ("crossorigin", "anonymous"),
-        ("poster", stage.poster_url.clone()),
-        ("width", w),
-        ("height", h),
-        ("aria-label", stage.label.clone()),
-    ])
+    if pending {
+        b.open("video", [
+            ("id", "${stage.id}-video"),
+            ("class", "bds-media-el"),
+            ("playsinline", "playsinline"),
+            ("preload", "none"),
+            ("crossorigin", "anonymous"),
+            ("poster", stage.poster_url.clone()),
+            ("width", w),
+            ("height", h),
+            ("aria-label", "${stage.label} (launch film in production)"),
+        ])
+    } else {
+        b.open("video", [
+            ("id", "${stage.id}-video"),
+            ("class", "bds-media-el"),
+            ("controls", "controls"),
+            ("playsinline", "playsinline"),
+            ("preload", "none"),
+            ("crossorigin", "anonymous"),
+            ("poster", stage.poster_url.clone()),
+            ("width", w),
+            ("height", h),
+            ("aria-label", stage.label.clone()),
+        ])
+    }
     if !stage.webm_url.is_empty() {
         b.void_element("source", [("data-src", stage.webm_url.clone()), ("type", "video/webm")])
     }
@@ -90,14 +123,23 @@ fn render_video_body(mut b: html.Buffer, stage: MediaStage) {
             ("kind", "captions"),
             ("srclang", stage.captions_lang.clone()),
             ("label", stage.captions_label.clone()),
-            ("src", stage.captions_url.clone()),
-            ("default", "default"),
+            ("data-src", stage.captions_url.clone()),
         ])
     }
-    b.text("Your browser does not support embedded HTML5 video. Open the launch film directly.")
+    if pending {
+        b.text("Launch film in production. Poster plate shown until final video assets are published.")
+    } else {
+        b.text("Your browser does not support embedded HTML5 video. Open the launch film directly.")
+    }
     b.close("video")
+    if pending {
+        b.open("div", [("class", "bds-media-pending-plate"), ("role", "status"), ("aria-live", "polite")])
+        b.element("span", [("class", "bds-media-pending-dot"), ("aria-hidden", "true")], "")
+        b.element("span", [("class", "bds-media-pending-label")], "Launch film in production")
+        b.close("div")
+    }
     b.close("div")
-    render_video_controls(mut b)
+    render_video_controls(mut b, pending)
 }
 
 fn render_poster_body(mut b: html.Buffer, stage: MediaStage) {
@@ -133,15 +175,28 @@ pub fn render_media_stage(stage: MediaStage) -> html.Html {
     let b = html.Buffer.new()
     let is_video = has_video_sources(stage.clone())
     if is_video {
-        b.open("figure", [
-            ("id", "${stage.id}-stage"),
-            ("class", "bds-media-stage"),
-            ("data-media-stage", "video"),
-            ("data-video-stage", "true"),
-            ("tabindex", "0"),
-            ("aria-label", stage.label.clone()),
-        ])
-        render_video_body(mut b, stage.clone())
+        let pending = is_unrendered_cutaway_film(stage.clone())
+        if pending {
+            b.open("figure", [
+                ("id", "${stage.id}-stage"),
+                ("class", "bds-media-stage"),
+                ("data-media-stage", "video"),
+                ("data-video-stage", "true"),
+                ("data-film-status", "in-production"),
+                ("tabindex", "0"),
+                ("aria-label", "${stage.label} (launch film in production)"),
+            ])
+        } else {
+            b.open("figure", [
+                ("id", "${stage.id}-stage"),
+                ("class", "bds-media-stage"),
+                ("data-media-stage", "video"),
+                ("data-video-stage", "true"),
+                ("tabindex", "0"),
+                ("aria-label", stage.label.clone()),
+            ])
+        }
+        render_video_body(mut b, stage.clone(), pending)
     } else {
         b.open("figure", [
             ("id", "${stage.id}-stage"),
@@ -174,6 +229,9 @@ pub fn render_media_stage_css() -> str {
     out.push(".bds-media-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }\n")
     out.push(".bds-media-btn { padding: 0.25rem 0.625rem; border-radius: var(--bds-radius-xs); border: 1px solid var(--bds-border-ui); background: var(--bds-surface-card); color: var(--bds-text-primary); font-family: var(--bds-font-mono); font-size: 0.75rem; cursor: pointer; transition: border-color var(--bds-motion-snappy), color var(--bds-motion-snappy); }\n")
     out.push(".bds-media-btn:hover, .bds-media-btn:focus-visible { border-color: var(--bds-accent-secondary); color: var(--bds-text-primary); }\n")
+    out.push(".bds-media-btn:disabled, .bds-media-btn[aria-disabled=\"true\"] { opacity: 0.65; cursor: not-allowed; }\n")
+    out.push(".bds-media-pending-plate { position: absolute; left: 0.75rem; bottom: 0.75rem; z-index: 2; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.75rem; border-radius: var(--bds-radius-pill); border: 1px solid var(--bds-ob-ui); background: color-mix(in oklch, var(--bds-ob-void) 88%, transparent); color: var(--bds-ob-ink); font-family: var(--bds-font-mono); font-size: 0.75rem; letter-spacing: 0.03em; }\n")
+    out.push(".bds-media-pending-dot { width: 0.5rem; height: 0.5rem; border-radius: var(--bds-radius-pill); background: var(--bds-cyan); flex-shrink: 0; }\n")
     out.push(".bds-media-hints { color: var(--bds-text-muted); }\n")
     out.push(".bds-kbd { padding: 0.1rem 0.35rem; border-radius: var(--bds-radius-xs); border: 1px solid var(--bds-border-ui); background: var(--bds-surface-elevated); color: var(--bds-text-primary); font-family: var(--bds-font-mono); font-size: 0.7rem; }\n")
     out.push(".bds-media-caption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.625rem 0.875rem; border-top: 1px solid var(--bds-border-subtle); font-size: 0.875rem; color: var(--bds-text-secondary); }\n")

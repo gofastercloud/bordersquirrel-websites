@@ -86,10 +86,10 @@ pub fn cutaway_launch_films() -> Vec<CutawayFilmSpec> {
 pub fn cutaway_trust_receipts() -> Vec<CutawayReceipt> {
     [
         CutawayReceipt { area: "Licence", value: "MIT open source", scope: "Permissive licence at github.com/gofastercloud/cutaway for authoring and delivery." },
-        CutawayReceipt { area: "Rendered films", value: "3 cuts (74s)", scope: "Jugular (30s), Telltale (20s), and Wireglass (24s) with Australian-English WebVTT captions." },
+        CutawayReceipt { area: "Rendered films", value: "3 cuts in production", scope: "Jugular (30s), Telltale (20s), and Wireglass (24s) poster plates shown until MP4, WebM, and en-AU WebVTT files publish." },
         CutawayReceipt { area: "Layout stability", value: "1280x720 explicit", scope: "Lazy preload=\"none\" playback paired with pre-rendered poster JPEGs." },
         CutawayReceipt { area: "Cross-origin media", value: "CORP: cross-origin", scope: "Set strictly on WebM, MP4, and VTT routes so sibling sites embed safely." },
-        CutawayReceipt { area: "Script policy", value: "script-src 'self'", scope: "External BLAKE3-hashed JS bundles and zero third-party player embeds." },
+        CutawayReceipt { area: "Script policy", value: "script-src 'self'", scope: "External BLAKE3-hashed JS bundles and zero third-party player embeds. Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         CutawayReceipt { area: "Loopback isolation", value: "'self' only", scope: "cutaway.bordersquirrel.io grants no loopback model access." },
         CutawayReceipt { area: "External packages", value: "0 packages", scope: "Static delivery with zero node_modules tree." },
     ]
@@ -98,7 +98,7 @@ pub fn cutaway_trust_receipts() -> Vec<CutawayReceipt> {
 /// Launch-readiness and post-sprint planned items for Cutaway.
 pub fn cutaway_status_rows() -> Vec<CutawayStatusRow> {
     [
-        CutawayStatusRow { capability: "Cutaway film gallery with 3 captioned launch cuts", status: "Launch ready", scope: "Native HTML5 video with en-AU WebVTT tracks and keyboard controls." },
+        CutawayStatusRow { capability: "Cutaway film gallery with 3 captioned launch cuts", status: "Planned", scope: "Poster plates are live now; WebM, MP4, and en-AU WebVTT files are in production and withheld from auto-fetch until published." },
         CutawayStatusRow { capability: "Scripted scene authoring and multi-format packaging", status: "Launch ready", scope: "Outputs matched WebM, MP4, poster JPEG, and WebVTT files." },
         CutawayStatusRow { capability: "Two-stage fast authoring and visual QA checks", status: "Launch ready", scope: "Verifies contrast, clipping, poster framing, and caption sync." },
         CutawayStatusRow { capability: "Strict script-src and cross-origin media headers", status: "Launch ready", scope: "HTML stays same-origin; public video and caption files allow embedding." },
@@ -135,7 +135,7 @@ fn cutaway_css() -> str {
 fn cutaway_island_script() -> html.Js {
     let js = "(function(){"
     js.push("var tb=document.getElementById('bds-ct-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
-    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v)return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.addEventListener('keydown',function(ev){var t=ev.target&&ev.target.tagName;if(t==='BUTTON'||t==='A'||t==='INPUT'||t==='VIDEO')return;if(ev.key===' '||ev.key==='k'){ev.preventDefault();hy();if(v.paused){v.play();if(s)s.textContent='Playing';}else{v.pause();if(s)s.textContent='Paused';}}else if(ev.key==='m'||ev.key==='M'){v.muted=!v.muted;if(s)s.textContent=v.muted?'Audio muted':'Audio unmuted';}else if(ev.key==='c'||ev.key==='C'){var tr=v.textTracks&&v.textTracks[0];if(tr){tr.mode=tr.mode==='showing'?'hidden':'showing';if(s)s.textContent=tr.mode==='showing'?'Captions on':'Captions off';}}});st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});})();")
+    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v||st.getAttribute('data-film-status')==='in-production')return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src],track[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.addEventListener('keydown',function(ev){var t=ev.target&&ev.target.tagName;if(t==='BUTTON'||t==='A'||t==='INPUT'||t==='VIDEO')return;if(ev.key===' '||ev.key==='k'){ev.preventDefault();hy();if(v.paused){v.play();if(s)s.textContent='Playing';}else{v.pause();if(s)s.textContent='Paused';}}else if(ev.key==='m'||ev.key==='M'){v.muted=!v.muted;if(s)s.textContent=v.muted?'Audio muted':'Audio unmuted';}else if(ev.key==='c'||ev.key==='C'){var tr=v.textTracks&&v.textTracks[0];if(tr){tr.mode=tr.mode==='showing'?'hidden':'showing';if(s)s.textContent=tr.mode==='showing'?'Captions on':'Captions off';}}});st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});})();")
     html.Js.raw_trusted(js)
 }
 
@@ -180,7 +180,7 @@ fn render_cutaway_hero() -> html.Html {
     b.element("h1", [("id", "cutaway-hero-title"), ("class", "bds-display")], "Script product demos that verify cleanly before launch.")
     b.element("p", [("class", "bds-subtitle")], "Turn real app sessions into captioned launch films from versioned scripts. Adjust timing and callouts fast, then verify frames before visitors watch.")
     b.open("div", [("class", "bds-cta-row")])
-    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#launch-films")], "Watch launch films")
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#launch-films")], "Preview film slate")
     b.element("a", [("class", "bds-btn"), ("href", "#trust")], "Read trust receipts")
     b.close("div")
     b.open("div", [("class", "bds-quiet-links")])
@@ -206,8 +206,8 @@ fn render_cutaway_ledger() -> html.Html {
     b.open("div", [("class", "bds-container")])
     b.open("dl", [("class", "bds-ledger-row")])
     for (val, lbl, note) in [
-        ("3 films", "Rendered cuts", "Jugular, Telltale, and Wireglass launch demos"),
-        ("74s", "Total runtime", "Matched streams with Australian-English captions"),
+        ("3 films", "Planned cuts", "Jugular, Telltale, and Wireglass films in production"),
+        ("74s", "Target runtime", "Matched streams with Australian-English captions queued"),
         ("2 stages", "Review passes", "Fast authoring followed by visual QA"),
         ("0 embeds", "Third-party players", "Lazy native playback with explicit dimensions"),
     ] {
@@ -228,8 +228,8 @@ fn render_cutaway_films() -> html.Html {
     b.open("section", [("id", "launch-films"), ("class", "bds-section"), ("aria-labelledby", "launch-films-heading")])
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "Launch film gallery")
-    b.element("h2", [("id", "launch-films-heading")], "Three rendered Cutaway launch films.")
-    b.element("p", [("class", "bds-lead")], "Each cut ships with a pre-rendered poster, lazy WebM and MP4 streams, Australian-English captions, and keyboard playback shortcuts.")
+    b.element("h2", [("id", "launch-films-heading")], "Three Cutaway launch films in production.")
+    b.element("p", [("class", "bds-lead")], "Poster plates hold the exact 16:9 frame while final WebM, MP4, and Australian-English caption files are rendered for cutaway.bordersquirrel.io.")
     b.open("div", [("class", "bds-ct-films")])
     for film in cutaway_launch_films() {
         b.open("article", [("id", film.id.clone()), ("class", "bds-ct-film ${film.accent_class}")])
@@ -251,7 +251,7 @@ fn render_cutaway_films() -> html.Html {
         b.element("p", [("class", "bds-ct-film-summary")], film.summary.clone())
         b.close("div")
         b.open("div", [("class", "bds-ct-film-foot")])
-        b.element("span", [("class", "bds-ct-film-format")], "WebM, MP4, en-AU VTT")
+        b.element("span", [("class", "bds-ct-film-format")], "Launch film in production")
         b.element("a", [("class", "bds-nav-link"), ("href", film.product_href.clone())], "Open ${film.product}")
         b.close("div")
         b.close("article")
@@ -337,15 +337,6 @@ fn render_cutaway_footer() -> html.Html {
     b.finish()
 }
 
-fn cutaway_seo_head() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Cutaway: Scripted Demo Studio | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source studio delivering scripted product demos with visual QA and captioned launch films.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://cutaway.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://cutaway.bordersquirrel.io/assets/hero/cutaway_hero.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Cutaway: Scripted Demo Studio\"><meta name=\"twitter:description\" content=\"Three rendered launch films with matched WebM, MP4, and Australian-English captions.\"><meta name=\"twitter:image\" content=\"https://cutaway.bordersquirrel.io/assets/hero/cutaway_hero.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Cutaway\",\"applicationCategory\":\"MultimediaApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/cutaway\",\"url\":\"https://cutaway.bordersquirrel.io/\",\"description\":\"MIT open-source scripted product demo studio delivering captioned launch films with two-stage fast authoring and visual QA.\"}</script>\n")
-    out
-}
-
 /// Renders the inner body HTML of `cutaway.bordersquirrel.io`.
 pub fn render_cutaway_body() -> html.Html {
     let b = html.Buffer.new()
@@ -370,7 +361,15 @@ pub fn render_cutaway_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", cutaway_url())])
     b.element("title", [], "Cutaway: Scripted Demo Studio | BorderSquirrel")
     b.style(html.Css.raw_trusted(cutaway_css()))
-    b.raw_trusted(cutaway_seo_head())
+    b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: "https://cutaway.bordersquirrel.io/",
+        image_url: "https://cutaway.bordersquirrel.io/assets/hero/cutaway_hero.jpg",
+        og_title: "Cutaway: Scripted Demo Studio | BorderSquirrel",
+        og_description: "MIT open-source studio delivering scripted product demos with visual QA and captioned launch films.",
+        twitter_title: "Cutaway: Scripted Demo Studio",
+        twitter_description: "Three scripted launch films in production with matched WebM, MP4, and Australian-English caption slots.",
+        json_ld: "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Cutaway\",\"applicationCategory\":\"MultimediaApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/cutaway\",\"url\":\"https://cutaway.bordersquirrel.io/\",\"description\":\"MIT open-source scripted product demo studio delivering captioned launch films with two-stage fast authoring and visual QA.\"}",
+    }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")

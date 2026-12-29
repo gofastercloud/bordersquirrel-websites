@@ -100,7 +100,7 @@ fn render_jugular_hero() -> html.Html {
     b.close("div")
     b.open("div", [("class", "bds-quiet-links")])
     b.element("a", [("href", "./trust/index.html")], "Read trust receipts")
-    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-jugular")], "Watch launch film")
+    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-jugular")], "Launch film status")
     b.close("div")
     b.close("div")
     b.html(bds.media.render_media_stage(bds.media.MediaStage {
@@ -228,30 +228,6 @@ fn render_early_access_section() -> html.Html {
     b.finish()
 }
 
-fn render_jugular_trust_section() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", "jug-trust-heading")])
-    b.open("div", [("class", "bds-container")])
-    b.element("p", [("class", "bds-eyebrow")], "Ironbark trust dossier")
-    b.element("h2", [("id", "jug-trust-heading")], "Security guarantees, access model, and launch readiness.")
-    b.html(bds.sites.trust.render_trust_tables("Jugular verified trust receipts", bds.sites.trust.trust_receipts_for("jugular"), "Jugular launch readiness", bds.sites.trust.trust_status_rows_for("jugular")))
-    b.open("div", [("class", "bds-quiet-links")])
-    b.element("a", [("href", "./trust/index.html")], "Open full trust dossier")
-    b.close("div")
-    b.close("div")
-    b.close("section")
-    b.finish()
-}
-
-fn jugular_seo_head() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Jugular by Bordersquirrel: Autonomous Software Factory\"><meta property=\"og:description\" content=\"Jugular by Bordersquirrel is a proprietary private-beta autonomous software factory with scoped task boundaries, independent review, and fail-closed checks.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://jugular.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Jugular by Bordersquirrel: Autonomous Software Factory\"><meta name=\"twitter:description\" content=\"Delegate coding tasks through independent review, capped retries, and fail-closed quality gates.\"><meta name=\"twitter:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Jugular by Bordersquirrel\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://jugular.bordersquirrel.io/\",\"description\":\"Proprietary private-beta autonomous software factory with scoped task boundaries, two-cycle independent review, and fail-closed checks.\"}</script>\n")
-    out
-}
-
 /// Renders the inner body HTML of `jugular.bordersquirrel.io`.
 pub fn render_jugular_body() -> html.Html {
     let b = html.Buffer.new()
@@ -265,7 +241,7 @@ pub fn render_jugular_body() -> html.Html {
     b.html(render_workflow_section())
     b.html(render_guarantees_section())
     b.html(render_early_access_section())
-    b.html(render_jugular_trust_section())
+    b.html(bds.sites.trust.render_bds_trust_section("jugular", "jug-trust-heading", "Security guarantees, access model, and launch readiness.", "Jugular verified trust receipts", "Jugular launch readiness"))
     b.finish()
 }
 
@@ -282,7 +258,15 @@ pub fn render_jugular_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", jugular_url())])
     b.element("title", [], "Jugular by Bordersquirrel: Autonomous Software Factory")
     b.style(html.Css.raw_trusted(jugular_css()))
-    b.raw_trusted(jugular_seo_head())
+    b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: "https://jugular.bordersquirrel.io/",
+        image_url: "https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg",
+        og_title: "Jugular by Bordersquirrel: Autonomous Software Factory",
+        og_description: "Jugular by Bordersquirrel is a proprietary private-beta autonomous software factory with scoped task boundaries, independent review, and fail-closed checks.",
+        twitter_title: "Jugular by Bordersquirrel: Autonomous Software Factory",
+        twitter_description: "Delegate coding tasks through independent review, capped retries, and fail-closed quality gates.",
+        json_ld: "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Jugular by Bordersquirrel\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://jugular.bordersquirrel.io/\",\"description\":\"Proprietary private-beta autonomous software factory with scoped task boundaries, two-cycle independent review, and fail-closed checks.\"}",
+    }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")

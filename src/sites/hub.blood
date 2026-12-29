@@ -112,6 +112,7 @@ fn bds_css_token_block(selector: str, entries: Vec<(str, str)>) -> str {
 
 fn hub_island_script() -> html.Js {
     let js = "(function(){"
+    js.push("document.querySelectorAll('img[data-eager-plate]').forEach(function(im){im.loading='eager';});")
     js.push("var tb=document.getElementById('bds-hub-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
     js.push("var frame=document.getElementById('ds-live-frame'),status=document.getElementById('ds-live-status');")
     js.push("document.querySelectorAll('[data-accent-choice]').forEach(function(btn){btn.addEventListener('click',function(){var a=btn.getAttribute('data-accent-choice');if(frame)frame.setAttribute('data-bds-accent',a);document.querySelectorAll('[data-accent-choice]').forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});if(status)status.textContent='Preview accent switched to '+btn.textContent;});});")
@@ -218,7 +219,7 @@ fn render_design_system_section() -> html.Html {
     b.void_element("img", [
         ("src", "./assets/hero/design_system_specimen.jpg"),
         ("alt", "Ceramic colour swatches, a brass rule, and a walnut drafting curve framed in a dark-studio obsidian specimen plate."),
-        ("width", "1920"), ("height", "1080"), ("loading", "lazy"), ("decoding", "async"),
+        ("width", "1344"), ("height", "756"), ("loading", "lazy"), ("data-eager-plate", "true"), ("decoding", "async"),
     ])
     b.close("figure")
     b.open("div", [("class", "bds-hub-swatches"), ("role", "list"), ("aria-label", "Ironbark and Obsidian tokens")])
@@ -330,14 +331,6 @@ fn render_dave_section() -> html.Html {
     b.finish()
 }
 
-fn hub_seo_head() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"BorderSquirrel: Sharp Engineering Tools &amp; WorldBuilder\"><meta property=\"og:description\" content=\"Workshop index for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and the Ironbark and Obsidian design system.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://bordersquirrel.io/assets/hero/hub_hero.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"BorderSquirrel: Sharp Engineering Tools\"><meta name=\"twitter:description\" content=\"Focused engineering tools with clear licence labels and WCAG AAA Ironbark and Obsidian themes.\"><meta name=\"twitter:image\" content=\"https://bordersquirrel.io/assets/hero/hub_hero.jpg\">\n")
-    out
-}
-
 /// Renders the inner body HTML of `bordersquirrel.io`.
 pub fn render_hub_body() -> html.Html {
     let b = html.Buffer.new()
@@ -369,7 +362,16 @@ pub fn render_hub_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", hub_url())])
     b.element("title", [], "BorderSquirrel: Sharp Engineering Tools & WorldBuilder")
     b.style(html.Css.raw_trusted(hub_css()))
-    b.raw_trusted(hub_seo_head())
+    b.void_element("link", [("rel", "preload"), ("as", "image"), ("href", "./assets/hero/design_system_specimen.jpg"), ("type", "image/jpeg")])
+    b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: "https://bordersquirrel.io/",
+        image_url: "https://bordersquirrel.io/assets/hero/hub_hero.jpg",
+        og_title: "BorderSquirrel: Sharp Engineering Tools & WorldBuilder",
+        og_description: "Workshop index for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and the Ironbark and Obsidian design system.",
+        twitter_title: "BorderSquirrel: Sharp Engineering Tools",
+        twitter_description: "Focused engineering tools with clear licence labels and WCAG AAA Ironbark and Obsidian themes.",
+        json_ld: "",
+    }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")

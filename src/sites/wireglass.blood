@@ -36,7 +36,7 @@ pub fn wireglass_trust_receipts() -> Vec<WireglassReceipt> {
         WireglassReceipt { area: "Licence", value: "MIT open source", scope: "Permissive licence at github.com/gofastercloud/wireglass for audit and internal deployment." },
         WireglassReceipt { area: "Packet egress", value: "0 bytes", scope: "PCAP and PCAPNG bytes stay in volatile tab memory with zero remote collector." },
         WireglassReceipt { area: "Session keys", value: "Tab RAM only", scope: "SSLKEYLOGFILE secrets are never serialised to localStorage, sessionStorage, or IndexedDB." },
-        WireglassReceipt { area: "Script policy", value: "script-src 'self'", scope: "External BLAKE3-hashed JS bundles and extracted stylesheets; zero inline script execution." },
+        WireglassReceipt { area: "Script policy", value: "script-src 'self'", scope: "External BLAKE3-hashed JS bundles and extracted stylesheets; zero inline script execution. Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         WireglassReceipt { area: "Per-site connect-src", value: "127.0.0.1:11434", scope: "Loopback Ollama access is isolated exclusively to wireglass.bordersquirrel.io." },
         WireglassReceipt { area: "Cross-origin headers", value: "same-origin", scope: "COOP and CORP headers emitted on HTML documents and script assets." },
         WireglassReceipt { area: "External packages", value: "0 packages", scope: "Static delivery with zero node_modules tree or third-party tracker scripts." },
@@ -84,7 +84,7 @@ fn wireglass_css() -> str {
 fn wireglass_island_script() -> html.Js {
     let js = "(function(){"
     js.push("var tb=document.getElementById('bds-wg-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
-    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v)return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});")
+    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v||st.getAttribute('data-film-status')==='in-production')return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src],track[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});")
     js.push("var inp=document.getElementById('wg-filter-input'),tokEl=document.getElementById('wg-filter-tokens'),stEl=document.getElementById('wg-filter-status'),cntEl=document.getElementById('wg-filter-count'),ja4El=document.getElementById('wg-ja4-decode');")
     js.push("var presets=Array.prototype.slice.call(document.querySelectorAll('[data-wg-preset]'));var ops={'==':1,'!=':1,'>=':1,'<=':1,'>':1,'<':1,'&&':1,'||':1,'contains':1,'matches':1,'in':1};")
     js.push("var esc=function(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');};")
@@ -148,7 +148,7 @@ fn render_wireglass_hero() -> html.Html {
     b.open("div", [("class", "bds-quiet-links")])
     b.element("a", [("href", "#docs")], "Open usage docs")
     b.element("a", [("href", wireglass_repo_url())], "MIT source on GitHub")
-    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-wireglass")], "Watch launch film")
+    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-wireglass")], "Launch film status")
     b.close("div")
     b.close("div")
     b.html(bds.media.render_media_stage(bds.media.MediaStage {
@@ -162,29 +162,6 @@ fn render_wireglass_hero() -> html.Html {
         captions_label: "English (Australia)", captions_lang: "en-AU",
         width: 1280u64, height: 720u64, is_hero: true,
     }))
-    b.close("div")
-    b.close("section")
-    b.finish()
-}
-
-fn render_wireglass_ledger() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("section", [("class", "bds-ledger"), ("data-zone", "proof"), ("aria-label", "Wireglass privacy invariants")])
-    b.open("div", [("class", "bds-container")])
-    b.open("dl", [("class", "bds-ledger-row")])
-    for (val, lbl, note) in [
-        ("0 bytes", "Packet egress", "Captures stay inside volatile browser memory"),
-        ("0 deps", "External packages", "Static delivery without heavy client frameworks"),
-        ("Tab RAM", "Session keys", "Cleared when the browser tab closes"),
-        ("Loopback", "Optional triage", "Local model only, fails cleanly offline"),
-    ] {
-        b.open("div", [("class", "bds-ledger-item")])
-        b.element("dt", [("class", "bds-ledger-lbl")], lbl.clone())
-        b.element("dd", [("class", "bds-ledger-val")], val.clone())
-        b.element("dd", [("class", "bds-ledger-note")], note.clone())
-        b.close("div")
-    }
-    b.close("dl")
     b.close("div")
     b.close("section")
     b.finish()
@@ -336,20 +313,16 @@ fn render_wireglass_footer() -> html.Html {
     b.finish()
 }
 
-fn wireglass_seo_head() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Wireglass: Private Packet Analyser | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source browser packet analyser with local PCAP inspection, JA4 decoding, SSLKEYLOGFILE decryption, and loopback Ollama triage.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://wireglass.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://wireglass.bordersquirrel.io/assets/hero/wireglass_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Wireglass: Private Packet Analyser\"><meta name=\"twitter:description\" content=\"Inspect private captures locally with JA4 decoding, SSLKEYLOGFILE decryption, and loopback Ollama.\"><meta name=\"twitter:image\" content=\"https://wireglass.bordersquirrel.io/assets/hero/wireglass_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Wireglass\",\"applicationCategory\":\"SecurityApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/wireglass\",\"url\":\"https://wireglass.bordersquirrel.io/\",\"description\":\"MIT open-source browser packet analyser with zero-egress capture parsing, JA4 TLS fingerprinting, Wireshark display filters, and loopback Ollama triage.\"}</script>\n")
-    out
-}
-
 /// Renders the inner body HTML of `wireglass.bordersquirrel.io`.
 pub fn render_wireglass_body() -> html.Html {
     let b = html.Buffer.new()
     b.html(render_wireglass_hero())
-    b.html(render_wireglass_ledger())
+    b.html(bds.sites.trust.render_bds_ledger("Wireglass privacy invariants", [
+        ("0 bytes", "Packet egress", "Captures stay inside volatile browser memory"),
+        ("0 deps", "External packages", "Static delivery without heavy client frameworks"),
+        ("Tab RAM", "Session keys", "Cleared when the browser tab closes"),
+        ("Loopback", "Optional triage", "Local model only, fails cleanly offline"),
+    ]))
     b.html(render_filter_playground())
     b.html(render_wireglass_docs())
     b.html(render_wireglass_trust())
@@ -369,7 +342,15 @@ pub fn render_wireglass_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", wireglass_url())])
     b.element("title", [], "Wireglass: Private Packet Analyser | BorderSquirrel")
     b.style(html.Css.raw_trusted(wireglass_css()))
-    b.raw_trusted(wireglass_seo_head())
+    b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: "https://wireglass.bordersquirrel.io/",
+        image_url: "https://wireglass.bordersquirrel.io/assets/hero/wireglass_poster.jpg",
+        og_title: "Wireglass: Private Packet Analyser | BorderSquirrel",
+        og_description: "MIT open-source browser packet analyser with local PCAP inspection, JA4 decoding, SSLKEYLOGFILE decryption, and loopback Ollama triage.",
+        twitter_title: "Wireglass: Private Packet Analyser",
+        twitter_description: "Inspect private captures locally with JA4 decoding, SSLKEYLOGFILE decryption, and loopback Ollama.",
+        json_ld: "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Wireglass\",\"applicationCategory\":\"SecurityApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/wireglass\",\"url\":\"https://wireglass.bordersquirrel.io/\",\"description\":\"MIT open-source browser packet analyser with zero-egress capture parsing, JA4 TLS fingerprinting, Wireshark display filters, and loopback Ollama triage.\"}",
+    }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")

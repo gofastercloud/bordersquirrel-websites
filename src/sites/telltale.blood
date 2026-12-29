@@ -92,7 +92,7 @@ fn render_telltale_hero() -> html.Html {
     b.open("div", [("class", "bds-quiet-links")])
     b.element("a", [("href", telltale_repo_url())], "MIT source on GitHub")
     b.element("a", [("href", "./trust/index.html")], "Read trust receipts")
-    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-telltale")], "Watch launch film")
+    b.element("a", [("href", "https://cutaway.bordersquirrel.io/#film-telltale")], "Launch film status")
     b.close("div")
     b.close("div")
     b.html(bds.media.render_media_stage(bds.media.MediaStage {
@@ -231,30 +231,6 @@ fn render_mcp_section() -> html.Html {
     b.finish()
 }
 
-fn render_telltale_trust_section() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", "tt-trust-heading")])
-    b.open("div", [("class", "bds-container")])
-    b.element("p", [("class", "bds-eyebrow")], "Ironbark trust dossier")
-    b.element("h2", [("id", "tt-trust-heading")], "Benchmark scope, caveats, and MIT licence receipts.")
-    b.html(bds.sites.trust.render_trust_tables("Telltale verified trust receipts", bds.sites.trust.trust_receipts_for("telltale"), "Telltale launch readiness", bds.sites.trust.trust_status_rows_for("telltale")))
-    b.open("div", [("class", "bds-quiet-links")])
-    b.element("a", [("href", "./trust/index.html")], "Open full trust dossier")
-    b.close("div")
-    b.close("div")
-    b.close("section")
-    b.finish()
-}
-
-fn telltale_seo_head() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Telltale: Lightweight Metrics Engine | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source metrics engine: 1.45 MiB peak RAM across 1.1B records, 1.68M/s anomaly ingest, Learning Mode, and 11 MCP tools.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://telltale.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://telltale.bordersquirrel.io/assets/hero/telltale_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Telltale: Lightweight Metrics Engine\"><meta name=\"twitter:description\" content=\"Honest 1.1B-record replay benchmarks, Learning Mode, and an 11-tool MCP server.\"><meta name=\"twitter:image\" content=\"https://telltale.bordersquirrel.io/assets/hero/telltale_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Telltale\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/telltale\",\"url\":\"https://telltale.bordersquirrel.io/\",\"description\":\"MIT open-source metrics engine with fixed 1.45 MiB peak RAM, Learning Mode, and an 11-tool MCP server.\"}</script>\n")
-    out
-}
-
 fn render_proof_section() -> html.Html {
     let b = html.Buffer.new()
     b.open("section", [("class", "bds-ledger"), ("data-zone", "proof"), ("aria-label", "Telltale replay and Apple Silicon benchmark receipts")])
@@ -312,7 +288,7 @@ pub fn render_telltale_body() -> html.Html {
     b.html(render_benchmarks_section())
     b.html(render_setup_section())
     b.html(render_mcp_section())
-    b.html(render_telltale_trust_section())
+    b.html(bds.sites.trust.render_bds_trust_section("telltale", "tt-trust-heading", "Benchmark scope, caveats, and MIT licence receipts.", "Telltale verified trust receipts", "Telltale launch readiness"))
     b.finish()
 }
 
@@ -329,7 +305,15 @@ pub fn render_telltale_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", telltale_url())])
     b.element("title", [], "Telltale: Lightweight Metrics Engine | BorderSquirrel")
     b.style(html.Css.raw_trusted(telltale_css()))
-    b.raw_trusted(telltale_seo_head())
+    b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: "https://telltale.bordersquirrel.io/",
+        image_url: "https://telltale.bordersquirrel.io/assets/hero/telltale_poster.jpg",
+        og_title: "Telltale: Lightweight Metrics Engine | BorderSquirrel",
+        og_description: "MIT open-source metrics engine: 1.45 MiB peak RAM across 1.1B records, 1.68M/s anomaly ingest, Learning Mode, and 11 MCP tools.",
+        twitter_title: "Telltale: Lightweight Metrics Engine",
+        twitter_description: "Honest 1.1B-record replay benchmarks, Learning Mode, and an 11-tool MCP server.",
+        json_ld: "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Telltale\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/telltale\",\"url\":\"https://telltale.bordersquirrel.io/\",\"description\":\"MIT open-source metrics engine with fixed 1.45 MiB peak RAM, Learning Mode, and an 11-tool MCP server.\"}",
+    }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")
