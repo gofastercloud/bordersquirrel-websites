@@ -1,16 +1,21 @@
 /// Deterministic tests for the pure-Blood multi-site static generator (`bsq.web`).
 namespace bsq.web
 
-test "all_sites lists all five bordersquirrel properties with unique slugs" {
+test "all_sites lists all five bordersquirrel properties with unique slugs and all 6 hero posters" {
     let sites = all_sites()
     assert(sites.len() == 5u64)
     assert(site_count() == sites.len())
     let seen = Set.new<str>()
+    let posters = Set.new<str>()
     for spec in sites {
         assert(seen.insert(spec.slug.clone()))
         assert(spec.canonical_url.starts_with("https://"))
         assert(spec.hero_assets.len() > 0u64)
+        for asset in spec.hero_assets {
+            posters.insert(asset.clone())
+        }
     }
+    assert(posters.len() == 6u64)
 }
 
 test "robots.txt and sitemap.xml include canonical hostnames" {
@@ -40,42 +45,89 @@ test "ensure_opengraph_meta injects missing tags without duplicating existing on
     assert(twice == enriched)
 }
 
-test "render_site_html emits OpenGraph meta for every site" {
+test "render_site_html_and_bundles extracts executable scripts into BLAKE3-hashed external JS" {
     for spec in all_sites() {
-        let doc = render_site_html(spec)
+        let (doc, bundles) = render_site_html_and_bundles(spec.clone())
         assert(doc.contains("<!DOCTYPE html>") || doc.contains("<!doctype html>"))
         assert(doc.contains("property=\"og:title\""))
         assert(doc.contains("property=\"og:url\""))
         assert(doc.contains("property=\"og:image\""))
+        assert(bundles.len() == 1u64)
+        let bundle = bundles[0].clone()
+        assert(bundle.blake3_full.len() == 64u64)
+        assert(std.enc.is_lower_hex(bundle.blake3_full.clone()))
+        let short_hash = take_ascii_prefix(bundle.blake3_full, 12u64)
+        assert(bundle.filename == "${spec.slug}.${short_hash}.js")
+        assert(bundle.relative_path == "./assets/${bundle.filename}")
+        assert(doc.contains("<script defer src=\"${bundle.relative_path}\"></script>"))
+        assert(bundle.content.len() > 0u64)
     }
 }
 
-test "build_all_sites writes index, robots, sitemap, _headers, and hero assets" {
+test "render_site_headers isolates Ollama connect-src to wasmshark and enforces COOP/CORP" {
+    for spec in all_sites() {
+        let hdr = render_site_headers(spec.clone())
+        assert(hdr.contains("script-src 'self';"))
+        assert(!hdr.contains("script-src 'self' 'unsafe-inline'"))
+        assert(!hdr.contains("'unsafe-eval'"))
+        assert(hdr.contains("Cross-Origin-Opener-Policy: same-origin"))
+        assert(hdr.contains("Cross-Origin-Resource-Policy: same-origin"))
+        if spec.slug == "wasmshark" {
+            assert(hdr.contains("connect-src 'self' http://127.0.0.1:11434;"))
+        } else {
+            assert(hdr.contains("connect-src 'self';"))
+            assert(!hdr.contains("127.0.0.1:11434"))
+        }
+        if spec.slug == "demo" {
+            assert(hdr.contains("Cross-Origin-Resource-Policy: cross-origin"))
+        }
+    }
+}
+
+test "build_all_sites writes hashed hero posters, external JS bundles, manifest, and per-site _headers" {
     provide { std.sys.MemFs } {
         std.sys.Fs.make_dir_all("assets/hero")?
-        std.sys.Fs.make_dir_all("deploy/cloudflare")?
-        std.sys.write_text("deploy/cloudflare/_headers", "/*\n  X-Content-Type-Options: nosniff\n")?
         for spec in all_sites() {
             for asset in spec.hero_assets {
-                let src = std.path.join("assets/hero", asset)
-                std.sys.write_text(src, "jpeg-fixture")?
+                let src = std.path.join("assets/hero", asset.clone())
+                std.sys.write_text(src, "jpeg-fixture-${asset}")?
             }
         }
 
-        let summary = build_all_sites("dist", "assets", "deploy/cloudflare/_headers", "")?
+        let summary = build_all_sites("dist", "assets", "", "")?
         assert(summary.sites_built == 5u64)
         assert(summary.headers_written == 5u64)
+        assert(summary.scripts_written == 5u64)
         assert(summary.assets_copied == 9u64)
 
         for spec in all_sites() {
             let site_dir = std.path.join("dist", spec.slug.clone())
-            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "index.html"))?)
+            let index_path = std.path.join(site_dir.clone(), "index.html")
+            let headers_path = std.path.join(site_dir.clone(), "_headers")
+            let manifest_path = std.path.join(site_dir.clone(), "asset-manifest.json")
+            assert(std.sys.Fs.exists(index_path.clone())?)
             assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "robots.txt"))?)
             assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "sitemap.xml"))?)
-            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "_headers"))?)
+            assert(std.sys.Fs.exists(headers_path.clone())?)
+            assert(std.sys.Fs.exists(manifest_path.clone())?)
+
+            let index_html = std.sys.Fs.read_text(index_path)?
+            let manifest = std.sys.Fs.read_text(manifest_path)?
+            assert(manifest.contains("blake3:"))
             for asset in spec.hero_assets {
-                let p = std.path.join(std.path.join(std.path.join(site_dir.clone(), "assets"), "hero"), asset)
+                let content = "jpeg-fixture-${asset}"
+                let short_hash = take_ascii_prefix(blake3_hex_str(content), 12u64)
+                let hashed = hashed_asset_filename(asset.clone(), short_hash)
+                let p = std.path.join(std.path.join(std.path.join(site_dir.clone(), "assets"), "hero"), hashed.clone())
                 assert(std.sys.Fs.exists(p)?)
+                assert(index_html.contains("./assets/hero/${hashed}"))
+            }
+
+            let headers_text = std.sys.Fs.read_text(headers_path)?
+            if spec.slug == "wasmshark" {
+                assert(headers_text.contains("127.0.0.1:11434"))
+            } else {
+                assert(!headers_text.contains("127.0.0.1:11434"))
             }
         }
     }
@@ -88,7 +140,10 @@ test "build_all_sites filters to a single site slug" {
         let summary = build_all_sites("dist", "assets", "", "jugular")?
         assert(summary.sites_built == 1u64)
         assert(summary.assets_copied == 1u64)
-        assert(summary.headers_written == 0u64)
+        assert(summary.scripts_written == 1u64)
+        assert(summary.headers_written == 1u64)
         assert(std.sys.Fs.exists("dist/jugular/index.html")?)
+        let hdr = std.sys.Fs.read_text("dist/jugular/_headers")?
+        assert(!hdr.contains("127.0.0.1:11434"))
     }
 }

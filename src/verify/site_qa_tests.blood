@@ -17,14 +17,14 @@ fn valid_fixture() -> str {
     doc.push("</head><body>")
     doc.push("<a href=\"#main-content\">Skip to main content</a>")
     doc.push("<header role=\"banner\"><nav aria-label=\"Primary\"></nav></header>")
-    doc.push("<main id=\"main-content\"><h1>One heading</h1>")
+    doc.push("<main id=\"main-content\"><section data-zone=\"hero\"><h1>One heading</h1><p>Calm teams ship films for systems.</p></section>")
     doc.push("<img src=\"/assets/hero.jpg\" alt=\"Obsidian bay\" width=\"1920\" height=\"1080\">")
     doc.push("<video controls width=\"1280\" height=\"720\"><track kind=\"captions\" srclang=\"en-AU\" src=\"/a.vtt\"></video>")
     doc.push("</main><footer role=\"contentinfo\"></footer></body></html>")
     doc
 }
 
-test "all five bordersquirrel sites pass every HTML, a11y, SEO, CSP, and budget check" {
+test "all five bordersquirrel sites pass HTML, a11y, SEO, CSP, Page-Zone, bundle, and _headers checks" {
     let reports = verify_all_sites()
     assert(reports.len() == 5u64)
     assert(all_reports_passed(reports.clone()))
@@ -40,6 +40,7 @@ test "all five bordersquirrel sites pass every HTML, a11y, SEO, CSP, and budget 
         assert(r.metrics.javascript_uris == 0u64)
         assert(r.metrics.unsafe_js_calls == 0u64)
         assert(r.metrics.external_script_violations == 0u64)
+        assert(r.metrics.inline_script_blocks == 0u64)
         assert(r.metrics.has_landmarks)
         assert(r.metrics.has_reduced_motion_css)
         assert(r.metrics.has_seo_meta)
@@ -96,7 +97,7 @@ test "auditor rejects missing alt text, missing image dimensions, and uncaptione
     assert(report.metrics.video_missing_track == 1u64)
 }
 
-test "auditor rejects strict CSP violations and unsafe JS" {
+test "auditor rejects strict CSP violations, inline scripts, and unsafe JS" {
     let bad = valid_fixture().replace(
         "</main>",
         "<button onclick=\"alert(1)\">Go</button><a href=\"javascript:void(0)\">Bad</a><script src=\"https://evil.example/track.js\"></script><script>eval('x')</script></main>",
@@ -107,6 +108,71 @@ test "auditor rejects strict CSP violations and unsafe JS" {
     assert(report.metrics.javascript_uris == 1u64)
     assert(report.metrics.unsafe_js_calls == 1u64)
     assert(report.metrics.external_script_violations == 1u64)
+    assert(report.metrics.inline_script_blocks == 1u64)
+}
+
+test "CTO ORIGIN FIX: is_allowed_script_src_url parses host strictly and rejects bypasses" {
+    assert(is_allowed_script_src_url("./assets/hub.0123456789ab.js"))
+    assert(is_allowed_script_src_url("/assets/hub.0123456789ab.js"))
+    assert(is_allowed_script_src_url("https://bordersquirrel.io/assets/a.js"))
+    assert(is_allowed_script_src_url("https://demo.bordersquirrel.io/assets/a.js"))
+    assert(is_allowed_script_src_url("https://wasmshark.bordersquirrel.io?v=1"))
+    assert(is_allowed_script_src_url("https://hub.bordersquirrel.io#top"))
+
+    assert(!is_allowed_script_src_url("https://evil.example/.bordersquirrel.io/x.js"))
+    assert(!is_allowed_script_src_url("https://evilbordersquirrel.io/x.js"))
+    assert(!is_allowed_script_src_url("https://bordersquirrel.io@evil.example/x.js"))
+    assert(!is_allowed_script_src_url("https://.bordersquirrel.io/x.js"))
+    assert(!is_allowed_script_src_url("/\\evil.example/x.js"))
+    assert(!is_allowed_script_src_url("//evil.example/x.js"))
+    assert(!is_allowed_script_src_url("\t/evil.example/x.js"))
+    assert(!is_allowed_script_src_url("\n/evil.example/x.js"))
+    assert(!is_allowed_script_src_url("http://bordersquirrel.io/a.js"))
+}
+
+test "CTO BUNDLE-AUDIT FIX: ScriptBundle containing eval( or javascript: fails closed" {
+    let eval_bundle = bsq.web.ScriptBundle {
+        filename: "hub.0123456789ab.js",
+        relative_path: "./assets/hub.0123456789ab.js",
+        blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        content: "(function(){eval('1+1');})();",
+    }
+    let eval_report = audit_site_with_bundles("hub", valid_fixture(), [eval_bundle], initial_budget_bytes())
+    assert(!eval_report.passed)
+    assert(eval_report.metrics.unsafe_js_calls == 1u64)
+
+    let uri_bundle = bsq.web.ScriptBundle {
+        filename: "jugular.0123456789ab.js",
+        relative_path: "./assets/jugular.0123456789ab.js",
+        blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        content: "location='JaVaScRiPt:alert(1)';",
+    }
+    let uri_report = audit_site_with_bundles("jugular", valid_fixture(), [uri_bundle], initial_budget_bytes())
+    assert(!uri_report.passed)
+    assert(uri_report.metrics.javascript_uris == 1u64)
+}
+
+test "Page-Zone Spec Budget rejects forbidden hero tokens, exclamation marks, double-escapes, and empty-label SVGs" {
+    for tok in ["12ms", "1.4 MiB", "zero deps", "zero-npm", "pure-Blood", "0.0.25", "WASM", "Ed25519", "Seatbelt", "Fast!"] {
+        let bad = valid_fixture().replace("Calm teams ship films for systems.", "Metric: ${tok}")
+        let r = audit_html_document("hero-tok", bad, initial_budget_bytes())
+        assert(!r.passed)
+    }
+    let dbl = valid_fixture().replace("Calm teams", "Calm &amp;amp; teams")
+    assert(!audit_html_document("dbl-esc", dbl, initial_budget_bytes()).passed)
+
+    let empty_svg = valid_fixture().replace("</main>", "<svg role=\"img\" aria-label=\"   \"></svg></main>")
+    assert(!audit_html_document("empty-svg", empty_svg, initial_budget_bytes()).passed)
+}
+
+test "audit_headers_policy rejects unsafe-inline script-src, global Ollama, and missing COOP/CORP" {
+    let findings: Vec<QaFinding> = []
+    let bad_ollama = "script-src 'self'; connect-src 'self' http://127.0.0.1:11434; Cross-Origin-Opener-Policy: same-origin; Cross-Origin-Resource-Policy: same-origin"
+    assert(!audit_headers_policy("hub", bad_ollama, mut findings))
+    assert(audit_headers_policy("wasmshark", bad_ollama, mut findings))
+
+    let bad_inline = "script-src 'self' 'unsafe-inline'; connect-src 'self'; Cross-Origin-Opener-Policy: same-origin; Cross-Origin-Resource-Policy: same-origin"
+    assert(!audit_headers_policy("hub", bad_inline, mut findings))
 }
 
 test "auditor rejects payload budget overruns and missing SEO tags" {

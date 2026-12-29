@@ -1,14 +1,10 @@
-/// Automated HTML, accessibility, SEO, strict-CSP, and performance-budget QA suite.
+/// Automated HTML, accessibility, SEO, strict-CSP, Page-Zone, and bundle QA suite.
 ///
-/// Verifies every pre-rendered page across all five `*.bordersquirrel.io` properties:
-/// valid HTML5 landmarks, exactly one `<h1>`, non-empty `alt` text and explicit
-/// `width`/`height` dimensions on every `<img>` (0 CLS), `<track kind="captions">`
-/// on every `<video>`, `prefers-reduced-motion: reduce` CSS, SEO/OpenGraph tags,
-/// zero inline event-handler / `javascript:` / unsafe dynamic-JS strict-CSP violations,
-/// and `< 100 KiB` initial HTML+CSS payload budget.
+/// Verifies every pre-rendered page, extracted `ScriptBundle`, and per-site `_headers`
+/// across all five `*.bordersquirrel.io` properties.
 namespace bsq.verify
 
-/// Single QA check failure recorded against a rendered HTML document.
+/// Single QA check failure recorded against a rendered page, bundle, or `_headers` file.
 pub struct QaFinding {
     pub check: str
     pub message: str
@@ -34,7 +30,7 @@ pub struct QaMetrics {
     pub has_seo_meta: bool
 }
 
-/// Full verification report returned by `audit_html_document`.
+/// Full verification report returned by `audit_html_document` / `audit_site_with_bundles`.
 pub struct SiteQaReport {
     pub site_slug: str
     pub passed: bool
@@ -51,39 +47,28 @@ fn push_finding(mut findings: Vec<QaFinding>, check: str, message: str) {
     findings.push(QaFinding { check: check.clone(), message: message.clone() })
 }
 
-fn starts_with_tag_boundary(rest: str) -> bool {
-    rest.starts_with(" ")
-        || rest.starts_with(">")
-        || rest.starts_with("\n")
-        || rest.starts_with("\t")
-        || rest.starts_with("/")
+fn split_tag_gt(segment: str) -> (str, str) {
+    let res = try { std.text.split_once(segment.clone(), ">")? }
+    match res { .Ok(p) => (p.before, p.after), .Err(_) => (segment.clone(), "") }
 }
 
-fn tag_head(segment: str) -> str {
-    let parts = segment.split(">")
-    if parts.len() == 0u64 {
-        return ""
+fn slice_ascii(s: str, from: u64, to: u64) -> str {
+    let out = ""
+    let i = from
+    while i < to && i < s.len() {
+        let b = std.text.byte(s, i)
+        if b < 128u8 { out.push_byte(b) } else { out.push(" ") }
+        i = i + 1u64
     }
-    parts[0].clone()
-}
-
-fn after_tag_close(segment: str) -> str {
-    let parts = segment.split(">")
-    if parts.len() < 2u64 {
-        return ""
-    }
-    parts[1].clone()
+    out
 }
 
 fn count_open_tags(doc: str, tag_name: str) -> u64 {
-    let marker = "<${tag_name}"
-    let parts = doc.split(marker)
+    let parts = doc.split("<${tag_name}")
     let count: u64 = 0u64
     let i: u64 = 1u64
     while i < parts.len() {
-        if starts_with_tag_boundary(parts[i].clone()) {
-            count = count + 1u64
-        }
+        if bsq.web.is_tag_boundary(parts[i].clone()) { count = count + 1u64 }
         i = i + 1u64
     }
     count
@@ -95,39 +80,27 @@ fn check_landmarks(doc: str, mut findings: Vec<QaFinding>) -> bool {
         push_finding(mut findings, "landmarks", "missing <!DOCTYPE html> declaration")
         ok = false
     }
-    if !doc.contains("<html lang=\"en-AU\">") {
-        push_finding(mut findings, "landmarks", "missing <html lang=\"en-AU\">")
-        ok = false
-    }
-    if !(doc.contains("<header") && doc.contains("role=\"banner\"")) {
-        push_finding(mut findings, "landmarks", "missing banner <header> landmark")
-        ok = false
-    }
-    if !doc.contains("<nav") {
-        push_finding(mut findings, "landmarks", "missing <nav> landmark")
-        ok = false
-    }
-    if !doc.contains("<main") {
-        push_finding(mut findings, "landmarks", "missing <main> landmark")
-        ok = false
-    }
-    if !(doc.contains("<footer") && doc.contains("role=\"contentinfo\"")) {
-        push_finding(mut findings, "landmarks", "missing contentinfo <footer> landmark")
-        ok = false
-    }
-    if !doc.contains("href=\"#main-content\"") {
-        push_finding(mut findings, "landmarks", "missing skip link to #main-content")
-        ok = false
+    for marker in ["<html lang=\"en-AU\">", "<header", "role=\"banner\"", "<nav", "<main", "<footer", "role=\"contentinfo\"", "href=\"#main-content\""] {
+        if !doc.contains(marker) {
+            push_finding(mut findings, "landmarks", "missing landmark marker '${marker}'")
+            ok = false
+        }
     }
     ok
 }
 
+fn attr_value(tag: str, attr_name: str) -> Option<str> {
+    let res = try { std.text.split_once(tag, "${attr_name}=\"")? }
+    let after = match res { .Ok(p) => p.after, .Err(_) => return .None }
+    let vres = try { std.text.split_once(after, "\"")? }
+    match vres { .Ok(vp) => .Some(vp.before), .Err(_) => .None }
+}
+
 fn has_non_empty_attr(tag: str, attr_name: str) -> bool {
-    let needle = "${attr_name}=\""
-    if !tag.contains(needle) {
-        return false
+    match attr_value(tag, attr_name) {
+        .Some(v) => v.trim().len() > 0u64,
+        .None => false,
     }
-    !tag.contains("${needle}\"")
 }
 
 fn audit_images(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64, u64) {
@@ -138,9 +111,9 @@ fn audit_images(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64, u64) {
     let i: u64 = 1u64
     while i < parts.len() {
         let seg = parts[i].clone()
-        if starts_with_tag_boundary(seg.clone()) {
+        if bsq.web.is_tag_boundary(seg.clone()) {
             total = total + 1u64
-            let head = tag_head(seg)
+            let (head, _rest) = split_tag_gt(seg)
             if !has_non_empty_attr(head.clone(), "alt") {
                 missing_alt = missing_alt + 1u64
                 push_finding(mut findings, "img-alt", "<img> missing non-empty alt attribute")
@@ -162,10 +135,10 @@ fn audit_videos(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64) {
     let i: u64 = 1u64
     while i < parts.len() {
         let seg = parts[i].clone()
-        if starts_with_tag_boundary(seg.clone()) {
+        if bsq.web.is_tag_boundary(seg.clone()) {
             total = total + 1u64
-            let body_parts = seg.split("</video>")
-            let inner = if body_parts.len() > 0u64 { body_parts[0].clone() } else { seg }
+            let inner_res = try { std.text.split_once(seg.clone(), "</video>")? }
+            let inner = match inner_res { .Ok(p) => p.before, .Err(_) => seg }
             if !(inner.contains("<track") && inner.contains("kind=\"captions\"")) {
                 missing_track = missing_track + 1u64
                 push_finding(mut findings, "video-captions", "<video> missing <track kind=\"captions\">")
@@ -176,75 +149,103 @@ fn audit_videos(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64) {
     (total, missing_track)
 }
 
-fn inline_event_attrs() -> Vec<str> {
-    [
-        "onclick=",
-        "ondblclick=",
-        "onload=",
-        "onerror=",
-        "onmouseover=",
-        "onmouseout=",
-        "onmouseenter=",
-        "onmouseleave=",
-        "onfocus=",
-        "onblur=",
-        "onsubmit=",
-        "onchange=",
-        "oninput=",
-        "onkeydown=",
-        "onkeyup=",
-        "onkeypress=",
-    ]
+fn is_ancestor_hidden(prefix: str) -> bool {
+    let trimmed = prefix.trim_end()
+    trimmed.ends_with("aria-hidden=\"true\">") || trimmed.ends_with("aria-hidden='true'>")
+}
+
+fn audit_svgs(doc: str, mut findings: Vec<QaFinding>) -> u64 {
+    let parts = doc.split("<svg")
+    let bad: u64 = 0u64
+    let i: u64 = 1u64
+    while i < parts.len() {
+        let seg = parts[i].clone()
+        if bsq.web.is_tag_boundary(seg.clone()) {
+            let (head, _rest) = split_tag_gt(seg)
+            let is_hidden = head.contains("aria-hidden=\"true\"")
+                || head.contains("aria-hidden='true'")
+                || is_ancestor_hidden(parts[i - 1u64].clone())
+            let explicit_empty = match attr_value(head.clone(), "aria-label") {
+                .Some(v) => v.trim().len() == 0u64,
+                .None => false,
+            }
+            let unlabelled_img = head.contains("role=\"img\"") && !has_non_empty_attr(head.clone(), "aria-label")
+            if explicit_empty || unlabelled_img || (!is_hidden && !has_non_empty_attr(head, "aria-label")) {
+                bad = bad + 1u64
+                push_finding(mut findings, "svg-empty-label", "non-hidden <svg> missing non-empty aria-label")
+            }
+        }
+        i = i + 1u64
+    }
+    bad
 }
 
 fn strip_tag_block(doc: str, tag_name: str) -> str {
-    let open_marker = "<${tag_name}"
     let close_marker = "</${tag_name}>"
-    let parts = doc.split(open_marker)
-    if parts.len() <= 1u64 {
-        return doc.clone()
-    }
+    let parts = doc.split("<${tag_name}")
+    if parts.len() <= 1u64 { return doc.clone() }
     let out = parts[0].clone()
     let i: u64 = 1u64
     while i < parts.len() {
-        let rest = parts[i].clone()
-        let end_parts = rest.split(close_marker)
-        if end_parts.len() > 1u64 {
-            let j: u64 = 1u64
-            while j < end_parts.len() {
-                out.push(end_parts[j].clone())
-                j = j + 1u64
-            }
+        let end_parts = parts[i].split(close_marker)
+        let j: u64 = 1u64
+        while j < end_parts.len() {
+            out.push(end_parts[j].clone())
+            j = j + 1u64
         }
         i = i + 1u64
     }
     out
 }
 
-fn is_allowed_script_src(head: str) -> bool {
-    let parts = head.split("src=\"")
-    if parts.len() < 2u64 {
-        return true
+fn is_safe_relative_src(src: str) -> bool {
+    if src.starts_with("//") || src.starts_with("/\\") || src.starts_with(".//") || src.starts_with("./\\") {
+        return false
     }
-    let val_parts = parts[1].split("\"")
-    let src = if val_parts.len() > 0u64 { val_parts[0].clone() } else { "" }
-    if src.starts_with("/") && !src.starts_with("//") {
-        return true
+    !src.contains("\\") && !src.contains("\t") && !src.contains("\n") && !src.contains("\r")
+}
+
+fn extract_https_host(after_scheme: str) -> str {
+    let out = ""
+    let i: u64 = 0u64
+    while i < after_scheme.len() {
+        let b = std.text.byte(after_scheme, i)
+        if b == 47u8 || b == 63u8 || b == 35u8 { break }
+        if b == 92u8 || b <= 32u8 || b == 127u8 || b == 64u8 { return "" }
+        out.push_byte(std.text.ascii_lower(b))
+        i = i + 1u64
     }
-    if src.starts_with("https://bordersquirrel.io/") {
-        return true
+    out
+}
+
+/// Validates a `<script src="...">` URL against strict same-origin / `bordersquirrel.io` CSP.
+///
+/// Parses the HTTPS origin host strictly up to the first `/`, `?`, or `#` (never substring
+/// matching), rejects userinfo `@`, `/\`, `//`, and whitespace/control-prefixed paths.
+pub fn is_allowed_script_src_url(src: str) -> bool {
+    if src.len() == 0u64 { return false }
+    let first = std.text.byte(src, 0u64)
+    if first <= 32u8 || first == 127u8 { return false }
+    if src.starts_with("./") || src.starts_with("/") {
+        return is_safe_relative_src(src)
     }
-    src.starts_with("https://") && src.contains(".bordersquirrel.io/")
+    let after_res = try { std.text.strip_prefix(src, "https://")? }
+    let after = match after_res { .Ok(rest) => rest, .Err(_) => return false }
+    let host = extract_https_host(after)
+    if host.is_empty() || host.starts_with(".") { return false }
+    host == "bordersquirrel.io" || host.ends_with(".bordersquirrel.io")
 }
 
 fn count_inline_handlers(markup_only: str, mut findings: Vec<QaFinding>) -> u64 {
     let count: u64 = 0u64
-    for attr in inline_event_attrs() {
-        let sp = " ${attr}"
-        let parts = markup_only.split(sp)
+    for attr in [
+        "onclick=", "ondblclick=", "onload=", "onerror=", "onmouseover=", "onmouseout=",
+        "onmouseenter=", "onmouseleave=", "onfocus=", "onblur=", "onsubmit=", "onchange=",
+        "oninput=", "onkeydown=", "onkeyup=", "onkeypress=",
+    ] {
+        let parts = markup_only.split(" ${attr}")
         if parts.len() > 1u64 {
-            let hits = parts.len() - 1u64
-            count = count + hits
+            count = count + (parts.len() - 1u64)
             push_finding(mut findings, "csp-handler", "forbidden inline event handler '${attr}'")
         }
     }
@@ -253,8 +254,9 @@ fn count_inline_handlers(markup_only: str, mut findings: Vec<QaFinding>) -> u64 
 
 fn count_javascript_uris(markup_only: str, mut findings: Vec<QaFinding>) -> u64 {
     let count: u64 = 0u64
+    let lower = std.text.ascii_lower_str(markup_only)
     for prefix in ["href=\"javascript:", "src=\"javascript:", "action=\"javascript:"] {
-        let parts = markup_only.split(prefix)
+        let parts = lower.split(prefix)
         if parts.len() > 1u64 {
             count = count + (parts.len() - 1u64)
             push_finding(mut findings, "csp-uri", "forbidden javascript: URI in attribute")
@@ -263,10 +265,19 @@ fn count_javascript_uris(markup_only: str, mut findings: Vec<QaFinding>) -> u64 
     count
 }
 
-fn count_unsafe_js(doc: str, mut findings: Vec<QaFinding>) -> u64 {
+fn count_javascript_uris_in_text(text: str, mut findings: Vec<QaFinding>) -> u64 {
+    let parts = std.text.ascii_lower_str(text).split("javascript:")
+    if parts.len() > 1u64 {
+        push_finding(mut findings, "csp-uri", "forbidden javascript: URI in script bundle")
+        return parts.len() - 1u64
+    }
+    0u64
+}
+
+fn count_unsafe_js(text: str, mut findings: Vec<QaFinding>) -> u64 {
     let count: u64 = 0u64
     for pat in ["eval(", "new Function(", "document.write("] {
-        let parts = doc.split(pat)
+        let parts = text.split(pat)
         if parts.len() > 1u64 {
             count = count + (parts.len() - 1u64)
             push_finding(mut findings, "csp-unsafe-js", "forbidden dynamic execution pattern '${pat}'")
@@ -275,50 +286,187 @@ fn count_unsafe_js(doc: str, mut findings: Vec<QaFinding>) -> u64 {
     count
 }
 
+/// Audits extracted external JavaScript bundles for unsafe dynamic JS and `javascript:` URIs.
+pub fn audit_script_bundles(bundles: Vec<bsq.web.ScriptBundle>, mut findings: Vec<QaFinding>) -> (u64, u64) {
+    let unsafe_js: u64 = 0u64
+    let js_uris: u64 = 0u64
+    for bundle in bundles {
+        unsafe_js = unsafe_js + count_unsafe_js(bundle.content.clone(), mut findings)
+        js_uris = js_uris + count_javascript_uris_in_text(bundle.content, mut findings)
+    }
+    (unsafe_js, js_uris)
+}
+
 fn audit_scripts(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64) {
     let parts = doc.split("<script")
-    let external_violations: u64 = 0u64
+    let ext_violations: u64 = 0u64
     let inline_blocks: u64 = 0u64
     let i: u64 = 1u64
     while i < parts.len() {
         let seg = parts[i].clone()
-        if starts_with_tag_boundary(seg.clone()) {
-            let head = tag_head(seg.clone())
-            if head.contains("application/ld+json") {
-                i = i + 1u64
-                continue
-            }
-            if head.contains("src=\"") {
-                if !is_allowed_script_src(head) {
-                    external_violations = external_violations + 1u64
-                    push_finding(mut findings, "csp-script-src", "external <script src> violates same-origin/bordersquirrel.io CSP")
-                }
-            } else {
-                let body = after_tag_close(seg)
-                if body.trim().len() > 0u64 {
-                    inline_blocks = inline_blocks + 1u64
+        if bsq.web.is_tag_boundary(seg.clone()) {
+            let (head, body) = split_tag_gt(seg)
+            if !head.contains("application/ld+json") {
+                match attr_value(head, "src") {
+                    .Some(src) => if !is_allowed_script_src_url(src) {
+                        ext_violations = ext_violations + 1u64
+                        push_finding(mut findings, "csp-script-src", "external <script src> violates same-origin/bordersquirrel.io CSP")
+                    },
+                    .None => if body.trim().len() > 0u64 {
+                        inline_blocks = inline_blocks + 1u64
+                        push_finding(mut findings, "csp-inline-script", "forbidden inline executable <script> block")
+                    },
                 }
             }
         }
         i = i + 1u64
     }
-    (external_violations, inline_blocks)
+    (ext_violations, inline_blocks)
+}
+
+fn check_double_escapes(doc: str, mut findings: Vec<QaFinding>) {
+    for pat in ["&amp;amp;", "&amp;lt;", "&amp;gt;", "&amp;quot;", "&amp;#39;", "&amp;#x", "&amp;nbsp;"] {
+        if doc.contains(pat) {
+            push_finding(mut findings, "page-zone-escape", "double-escaped HTML entity '${pat}'")
+        }
+    }
+}
+
+fn strip_tags_to_ascii(fragment: str) -> str {
+    let clean = strip_tag_block(strip_tag_block(fragment, "script"), "style")
+    let out = ""
+    let in_tag = false
+    let i: u64 = 0u64
+    while i < clean.len() {
+        let b = std.text.byte(clean, i)
+        if b == 60u8 {
+            in_tag = true
+            out.push(" ")
+        } else if b == 62u8 {
+            in_tag = false
+            out.push(" ")
+        } else if !in_tag {
+            if b < 128u8 { out.push_byte(std.text.ascii_lower(b)) } else { out.push(" ") }
+        }
+        i = i + 1u64
+    }
+    out
+}
+
+fn contains_word_token(text: str, token: str) -> bool {
+    let at: u64 = 0u64
+    while at < text.len() {
+        let res = try { std.text.find_from(text.clone(), token.clone(), at)? }
+        match res {
+            .Err(_) => return false,
+            .Ok(pos) => {
+                let left_ok = pos == 0u64 || !std.text.is_ascii_alpha(std.text.byte(text, pos - 1u64))
+                let end = pos + token.len()
+                let right_ok = end >= text.len() || !std.text.is_ascii_alpha(std.text.byte(text, end))
+                if left_ok && right_ok { return true }
+                at = pos + 1u64
+            }
+        }
+    }
+    false
+}
+
+fn find_element_end(doc: str, start: u64, tag_name: str) -> u64 {
+    let open_tok = "<${tag_name}"
+    let close_tok = "</${tag_name}>"
+    let depth: u64 = 1u64
+    let pos = start
+    while pos < doc.len() && depth > 0u64 {
+        let c_res = try { std.text.find_from(doc.clone(), close_tok.clone(), pos)? }
+        let cpos = match c_res { .Ok(c) => c, .Err(_) => return doc.len() }
+        let o_res = try { std.text.find_from(doc.clone(), open_tok.clone(), pos)? }
+        match o_res {
+            .Ok(opos) if opos < cpos => {
+                let bat = opos + open_tok.len()
+                if bat < doc.len() && bsq.web.is_tag_boundary(slice_ascii(doc.clone(), bat, bat + 1u64)) {
+                    depth = depth + 1u64
+                }
+                pos = bat
+            }
+            _ => {
+                depth = depth - 1u64
+                pos = cpos + close_tok.len()
+            }
+        }
+    }
+    pos
+}
+
+fn extract_hero_blocks(doc: str) -> Vec<str> {
+    let blocks: Vec<str> = []
+    for needle in ["data-zone=\"hero\"", "data-zone='hero'"] {
+        let at: u64 = 0u64
+        while at < doc.len() {
+            let res = try { std.text.find_from(doc.clone(), needle.clone(), at)? }
+            let pos = match res { .Ok(p) => p, .Err(_) => break }
+            let open_pos = pos
+            while open_pos > 0u64 && std.text.byte(doc, open_pos) != 60u8 { open_pos = open_pos - 1u64 }
+            let name_end = open_pos + 1u64
+            while name_end < doc.len() && std.text.is_ascii_alpha(std.text.byte(doc, name_end)) { name_end = name_end + 1u64 }
+            let tag = slice_ascii(doc.clone(), open_pos + 1u64, name_end)
+            let gt_res = try { std.text.find_from(doc.clone(), ">", pos)? }
+            let close_gt = match gt_res { .Ok(g) => g + 1u64, .Err(_) => pos + needle.len() }
+            let end_pos = if tag.is_empty() { close_gt } else { find_element_end(doc.clone(), close_gt, tag) }
+            blocks.push(slice_ascii(doc.clone(), open_pos, end_pos))
+            at = close_gt
+        }
+    }
+    blocks
+}
+
+fn audit_page_zone_budget(doc: str, mut findings: Vec<QaFinding>) {
+    check_double_escapes(doc.clone(), mut findings)
+    audit_svgs(doc.clone(), mut findings)
+    for hero in extract_hero_blocks(doc) {
+        let visible = strip_tags_to_ascii(hero)
+        if visible.contains("!") {
+            push_finding(mut findings, "hero-exclamation", "forbidden exclamation mark in data-zone='hero'")
+        }
+        for tok in ["ms", "mib", "deps", "npm", "wasm", "ed25519", "seatbelt"] {
+            if contains_word_token(visible.clone(), tok) {
+                push_finding(mut findings, "hero-spec-token", "forbidden token '${tok}' in data-zone='hero'")
+            }
+        }
+        for phrase in ["pure-blood", "pure blood", "0.0.25"] {
+            if visible.contains(phrase) {
+                push_finding(mut findings, "hero-spec-token", "forbidden token '${phrase}' in data-zone='hero'")
+            }
+        }
+    }
+}
+
+/// Audits per-site Cloudflare `_headers` rules for strict CSP, Ollama isolation, and COOP/CORP.
+pub fn audit_headers_policy(site_slug: str, headers: str, mut findings: Vec<QaFinding>) -> bool {
+    let before = findings.len()
+    let has_unsafe = headers.contains("script-src 'self' 'unsafe-inline'") || headers.contains("script-src 'self' 'unsafe-eval'")
+    if !headers.contains("script-src 'self'") || has_unsafe {
+        push_finding(mut findings, "headers-csp", "script-src must be strict 'self' without unsafe-inline/unsafe-eval")
+    }
+    if !headers.contains("Cross-Origin-Opener-Policy: same-origin") || !headers.contains("Cross-Origin-Resource-Policy: same-origin") {
+        push_finding(mut findings, "headers-isolation", "missing COOP or CORP same-origin header")
+    }
+    let has_ollama = headers.contains("127.0.0.1:11434")
+    if (site_slug == "wasmshark" && !has_ollama) || (site_slug != "wasmshark" && has_ollama) {
+        push_finding(mut findings, "headers-csp", "Ollama connect-src must be granted strictly on wasmshark")
+    }
+    if site_slug == "demo" && !headers.contains("Cross-Origin-Resource-Policy: cross-origin") {
+        push_finding(mut findings, "headers-isolation", "demo media routes must allow CORP cross-origin")
+    }
+    findings.len() == before
 }
 
 fn check_seo_meta(doc: str, mut findings: Vec<QaFinding>) -> bool {
     let ok = true
-    let required = [
-        "<title>",
-        "name=\"description\"",
-        "name=\"viewport\"",
-        "rel=\"canonical\"",
-        "property=\"og:title\"",
-        "property=\"og:description\"",
-        "property=\"og:url\"",
-        "property=\"og:image\"",
-        "name=\"twitter:card\"",
-    ]
-    for needle in required {
+    for needle in [
+        "<title>", "name=\"description\"", "name=\"viewport\"", "rel=\"canonical\"",
+        "property=\"og:title\"", "property=\"og:description\"", "property=\"og:url\"",
+        "property=\"og:image\"", "name=\"twitter:card\"",
+    ] {
         if !doc.contains(needle) {
             push_finding(mut findings, "seo", "missing required SEO/OpenGraph marker '${needle}'")
             ok = false
@@ -327,85 +475,77 @@ fn check_seo_meta(doc: str, mut findings: Vec<QaFinding>) -> bool {
     ok
 }
 
-/// Audits a single rendered HTML5 document against all BorderSquirrel QA gates.
-pub fn audit_html_document(site_slug: str, doc: str, budget_bytes: u64) -> SiteQaReport {
+/// Audits a rendered HTML5 document and all extracted external `ScriptBundle` files.
+pub fn audit_site_with_bundles(
+    site_slug: str,
+    doc: str,
+    bundles: Vec<bsq.web.ScriptBundle>,
+    budget_bytes: u64,
+) -> SiteQaReport {
     let findings: Vec<QaFinding> = []
     let bytes_total = doc.len()
     if bytes_total >= budget_bytes {
-        push_finding(
-            mut findings,
-            "perf-budget",
-            "initial HTML+CSS size ${bytes_total} bytes exceeds budget ${budget_bytes} bytes",
-        )
+        push_finding(mut findings, "perf-budget", "initial HTML+CSS size ${bytes_total} bytes exceeds budget ${budget_bytes} bytes")
     }
-
     let has_landmarks = check_landmarks(doc.clone(), mut findings)
     let h1_count = count_open_tags(doc.clone(), "h1")
     if h1_count != 1u64 {
         push_finding(mut findings, "heading-h1", "expected exactly 1 <h1>, found ${h1_count}")
     }
-
     let (img_count, img_missing_alt, img_missing_dims) = audit_images(doc.clone(), mut findings)
     let (video_count, video_missing_track) = audit_videos(doc.clone(), mut findings)
-
     let has_reduced_motion = doc.contains("@media (prefers-reduced-motion: reduce)")
     if !has_reduced_motion {
         push_finding(mut findings, "a11y-motion", "missing @media (prefers-reduced-motion: reduce) CSS")
     }
-
     let markup_only = strip_tag_block(strip_tag_block(doc.clone(), "script"), "style")
     let inline_handlers = count_inline_handlers(markup_only.clone(), mut findings)
     let js_uris = count_javascript_uris(markup_only, mut findings)
     let unsafe_js = count_unsafe_js(doc.clone(), mut findings)
     let (ext_violations, inline_blocks) = audit_scripts(doc.clone(), mut findings)
+    let (bundle_unsafe, bundle_uris) = audit_script_bundles(bundles, mut findings)
+    audit_page_zone_budget(doc.clone(), mut findings)
     let has_seo = check_seo_meta(doc, mut findings)
-
-    let passed = findings.len() == 0u64
     SiteQaReport {
         site_slug: site_slug.clone(),
-        passed: passed,
+        passed: findings.len() == 0u64,
         metrics: QaMetrics {
-            bytes_total: bytes_total,
-            budget_bytes: budget_bytes,
-            h1_count: h1_count,
-            img_count: img_count,
-            img_missing_alt: img_missing_alt,
-            img_missing_dims: img_missing_dims,
-            video_count: video_count,
-            video_missing_track: video_missing_track,
-            inline_event_handlers: inline_handlers,
-            javascript_uris: js_uris,
-            unsafe_js_calls: unsafe_js,
-            external_script_violations: ext_violations,
-            inline_script_blocks: inline_blocks,
-            has_landmarks: has_landmarks,
-            has_reduced_motion_css: has_reduced_motion,
-            has_seo_meta: has_seo,
+            bytes_total: bytes_total, budget_bytes: budget_bytes, h1_count: h1_count,
+            img_count: img_count, img_missing_alt: img_missing_alt, img_missing_dims: img_missing_dims,
+            video_count: video_count, video_missing_track: video_missing_track,
+            inline_event_handlers: inline_handlers, javascript_uris: js_uris + bundle_uris,
+            unsafe_js_calls: unsafe_js + bundle_unsafe, external_script_violations: ext_violations,
+            inline_script_blocks: inline_blocks, has_landmarks: has_landmarks,
+            has_reduced_motion_css: has_reduced_motion, has_seo_meta: has_seo,
         },
         findings: findings,
     }
 }
 
-/// Runs the full QA audit across all five BorderSquirrel sites.
+/// Audits a single rendered HTML5 document against all BorderSquirrel QA gates.
+pub fn audit_html_document(site_slug: str, doc: str, budget_bytes: u64) -> SiteQaReport {
+    audit_site_with_bundles(site_slug, doc, [], budget_bytes)
+}
+
+/// Runs the full QA audit across all five sites, their external JS bundles, and `_headers`.
 pub fn verify_all_sites() -> Vec<SiteQaReport> {
     let budget = initial_budget_bytes()
     let reports: Vec<SiteQaReport> = []
     for spec in bsq.web.all_sites() {
-        let html_doc = bsq.web.render_site_html(spec.clone())
-        reports.push(audit_html_document(spec.slug, html_doc, budget))
+        let (html_doc, bundles) = bsq.web.render_site_html_and_bundles(spec.clone())
+        let report = audit_site_with_bundles(spec.slug.clone(), html_doc, bundles, budget)
+        audit_headers_policy(report.site_slug.clone(), bsq.web.render_site_headers(spec), mut report.findings)
+        report.passed = report.findings.len() == 0u64
+        reports.push(report)
     }
     reports
 }
 
 /// Returns `true` when every report in `reports` passed with zero findings.
 pub fn all_reports_passed(reports: Vec<SiteQaReport>) -> bool {
-    if reports.len() == 0u64 {
-        return false
-    }
+    if reports.len() == 0u64 { return false }
     for r in reports {
-        if !r.passed {
-            return false
-        }
+        if !r.passed { return false }
     }
     true
 }
