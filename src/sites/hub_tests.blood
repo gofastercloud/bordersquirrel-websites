@@ -28,6 +28,7 @@ test "hub page links all v2 subdomains with explicit licence boundaries and zero
     let html = render_hub_page().into_str()
     assert(html.contains("https://jugular.bordersquirrel.io/"))
     assert(html.contains("Jugular by Bordersquirrel"))
+    assert(html.contains("Proprietary · Private beta"))
     assert(html.contains("Request Early Access"))
     assert(html.contains("https://telltale.bordersquirrel.io/"))
     assert(html.contains("https://github.com/gofastercloud/telltale"))
@@ -38,13 +39,12 @@ test "hub page links all v2 subdomains with explicit licence boundaries and zero
     assert(html.contains("https://sightline.bordersquirrel.io/"))
     assert(html.contains("https://github.com/gofastercloud/sightline"))
     assert(html.contains("Polyglot AST symbol-graph"))
-    assert(html.contains("AST ChangeContracts"))
     assert(!html.contains("Visual verification"))
     assert(html.contains("https://bloodpool.bordersquirrel.io/"))
     assert(html.contains("https://github.com/gofastercloud/bloodpool"))
     assert(html.contains("Agent and LLM multiplexer"))
-    assert(html.contains("Layer-1 DLP, SSRF, and residency guards"))
     assert(!html.contains("Bounded connection pooling"))
+    assert(html.contains("Pre-release"))
     assert(html.contains("https://github.com/gofastercloud/worldbuilder"))
     assert(html.contains("https://davebarton.cc"))
     assert(!html.contains("github.com/gofastercloud/jugular"))
@@ -113,4 +113,38 @@ test "hub interactive workbench and standalone Ironbark trust dossiers render cl
     assert(hub_url() == "https://bordersquirrel.io/")
     assert(hub_tools().len() == 6u64)
     assert(hub_nav_links().len() == 4u64)
+}
+
+test "hub cards and llms metadata render strictly from public MIT github releases" {
+    let releases = bds.sites.releases.github_public_releases()
+    assert(releases.len() == 5u64)
+    let page = render_hub_page().into_str()
+    let hub_spec = bds.web.all_sites()[0]
+    assert(hub_spec.slug == "hub")
+    let llms = bds.web.render_llms_txt(hub_spec)
+    assert(llms.contains("Bordersquirrel Design System (BDS)"))
+    assert(!llms.contains("BloodHeroUI v0.2.0"))
+    assert(llms.contains("Jugular by Bordersquirrel"))
+    assert(llms.contains("Proprietary · Private beta"))
+    assert(!llms.contains("github.com/gofastercloud/jugular"))
+    for rel in releases {
+        assert(rel.slug != "jugular")
+        let expected_origin = "https://${rel.slug}.bordersquirrel.io/"
+        assert(rel.homepage == expected_origin || rel.homepage.starts_with(expected_origin))
+        assert(rel.repo_url == "https://github.com/gofastercloud/${rel.slug}")
+        assert(!rel.description.is_empty())
+        assert(page.contains(rel.description.clone()))
+        assert(llms.contains(rel.description.clone()))
+        if !rel.release_tag.is_empty() {
+            let expected_rel_prefix = "https://github.com/gofastercloud/${rel.slug}/"
+            assert(rel.release_url.starts_with(expected_rel_prefix))
+            assert(page.contains(rel.release_tag.clone()))
+            assert(page.contains(rel.release_url.clone()))
+            assert(llms.contains(rel.release_tag.clone()))
+            assert(llms.contains(rel.release_url.clone()))
+        }
+    }
+    let fallback = bds.sites.releases.github_release_for("unknown")
+    assert(fallback.repo_url.is_empty())
+    assert(fallback.homepage == "https://unknown.bordersquirrel.io/")
 }

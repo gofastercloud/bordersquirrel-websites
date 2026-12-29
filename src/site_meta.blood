@@ -29,6 +29,16 @@ fn optional_links(hostname: str) -> Vec<str> {
     ]
 }
 
+fn hub_product_llms_line(slug: str, name: str) -> str {
+    let rel = bds.sites.releases.github_release_for(slug)
+    let summary = if !rel.release_tag.is_empty() && !rel.release_url.is_empty() {
+        "MIT open source (${rel.release_tag}). ${rel.description} Release: ${rel.release_url}"
+    } else {
+        "MIT open source. ${rel.description}"
+    }
+    md_link(name, rel.homepage, summary)
+}
+
 fn render_hub_llms(hostname: str) -> str {
     let out = llms_header(
         "BorderSquirrel",
@@ -37,17 +47,17 @@ fn render_hub_llms(hostname: str) -> str {
     )
     out = push_section(out, "Pages", [
         md_link("Home", "https://${hostname}/", "Overview of BorderSquirrel open-source tools and design principles."),
-        md_link("Design System", "https://${hostname}/#design-system", "Shared OKLCH obsidian, crimson, and Cherenkov design system and BloodHeroUI v0.2.0 exports."),
+        md_link("Design System", "https://${hostname}/#design-system", "Shared OKLCH obsidian, crimson, and Cherenkov design system and Bordersquirrel Design System (BDS) exports."),
         md_link("WorldBuilder", "https://${hostname}/#worldbuilder", "Fictional world-building tool that tracks its own canon and history."),
         md_link("Author", "https://${hostname}/#dave-barton", "Background on Dave Barton and related writing."),
     ])
     out = push_section(out, "Products", [
-        md_link("Jugular by Bordersquirrel", "https://jugular.bordersquirrel.io/", "Autonomous software factory with bounded review loops and sandboxing."),
-        md_link("Telltale", "https://telltale.bordersquirrel.io/", "AI-first metrics engine with Learning Mode and an 11-tool MCP server."),
-        md_link("Wireglass", "https://wireglass.bordersquirrel.io/", "Local browser packet analyser built in pure Blood WebAssembly."),
-        md_link("Cutaway", "https://cutaway.bordersquirrel.io/", "Scripted product demo studio with captioned launch films."),
-        md_link("Sightline", "https://sightline.bordersquirrel.io/", "Polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in."),
-        md_link("Bloodpool", "https://bloodpool.bordersquirrel.io/", "Warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, and optional Telltale telemetry."),
+        md_link("Jugular by Bordersquirrel", "https://jugular.bordersquirrel.io/", "Proprietary · Private beta autonomous software factory with bounded review loops and sandboxing."),
+        hub_product_llms_line("telltale", "Telltale"),
+        hub_product_llms_line("wireglass", "Wireglass"),
+        hub_product_llms_line("cutaway", "Cutaway"),
+        hub_product_llms_line("sightline", "Sightline"),
+        hub_product_llms_line("bloodpool", "Bloodpool"),
     ])
     let opt = optional_links(hostname)
     opt.push(md_link("WorldBuilder repository", "https://github.com/gofastercloud/worldbuilder", "Public WorldBuilder source repository."))
