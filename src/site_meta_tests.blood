@@ -1,0 +1,84 @@
+/// Deterministic tests for `llms.txt` and RFC 9116 `.well-known/security.txt` emitters.
+namespace bsq.web
+
+test "render_security_txt emits required RFC 9116 fields for all five sites" {
+    let sites = all_sites()
+    assert(sites.len() == 5u64)
+    for spec in sites {
+        let doc = render_security_txt(spec.clone())
+        assert(doc.contains("Contact: mailto:security@bordersquirrel.io\n"))
+        assert(doc.contains("Canonical: https://${spec.hostname}/.well-known/security.txt\n"))
+        assert(doc.contains("Expires: 2027-12-31T23:59:59Z\n"))
+        assert(doc.contains("Preferred-Languages: en\n"))
+        assert(doc.contains("Policy: https://bordersquirrel.io/#security\n"))
+        assert(doc.ends_with("\n"))
+        assert(!doc.contains("worktrees"))
+        assert(!doc.contains("src/"))
+        assert(!doc.contains("deploy/"))
+    }
+}
+
+test "render_llms_txt follows llmstxt.org structure for all five sites" {
+    for spec in all_sites() {
+        let doc = render_llms_txt(spec.clone())
+        assert(doc.starts_with("# "))
+        assert(doc.contains("\n\n> "))
+        assert(doc.contains("\n## "))
+        assert(doc.contains("\n## Optional\n"))
+        assert(doc.contains("](https://${spec.hostname}/"))
+        assert(doc.contains("https://${spec.hostname}/.well-known/security.txt"))
+        assert(doc.contains("https://${spec.hostname}/sitemap.xml"))
+        assert(doc.contains("https://${spec.hostname}/robots.txt"))
+        assert(doc.ends_with("\n"))
+    }
+}
+
+test "render_llms_txt keeps site copy public, accurate, and Australian English" {
+    for spec in all_sites() {
+        let doc = render_llms_txt(spec.clone())
+        assert(!doc.contains("worktrees"))
+        assert(!doc.contains("src/"))
+        assert(!doc.contains("deploy/"))
+        assert(!doc.contains("analyzer"))
+        if spec.slug == "hub" {
+            assert(doc.contains("# BorderSquirrel\n"))
+            assert(doc.contains("https://jugular.bordersquirrel.io/"))
+            assert(doc.contains("https://pacemaker.bordersquirrel.io/"))
+            assert(doc.contains("https://wasmshark.bordersquirrel.io/"))
+            assert(doc.contains("https://demo.bordersquirrel.io/"))
+        }
+        if spec.slug == "wasmshark" {
+            assert(doc.contains("analyser"))
+            assert(doc.contains("http://127.0.0.1:11434"))
+        }
+        if spec.slug == "pacemaker" {
+            assert(doc.contains("11-tool MCP server"))
+        }
+        if spec.slug == "demo" {
+            assert(doc.contains("bloodcap"))
+            assert(doc.contains("bloodwright"))
+            assert(doc.contains("bloodshot"))
+        }
+        if spec.slug == "jugular" {
+            assert(doc.contains("Ed25519"))
+            assert(doc.contains("Seatbelt"))
+        }
+    }
+}
+
+test "render_llms_txt falls back cleanly for an unknown site spec" {
+    let custom = SiteBuildSpec {
+        slug: "custom",
+        hostname: "custom.bordersquirrel.io",
+        canonical_url: "https://custom.bordersquirrel.io/",
+        og_title: "Custom Site",
+        og_description: "Minimal static documentation site.",
+        og_image_path: "/assets/hero/custom.jpg",
+        hero_assets: [],
+    }
+    let doc = render_llms_txt(custom)
+    assert(doc.starts_with("# Custom Site\n\n> Minimal static documentation site.\n"))
+    assert(doc.contains("](https://custom.bordersquirrel.io/)"))
+    assert(doc.contains("https://custom.bordersquirrel.io/.well-known/security.txt"))
+    assert(doc.contains("https://custom.bordersquirrel.io/sitemap.xml"))
+}

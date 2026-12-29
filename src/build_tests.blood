@@ -28,6 +28,7 @@ test "robots.txt and sitemap.xml include canonical hostnames" {
         let sitemap = render_sitemap_xml(spec.clone())
         assert(sitemap.contains("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"))
         assert(sitemap.contains("<loc>${spec.canonical_url}</loc>"))
+        assert(sitemap.contains("<loc>https://${spec.hostname}/llms.txt</loc>"))
     }
 }
 
@@ -72,6 +73,8 @@ test "render_site_headers isolates Ollama connect-src to wasmshark and enforces 
         assert(!hdr.contains("'unsafe-eval'"))
         assert(hdr.contains("Cross-Origin-Opener-Policy: same-origin"))
         assert(hdr.contains("Cross-Origin-Resource-Policy: same-origin"))
+        assert(hdr.contains("\n/llms.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n"))
+        assert(hdr.contains("\n/.well-known/security.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n"))
         if spec.slug == "wasmshark" {
             assert(hdr.contains("connect-src 'self' http://127.0.0.1:11434;"))
         } else {
@@ -105,11 +108,31 @@ test "build_all_sites writes hashed hero posters, external JS bundles, manifest,
             let index_path = std.path.join(site_dir.clone(), "index.html")
             let headers_path = std.path.join(site_dir.clone(), "_headers")
             let manifest_path = std.path.join(site_dir.clone(), "asset-manifest.json")
+            let robots_path = std.path.join(site_dir.clone(), "robots.txt")
+            let sitemap_path = std.path.join(site_dir.clone(), "sitemap.xml")
+            let llms_path = std.path.join(site_dir.clone(), "llms.txt")
+            let sec_path = std.path.join(std.path.join(site_dir.clone(), ".well-known"), "security.txt")
             assert(std.sys.Fs.exists(index_path.clone())?)
-            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "robots.txt"))?)
-            assert(std.sys.Fs.exists(std.path.join(site_dir.clone(), "sitemap.xml"))?)
+            assert(std.sys.Fs.exists(robots_path.clone())?)
+            assert(std.sys.Fs.exists(sitemap_path.clone())?)
+            assert(std.sys.Fs.exists(llms_path.clone())?)
+            assert(std.sys.Fs.exists(sec_path.clone())?)
             assert(std.sys.Fs.exists(headers_path.clone())?)
             assert(std.sys.Fs.exists(manifest_path.clone())?)
+
+            let robots_text = std.sys.Fs.read_text(robots_path)?
+            assert(robots_text.contains("Sitemap: https://${spec.hostname}/sitemap.xml"))
+            let sitemap_text = std.sys.Fs.read_text(sitemap_path)?
+            assert(sitemap_text.contains("<loc>https://${spec.hostname}/llms.txt</loc>"))
+            let llms_text = std.sys.Fs.read_text(llms_path)?
+            assert(llms_text.starts_with("# "))
+            assert(llms_text.contains("https://${spec.hostname}/.well-known/security.txt"))
+            let sec_text = std.sys.Fs.read_text(sec_path)?
+            assert(sec_text.contains("Contact: mailto:security@bordersquirrel.io"))
+            assert(sec_text.contains("Canonical: https://${spec.hostname}/.well-known/security.txt"))
+            assert(sec_text.contains("Expires: 2027-12-31T23:59:59Z"))
+            assert(sec_text.contains("Preferred-Languages: en"))
+            assert(sec_text.contains("Policy: https://bordersquirrel.io/#security"))
 
             let index_html = std.sys.Fs.read_text(index_path)?
             let manifest = std.sys.Fs.read_text(manifest_path)?

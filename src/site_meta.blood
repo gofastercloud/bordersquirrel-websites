@@ -1,0 +1,171 @@
+/// Pure-Blood emitters for `llms.txt` (`llmstxt.org`) and RFC 9116 `.well-known/security.txt`.
+///
+/// Generates public, static metadata for all five `*.bordersquirrel.io` properties
+/// with Australian English copy and zero private-repository details.
+namespace bsq.web
+
+fn md_link(label: str, url: str, summary: str) -> str {
+    "- [${label}](${url}): ${summary}\n"
+}
+
+fn push_section(mut out: str, heading: str, items: Vec<str>) {
+    out.push("\n## ${heading}\n\n")
+    for item in items {
+        out.push(item)
+    }
+}
+
+fn llms_header(title: str, blockquote: str, intro: str) -> str {
+    "# ${title}\n\n> ${blockquote}\n\n${intro}\n"
+}
+
+fn optional_links(hostname: str) -> Vec<str> {
+    [
+        md_link("Security policy", "https://${hostname}/.well-known/security.txt", "RFC 9116 security contact and disclosure metadata."),
+        md_link("Sitemap", "https://${hostname}/sitemap.xml", "Canonical XML sitemap including the site root and llms.txt."),
+        md_link("Robots", "https://${hostname}/robots.txt", "Crawler guidance and sitemap location."),
+    ]
+}
+
+fn render_hub_llms(hostname: str) -> str {
+    let out = llms_header(
+        "BorderSquirrel",
+        "Pure Blood 0.0.25 open-source studio hub, shared design system gallery, and WorldBuilder.",
+        "Static-first engineering showcase served with strict HTTP security headers, zero cookies, zero trackers, and zero npm runtime dependencies.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", "https://${hostname}/", "Overview of BorderSquirrel open-source tools and design principles."),
+        md_link("Design System", "https://${hostname}/#design-system", "Shared OKLCH obsidian, crimson, and Cherenkov design system and BloodHeroUI v0.2.0 exports."),
+        md_link("WorldBuilder", "https://${hostname}/#worldbuilder", "Fictional world-building tool that tracks its own canon and history."),
+        md_link("Author", "https://${hostname}/#dave-barton", "Background on Dave Barton and related writing."),
+    ])
+    push_section(mut out, "Products", [
+        md_link("Jugular", "https://jugular.bordersquirrel.io/", "Autonomous software factory with bounded review loops and sandboxing."),
+        md_link("Pacemaker", "https://pacemaker.bordersquirrel.io/", "AI-first metrics engine with Learning Mode and an 11-tool MCP server."),
+        md_link("WASMShark", "https://wasmshark.bordersquirrel.io/", "Local browser packet analyser built in pure Blood WebAssembly."),
+        md_link("blood.demo", "https://demo.bordersquirrel.io/", "Scripted product demo studio with captioned launch films."),
+    ])
+    let opt = optional_links(hostname)
+    opt.push(md_link("WorldBuilder repository", "https://github.com/gofastercloud/worldbuilder", "Public WorldBuilder source repository."))
+    opt.push(md_link("davebarton.cc", "https://davebarton.cc", "Author notes and personal site."))
+    push_section(mut out, "Optional", opt)
+    out
+}
+
+fn render_jugular_llms(hostname: str) -> str {
+    let out = llms_header(
+        "Jugular",
+        "Autonomous software factory in pure Blood 0.0.25 with bounded Builder-Critic review loops.",
+        "Delegates engineering tasks inside Seatbelt and Landlock sandboxes using signed Ed25519 warrants, strict retry caps, and independent verification before anything lands.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", "https://${hostname}/", "Product overview, safety model, and autonomous workflow summary."),
+        md_link("Review loop", "https://${hostname}/#review-loop", "Interactive walkthrough of the two-cycle Builder to Critic review loop."),
+        md_link("Operations envelopes", "https://${hostname}/#ops-envelopes", "Capability boundaries, sandbox rules, and retry ceilings."),
+        md_link("Get started", "https://${hostname}/#get-started", "Local build and verification entry points."),
+    ])
+    push_section(mut out, "Ecosystem", [
+        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+        md_link("Jugular launch film", "https://demo.bordersquirrel.io/#film-jugular", "Captioned launch film produced with blood.demo."),
+    ])
+    push_section(mut out, "Optional", optional_links(hostname))
+    out
+}
+
+fn render_pacemaker_llms(hostname: str) -> str {
+    let out = llms_header(
+        "Pacemaker",
+        "AI-first metrics engine written in pure Blood 0.0.25 with Learning Mode and an 11-tool MCP server.",
+        "Runs a 348M/s in-process ring buffer and 1.68M/s full anomaly ingest within 1.45 MiB peak RAM across 1.1B records, avoiding heavy cluster footprints.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", "https://${hostname}/", "Overview of Pacemaker architecture and baseline drift detection."),
+        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Published throughput and memory receipts."),
+        md_link("Agent setup", "https://${hostname}/#agent-setup", "Configuration snippet for connecting MCP-compatible coding agents."),
+        md_link("Learning Mode", "https://${hostname}/#learning-mode", "Quiet warm-up window for establishing service baselines."),
+        md_link("MCP Explorer", "https://${hostname}/#mcp-explorer", "Reference for all 11 exposed MCP tools."),
+    ])
+    push_section(mut out, "Ecosystem", [
+        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+        md_link("Pacemaker launch film", "https://demo.bordersquirrel.io/#film-pacemaker", "Captioned launch film produced with blood.demo."),
+    ])
+    push_section(mut out, "Optional", optional_links(hostname))
+    out
+}
+
+fn render_wasmshark_llms(hostname: str) -> str {
+    let out = llms_header(
+        "WASMShark",
+        "Local browser packet analyser built in pure Blood 0.0.25 WebAssembly with zero upload egress.",
+        "Parses PCAP and PCAPNG captures in volatile tab memory, decodes JA4 TLS fingerprints, supports Wireshark Display Filters, local in-memory TLS decryption, and optional loopback Ollama triage at http://127.0.0.1:11434.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", "https://${hostname}/", "Privacy-first packet forensics overview and browser execution model."),
+        md_link("Filter playground", "https://${hostname}/#filter-playground", "Interactive JA4 and Wireshark Display Filter syntax validator."),
+        md_link("Comparison", "https://${hostname}/#comparison", "Pure-Blood WebAssembly footprint compared with legacy JavaScript tooling."),
+        md_link("Get started", "https://${hostname}/#get-started", "Local build checks and explicit loopback origin configuration."),
+    ])
+    push_section(mut out, "Ecosystem", [
+        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+        md_link("WASMShark launch film", "https://demo.bordersquirrel.io/#film-wasmshark", "Captioned launch film produced with blood.demo."),
+    ])
+    push_section(mut out, "Optional", optional_links(hostname))
+    out
+}
+
+fn render_demo_llms(hostname: str) -> str {
+    let out = llms_header(
+        "blood.demo",
+        "Scripted product demo studio in pure Blood 0.0.25 combining bloodcap, bloodwright, and bloodshot.",
+        "Produces versioned, captioned launch films with Two-Stage Fast Authoring and Multimodal Visual QA checks before release.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", "https://${hostname}/", "Overview of the scripted cinema studio and media delivery model."),
+        md_link("Pipeline", "https://${hostname}/#pipeline", "Two-Stage Fast Authoring and Multimodal Visual QA workflow."),
+        md_link("Launch films", "https://${hostname}/#launch-films", "Rendered launch films with WebVTT captions."),
+        md_link("Verify", "https://${hostname}/#verify", "Local verification checks for rendered media and captions."),
+    ])
+    push_section(mut out, "Launch films", [
+        md_link("Jugular film", "https://${hostname}/#film-jugular", "30-second captioned launch film for Jugular."),
+        md_link("Pacemaker film", "https://${hostname}/#film-pacemaker", "20-second captioned launch film for Pacemaker."),
+        md_link("WASMShark film", "https://${hostname}/#film-wasmshark", "24-second captioned launch film for WASMShark."),
+    ])
+    push_section(mut out, "Optional", optional_links(hostname))
+    out
+}
+
+fn render_generic_llms(spec: SiteBuildSpec) -> str {
+    let out = llms_header(
+        spec.og_title.clone(),
+        spec.og_description.clone(),
+        "Public static documentation index for ${spec.hostname}.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", spec.canonical_url, spec.og_description),
+    ])
+    push_section(mut out, "Optional", optional_links(spec.hostname))
+    out
+}
+
+/// Generates an `llmstxt.org`-formatted `llms.txt` index for a BorderSquirrel site.
+pub fn render_llms_txt(spec: SiteBuildSpec) -> str {
+    match spec.slug {
+        "hub" => render_hub_llms(spec.hostname),
+        "jugular" => render_jugular_llms(spec.hostname),
+        "pacemaker" => render_pacemaker_llms(spec.hostname),
+        "wasmshark" => render_wasmshark_llms(spec.hostname),
+        "demo" => render_demo_llms(spec.hostname),
+        _ => render_generic_llms(spec),
+    }
+}
+
+/// Generates an RFC 9116 compliant `.well-known/security.txt` for a site property.
+pub fn render_security_txt(spec: SiteBuildSpec) -> str {
+    let out = "# Security contact and disclosure policy for ${spec.hostname}\n"
+    out.push("Contact: mailto:security@bordersquirrel.io\n")
+    out.push("Expires: 2027-12-31T23:59:59Z\n")
+    out.push("Preferred-Languages: en\n")
+    out.push("Canonical: https://${spec.hostname}/.well-known/security.txt\n")
+    out.push("Policy: https://bordersquirrel.io/#security\n")
+    out
+}

@@ -3,9 +3,9 @@
 /// Emits `dist/{hub,jugular,pacemaker,wasmshark,demo}/` with pre-rendered HTML5,
 /// external BLAKE3-hashed JavaScript bundles (`./assets/<slug>.<blake3-12>.js`),
 /// BLAKE3-hashed hero posters (`./assets/hero/<stem>.<blake3-12>.<ext>`),
-/// `asset-manifest.json`, OpenGraph metadata, `robots.txt`, `sitemap.xml`, and
-/// strict per-site Cloudflare `_headers` rules (isolating loopback Ollama
-/// `connect-src` exclusively to `wasmshark.bordersquirrel.io`).
+/// `asset-manifest.json`, OpenGraph metadata, `robots.txt`, `sitemap.xml`,
+/// `llms.txt`, `.well-known/security.txt`, and strict per-site Cloudflare
+/// `_headers` rules (isolating loopback Ollama `connect-src` to WASMShark).
 namespace bsq.web
 
 /// Build metadata for a single BorderSquirrel web property.
@@ -306,6 +306,8 @@ pub fn render_site_headers(spec: SiteBuildSpec) -> str {
     out.push("\n/asset-manifest.json\n  Cache-Control: public, max-age=300, must-revalidate\n")
     out.push("\n/robots.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n")
     out.push("\n/sitemap.xml\n  Cache-Control: public, max-age=3600, must-revalidate\n")
+    out.push("\n/llms.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n")
+    out.push("\n/.well-known/security.txt\n  Cache-Control: public, max-age=3600, must-revalidate\n")
     out
 }
 
@@ -322,6 +324,11 @@ pub fn render_sitemap_xml(spec: SiteBuildSpec) -> str {
     out.push("    <loc>${spec.canonical_url}</loc>\n")
     out.push("    <changefreq>weekly</changefreq>\n")
     out.push("    <priority>1.0</priority>\n")
+    out.push("  </url>\n")
+    out.push("  <url>\n")
+    out.push("    <loc>https://${spec.hostname}/llms.txt</loc>\n")
+    out.push("    <changefreq>weekly</changefreq>\n")
+    out.push("    <priority>0.6</priority>\n")
     out.push("  </url>\n")
     out.push("</urlset>\n")
     out
@@ -429,9 +436,13 @@ pub fn build_site(
     let (raw_doc, bundles) = render_site_html_and_bundles(spec.clone())
     let html_doc = rewrite_asset_urls(raw_doc, spec.clone(), assets.clone())
     let scripts_written = write_script_bundles(site_dir.clone(), bundles.clone())?
+    let well_known_dir = std.path.join(site_dir.clone(), ".well-known")
+    std.sys.Fs.make_dir_all(well_known_dir.clone())?
     std.sys.write_text(std.path.join(site_dir.clone(), "index.html"), html_doc)?
     std.sys.write_text(std.path.join(site_dir.clone(), "robots.txt"), render_robots_txt(spec.clone()))?
     std.sys.write_text(std.path.join(site_dir.clone(), "sitemap.xml"), render_sitemap_xml(spec.clone()))?
+    std.sys.write_text(std.path.join(site_dir.clone(), "llms.txt"), render_llms_txt(spec.clone()))?
+    std.sys.write_text(std.path.join(well_known_dir, "security.txt"), render_security_txt(spec.clone()))?
     std.sys.write_text(
         std.path.join(site_dir.clone(), "asset-manifest.json"),
         render_asset_manifest_json(spec.clone(), assets.clone(), bundles),
