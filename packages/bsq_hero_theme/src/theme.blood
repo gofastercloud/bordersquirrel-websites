@@ -169,11 +169,12 @@ pub fn bsq_theme_document(target: BsqTarget) -> hero.theme.ThemeDocument {
         surface_tertiary: .Some(obsidian_elevated()),
         overlay: .Some(obsidian_overlay()),
         overlay_foreground: .Some(text_primary()),
-        overlay_hairline: .Some(border_subtle()),
+        overlay_hairline: .Some(hero.core.with_alpha(text_primary(), 0.08)),
         default: .Some(obsidian_elevated()),
         default_foreground: .Some(text_primary()),
-        accent: .Some(crimson_core()),
+        accent: .Some(crimson_action()),
         accent_foreground: .Some(text_primary()),
+        accent_hover: .Some(crimson_core()),
         success: .Some(telemetry_pacing()),
         warning: .Some(telemetry_arrhythmia()),
         danger: .Some(telemetry_flatline()),
@@ -181,12 +182,14 @@ pub fn bsq_theme_document(target: BsqTarget) -> hero.theme.ThemeDocument {
         field_foreground: .Some(text_primary()),
         field_placeholder: .Some(text_muted()),
         field_border: .Some(border_ui()),
+        field_border_width: .Some(1.0),
         border: .Some(border_ui()),
         separator: .Some(border_subtle()),
         focus: .Some(cyan_core()),
         link: .Some(secondary),
         spacing: .Some(4.0),
         radius: .Some(8.0),
+        line_height: .Some(1.6),
     }
 }
 
@@ -206,7 +209,7 @@ pub fn bsq_theme_from_json(source: str) -> hero.theme.ThemeDocument fails { std.
 }
 
 /// Verify WCAG contrast invariants on a resolved BorderSquirrel `hero.theme.Theme`:
-/// primary text >= 7.0:1 (AAA) on void & surface; muted text, border, and focus >= 4.5:1.
+/// primary and muted text >= 7.0:1 (AAA) on void & surface; border, focus, and accent_foreground >= 4.5:1.
 pub fn bsq_contrast_ok(t: hero.theme.Theme) -> bool {
     let fg_void = hero.core.contrast(t.foreground, t.background)
     let fg_surf = hero.core.contrast(t.foreground, t.surface)
@@ -216,14 +219,16 @@ pub fn bsq_contrast_ok(t: hero.theme.Theme) -> bool {
     let border_surf = hero.core.contrast(t.border, t.surface)
     let focus_void = hero.core.contrast(t.focus, t.background)
     let focus_surf = hero.core.contrast(t.focus, t.surface)
+    let accent_fg = hero.core.contrast(t.accent_foreground, t.accent)
     fg_void >= 7.0
         && fg_surf >= 7.0
-        && muted_void >= 4.5
-        && muted_surf >= 4.5
+        && muted_void >= 7.0
+        && muted_surf >= 7.0
         && border_void >= 4.5
         && border_surf >= 4.5
         && focus_void >= 4.5
         && focus_surf >= 4.5
+        && accent_fg >= 4.5
 }
 
 /// Paint the minimalist geometric squirrel monogram mark onto a Blood `ui.canvas.Ctx`.

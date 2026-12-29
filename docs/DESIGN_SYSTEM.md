@@ -6,7 +6,7 @@ All prose, documentation, and site copy use **Australian English** (`colour`, `a
 
 ## 1. Colour System & WCAG AAA Contrast
 
-Tokens are defined in [`src/design/tokens.blood`](../src/design/tokens.blood) with dual OKLCH (`oklch(L C H)`) and sRGB hex values. The built-in `bsq.design.audit_contrast_ok()` gate verifies every token against Obsidian Void (`#07080B`) and Obsidian Surface (`#11141C`):
+Tokens are defined in [`src/design/tokens.blood`](../src/design/tokens.blood) with dual OKLCH (`oklch(L C H)`) and sRGB hex values, and exported canonically to [`docs/design-tokens.json`](./design-tokens.json) and the compact [`docs/BSQ_DESIGN_REF.md`](./BSQ_DESIGN_REF.md) quick reference. Contrast linearisation uses 1P `std.f64.pow`. The built-in `bsq.design.audit_contrast_ok()` gate verifies every token against Obsidian Void (`#07080B`) and Obsidian Surface (`#11141C`):
 
 - **Body text, accent text, and telemetry data:** `>= 7.0:1` (WCAG AAA)
 - **UI borders, UI accents, and critical telemetry:** `>= 4.5:1`
@@ -39,7 +39,8 @@ Tokens are defined in [`src/design/tokens.blood`](../src/design/tokens.blood) wi
 
 - **Editorial grotesque stack:** `"Space Grotesk", "Inter", "Helvetica Neue", system-ui, -apple-system, sans-serif`
 - **Telemetry & code stack:** `"JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace` (`font-variant-numeric: tabular-nums`)
-- **Fluid type scale:** `--bsq-type-hero`, `--bsq-type-section`, `--bsq-type-heading`, `--bsq-type-body`, `--bsq-type-label`, `--bsq-type-telemetry`, `--bsq-type-micro` using CSS `clamp(...)`.
+- **Fluid type scale:** `--bsq-type-hero` (`clamp(2.125rem, 5.2vw, 4.5rem)`, `1.06` leading, `-0.032em` tracking), `--bsq-type-section`, `--bsq-type-heading`, `--bsq-type-body`, `--bsq-type-label`, `--bsq-type-telemetry`, and `--bsq-type-micro` using CSS `clamp(...)`.
+- **Surface & overflow craft:** 1px top specular inner highlights (`--bsq-specular-top`), soft `oklab` ambient hero glow (`--bsq-ambient-hero`), tactile arrow CTAs, stacked metric card labels above tabular numerals, `overflow-x: clip` and `min-width: 0` guards for 390px mobile viewports, and a single-row scrollable pill switcher.
 - **4px architectural spacing grid:** `--bsq-space-1` (`0.25rem`) through `--bsq-space-12` (`3rem`), `--bsq-gutter`, `--bsq-section-y`, `--bsq-container-max` (`80rem`), and radii `--bsq-radius-xs` to `--bsq-radius-pill`.
 - **Motion tokens:** `--bsq-motion-snappy` (`140ms`), `--bsq-motion-tail-flick` (`240ms`), `--bsq-motion-acorn` (`120ms`), `--bsq-motion-sweep` (`360ms`), `--bsq-motion-reveal` (`420ms`). Every motion rule has a matching `@media (prefers-reduced-motion: reduce)` override collapsing animation and transition durations to `0.01ms` and disabling hover transforms.
 
@@ -55,9 +56,10 @@ Implemented in [`src/design/layout.blood`](../src/design/layout.blood) and [`src
 
 [`src/design/css.blood`](../src/design/css.blood) exports the canonical tokens for every consumer target:
 
-- `render_stylesheet()` / `render_full_stylesheet()`: CSS custom properties, base styles, motifs, reduced-motion overrides, and component kit CSS.
-- `export_theme_json(target)`: JSON token bundle for web UIs.
-- `export_blood_hero_theme(target)`: `HeroTheme` descriptor snippet for `BloodHeroUI v0.2.0` (`StaticSite`, `JugularWebUi`, `WasmSharkHeroUi`, `PacemakerWebUi`).
+- `render_stylesheet()` / `render_full_stylesheet()`: CSS custom properties, base styles, motifs, polish/overflow guards, reduced-motion overrides, and component kit CSS.
+- `export_theme_json(target)`: JSON token bundle encoded via 1P `std.json.encode`.
+- `export_blood_hero_theme(target)`: `hero.theme.ThemeDocument` snippet for `BloodHeroUI v0.2.0` (`StaticSite`, `JugularWebUi`, `WasmSharkHeroUi`, `PacemakerWebUi`).
+- Inline SVG helpers (`render_monogram_svg`, `render_tail_divider_svg`) escape all attributes with `html.escape_attr` and mark empty-label SVGs decorative with `aria-hidden="true" focusable="false"`.
 
 ## 5. Automated QA & Lighthouse-Readiness Gates
 
@@ -78,6 +80,6 @@ Implemented in [`src/design/layout.blood`](../src/design/layout.blood) and [`src
 
 ```sh
 blood check
-BLOOD_DB=/tmp/bt-11 blood test
+BLOOD_DB=/tmp/bt-13 blood test
 bandage audit
 ```

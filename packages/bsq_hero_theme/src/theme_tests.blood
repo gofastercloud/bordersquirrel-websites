@@ -44,6 +44,11 @@ test "canonical contrast invariants pass for all targets" {
         let t = bsq_theme(target)
         assert(t.is_dark())
         assert(t.preset == .BloodRed)
+        assert(t.accent == crimson_action())
+        assert(t.accent_hover == .Some(crimson_core()))
+        assert(t.field_border_width == 1.0)
+        assert(t.overlay_hairline.a > 0.05 && t.overlay_hairline.a < 0.12)
+        assert(t.line_height == 1.6)
         assert(bsq_contrast_ok(t))
     }
 }

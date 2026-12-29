@@ -115,68 +115,13 @@ pub struct PortableTheme {
     pub reduced_motion_required: bool
 }
 
-/// Natural log approximation using range reduction to `[0.5, 1.5]` and atanh series.
-fn approx_ln(x: f64) -> f64 {
-    if x <= 0.0 {
-        return 0.0
-    }
-    let ln2 = 0.6931471805599453
-    let v = x
-    let k: i64 = 0
-    while v > 1.4142135623730951 {
-        v = v * 0.5
-        k += 1
-    }
-    while v < 0.7071067811865476 {
-        v = v * 2.0
-        k -= 1
-    }
-    let y = (v - 1.0) / (v + 1.0)
-    let y2 = y * y
-    let term = y
-    let sum = y
-    for i in 1..14 {
-        term = term * y2
-        let denom = (2 * i + 1).to_f64()
-        sum += term / denom
-    }
-    (k.to_f64() * ln2) + (2.0 * sum)
-}
-
-/// Exponential approximation using range reduction and Maclaurin series.
-fn approx_exp(x: f64) -> f64 {
-    let ln2 = 0.6931471805599453
-    let inv_ln2 = 1.4426950408889634
-    let kf = x * inv_ln2
-    let k: i64 = if kf >= 0.0 { (kf + 0.5).to_i64() } else { (kf - 0.5).to_i64() }
-    let r = x - (k.to_f64() * ln2)
-    let sum = 1.0
-    let term = 1.0
-    for i in 1..16 {
-        term = term * r / i.to_f64()
-        sum += term
-    }
-    let scale: f64 = 1.0
-    if k > 0 {
-        for _ in 0..k {
-            scale = scale * 2.0
-        }
-    } else if k < 0 {
-        let neg_k = 0 - k
-        for _ in 0..neg_k {
-            scale = scale * 0.5
-        }
-    }
-    sum * scale
-}
-
-/// Linearises a single 8-bit sRGB channel per WCAG 2.1 specification.
+/// Linearises a single 8-bit sRGB channel per WCAG 2.1 using 1P `std.f64.pow`.
 pub fn srgb_channel_to_linear(channel: u8) -> f64 {
     let s = channel.to_f64() / 255.0
     if s <= 0.04045 {
         return s / 12.92
     }
-    approx_exp(2.4 * approx_ln((s + 0.055) / 1.055))
+    std.f64.pow((s + 0.055) / 1.055, 2.4)
 }
 
 /// Computes WCAG 2.1 relative luminance in `0.0..=1.0`.
@@ -218,6 +163,57 @@ pub fn format_oklch(c: Oklch) -> str {
     let h_int = h_tenth / 10
     let h_frac = h_tenth % 10
     "oklch(${l_int}.${pad3(l_frac)} ${c_int}.${pad3(c_frac)} ${h_int}.${h_frac})"
+}
+
+/// Formats an OKLCH token as a BloodHeroUI v0.2.0 `hero.core.oklch(L, C, H)` expression.
+pub fn format_hero_oklch(c: Oklch) -> str {
+    let l_milli = (c.l * 1000.0 + 0.5).to_i64()
+    let c_milli = (c.c * 1000.0 + 0.5).to_i64()
+    let h_tenth = (c.h * 10.0 + 0.5).to_i64()
+    "hero.core.oklch(${l_milli / 1000}.${pad3(l_milli % 1000)}, ${c_milli / 1000}.${pad3(c_milli % 1000)}, ${h_tenth / 10}.${h_tenth % 10})"
+}
+
+/// Structured surface triplet for `std.json.encode`.
+@derive(std.Json)
+pub struct ThemeSurfacesJson {
+    @std.Json(rename: "void")
+    pub bg_void: str
+    pub card: str
+    pub elevated: str
+}
+
+/// Structured foreground triplet for `std.json.encode`.
+@derive(std.Json)
+pub struct ThemeForegroundJson {
+    pub primary: str
+    pub secondary: str
+    pub muted: str
+}
+
+/// Structured portable JSON theme bundle encoded via 1P `std.json.encode`.
+@derive(std.Json)
+pub struct ThemeBundleJson {
+    pub id: str
+    pub name: str
+    pub version: str
+    @std.Json(rename: "accentPrimary")
+    pub accent_primary: str
+    @std.Json(rename: "accentSecondary")
+    pub accent_secondary: str
+    pub surfaces: ThemeSurfacesJson
+    pub foreground: ThemeForegroundJson
+    @std.Json(rename: "borderUi")
+    pub border_ui: str
+    @std.Json(rename: "focusRing")
+    pub focus_ring: str
+    @std.Json(rename: "reducedMotionRequired")
+    pub reduced_motion_required: bool
+    @std.Json(rename: "watermarkOpacity")
+    pub watermark_opacity: f64
+    @std.Json(rename: "wcagAaaBodyMin")
+    pub wcag_aaa_body_min: f64
+    @std.Json(rename: "wcagUiMin")
+    pub wcag_ui_min: f64
 }
 
 fn pad3(n: i64) -> str {
@@ -323,8 +319,8 @@ pub fn font_mono_stack() -> str {
 /// Fluid editorial grotesque + mono type scale.
 pub fn type_scale() -> Vec<TypeScaleToken> {
     [
-        TypeScaleToken { name: "display-hero", css_var: "--bsq-type-hero", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(2.5rem, 6vw, 5.25rem)", line_height: "0.98", tracking: "-0.035em", weight: 700, tabular_nums: false },
-        TypeScaleToken { name: "display-section", css_var: "--bsq-type-section", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(1.75rem, 3.6vw, 3rem)", line_height: "1.06", tracking: "-0.025em", weight: 600, tabular_nums: false },
+        TypeScaleToken { name: "display-hero", css_var: "--bsq-type-hero", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(2.125rem, 5.2vw, 4.5rem)", line_height: "1.06", tracking: "-0.032em", weight: 650, tabular_nums: false },
+        TypeScaleToken { name: "display-section", css_var: "--bsq-type-section", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(1.625rem, 3.2vw, 2.75rem)", line_height: "1.1", tracking: "-0.024em", weight: 600, tabular_nums: false },
         TypeScaleToken { name: "heading", css_var: "--bsq-type-heading", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(1.25rem, 2vw, 1.625rem)", line_height: "1.2", tracking: "-0.015em", weight: 600, tabular_nums: false },
         TypeScaleToken { name: "body", css_var: "--bsq-type-body", family_var: "var(--bsq-font-sans)", size_clamp: "clamp(1rem, 1.05vw, 1.125rem)", line_height: "1.6", tracking: "0em", weight: 400, tabular_nums: false },
         TypeScaleToken { name: "label-ui", css_var: "--bsq-type-label", family_var: "var(--bsq-font-mono)", size_clamp: "0.8125rem", line_height: "1.35", tracking: "0.06em", weight: 500, tabular_nums: true },

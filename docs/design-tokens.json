@@ -1,0 +1,94 @@
+{
+  "$schema": "https://bordersquirrel.io/schemas/design-tokens.v1.json",
+  "name": "BorderSquirrel Obsidian Noir",
+  "version": "0.1.0",
+  "toolchain": "blood 0.0.25",
+  "heroUi": "Porabuild/BloodHeroUI@v0.2.0",
+  "color": {
+    "obsidian": {
+      "void": { "css": "--bsq-surface-void", "oklch": "oklch(0.135 0.007 269.0)", "hex": "#07080B", "role": "surface" },
+      "base": { "css": "--bsq-surface-base", "oklch": "oklch(0.159 0.011 268.0)", "hex": "#0B0D12", "role": "surface" },
+      "surface": { "css": "--bsq-surface-card", "oklch": "oklch(0.192 0.017 268.7)", "hex": "#11141C", "role": "surface" },
+      "elevated": { "css": "--bsq-surface-elevated", "oklch": "oklch(0.223 0.022 269.0)", "hex": "#171B26", "role": "surface" },
+      "overlay": { "css": "--bsq-surface-overlay", "oklch": "oklch(0.258 0.027 269.2)", "hex": "#1E2331", "role": "surface" }
+    },
+    "border": {
+      "subtle": { "css": "--bsq-border-subtle", "oklch": "oklch(0.298 0.031 266.2)", "hex": "#262D3D", "role": "border-subtle" },
+      "ui": { "css": "--bsq-border-ui", "oklch": "oklch(0.618 0.041 268.6)", "hex": "#7B859F", "role": "border-ui" },
+      "strong": { "css": "--bsq-border-strong", "oklch": "oklch(0.667 0.039 268.1)", "hex": "#8A94AD", "role": "border-ui" }
+    },
+    "text": {
+      "primary": { "css": "--bsq-text-primary", "oklch": "oklch(0.973 0.006 264.5)", "hex": "#F4F6FA", "role": "body-text" },
+      "secondary": { "css": "--bsq-text-secondary", "oklch": "oklch(0.856 0.021 264.5)", "hex": "#C9D0DE", "role": "body-text" },
+      "muted": { "css": "--bsq-text-muted", "oklch": "oklch(0.730 0.031 264.4)", "hex": "#9EA8BC", "role": "body-text" }
+    },
+    "accent": {
+      "crimsonCore": { "css": "--bsq-crimson-core", "oklch": "oklch(0.586 0.222 17.6)", "hex": "#E11D48", "role": "accent-brand" },
+      "crimsonAction": { "css": "--bsq-crimson-action", "oklch": "oklch(0.514 0.198 16.9)", "hex": "#BE123C", "role": "accent-brand" },
+      "crimsonUi": { "css": "--bsq-crimson-ui", "oklch": "oklch(0.645 0.215 16.4)", "hex": "#F43F5E", "role": "accent-ui" },
+      "crimsonText": { "css": "--bsq-crimson-text", "oklch": "oklch(0.775 0.136 9.3)", "hex": "#FF8FA3", "role": "accent-text" },
+      "crimsonDeep": { "css": "--bsq-crimson-deep", "oklch": "oklch(0.455 0.171 13.7)", "hex": "#9F1239", "role": "accent-brand" },
+      "cyanCore": { "css": "--bsq-cyan-core", "oklch": "oklch(0.797 0.134 211.5)", "hex": "#22D3EE", "role": "accent-text" },
+      "cyanBright": { "css": "--bsq-cyan-bright", "oklch": "oklch(0.865 0.115 207.1)", "hex": "#67E8F9", "role": "accent-text" },
+      "cyanDeep": { "css": "--bsq-cyan-deep", "oklch": "oklch(0.609 0.111 221.7)", "hex": "#0891B2", "role": "accent-ui" }
+    },
+    "telemetry": {
+      "systolic": { "css": "--bsq-tel-systolic", "oklch": "oklch(0.775 0.136 9.3)", "hex": "#FF8FA3", "role": "telemetry-data" },
+      "diastolic": { "css": "--bsq-tel-diastolic", "oklch": "oklch(0.785 0.104 274.7)", "hex": "#A5B4FC", "role": "telemetry-data" },
+      "sinus": { "css": "--bsq-tel-sinus", "oklch": "oklch(0.797 0.134 211.5)", "hex": "#22D3EE", "role": "telemetry-data" },
+      "pacing": { "css": "--bsq-tel-pacing", "oklch": "oklch(0.773 0.153 163.2)", "hex": "#34D399", "role": "telemetry-data" },
+      "arrhythmia": { "css": "--bsq-tel-arrhythmia", "oklch": "oklch(0.837 0.164 84.4)", "hex": "#FBBF24", "role": "telemetry-data" },
+      "flatline": { "css": "--bsq-tel-flatline", "oklch": "oklch(0.645 0.215 16.4)", "hex": "#F43F5E", "role": "telemetry-critical" }
+    }
+  },
+  "typography": {
+    "sans": "\"Space Grotesk\", \"Inter\", \"Helvetica Neue\", system-ui, -apple-system, sans-serif",
+    "mono": "\"JetBrains Mono\", \"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace",
+    "scale": {
+      "hero": { "css": "--bsq-type-hero", "size": "clamp(2.125rem, 5.2vw, 4.5rem)", "lineHeight": "1.06", "tracking": "-0.032em", "weight": 650 },
+      "section": { "css": "--bsq-type-section", "size": "clamp(1.625rem, 3.2vw, 2.75rem)", "lineHeight": "1.1", "tracking": "-0.024em", "weight": 600 },
+      "heading": { "css": "--bsq-type-heading", "size": "clamp(1.25rem, 2vw, 1.625rem)", "lineHeight": "1.2", "tracking": "-0.015em", "weight": 600 },
+      "body": { "css": "--bsq-type-body", "size": "clamp(1rem, 1.05vw, 1.125rem)", "lineHeight": "1.6", "tracking": "0em", "weight": 400 },
+      "label": { "css": "--bsq-type-label", "size": "0.8125rem", "lineHeight": "1.35", "tracking": "0.06em", "weight": 500, "tabularNums": true },
+      "telemetry": { "css": "--bsq-type-telemetry", "size": "clamp(1.125rem, 1.8vw, 1.5rem)", "lineHeight": "1.1", "tracking": "-0.02em", "weight": 600, "tabularNums": true },
+      "micro": { "css": "--bsq-type-micro", "size": "0.75rem", "lineHeight": "1.3", "tracking": "0.08em", "weight": 500, "tabularNums": true }
+    }
+  },
+  "spacing": {
+    "space1": "0.25rem",
+    "space2": "0.5rem",
+    "space3": "0.75rem",
+    "space4": "1rem",
+    "space6": "1.5rem",
+    "space8": "2rem",
+    "space12": "3rem",
+    "gutter": "clamp(1rem, 3vw, 2.5rem)",
+    "sectionY": "clamp(3rem, 7vw, 6.5rem)",
+    "containerMax": "80rem"
+  },
+  "radius": {
+    "xs": "0.25rem",
+    "sm": "0.5rem",
+    "md": "0.875rem",
+    "pill": "9999px"
+  },
+  "surface": {
+    "specularTop": "inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.08)",
+    "specularTopStrong": "inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.16)",
+    "shadow": "0 1px 2px oklch(0 0 0 / 0.48), 0 12px 32px -12px oklch(0 0 0 / 0.56)",
+    "heroAmbient": "oklab radial glow (cyan 11%, crimson 9%)"
+  },
+  "motion": {
+    "snappy": { "ms": 140, "curve": "cubic-bezier(0.22, 1, 0.36, 1)" },
+    "tailFlick": { "ms": 240, "curve": "cubic-bezier(0.34, 1.56, 0.64, 1)" },
+    "acornPress": { "ms": 120, "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    "telemetrySweep": { "ms": 360, "curve": "cubic-bezier(0.16, 1, 0.3, 1)" },
+    "panelReveal": { "ms": 420, "curve": "cubic-bezier(0.19, 1, 0.22, 1)" },
+    "reducedMotionRequired": true
+  },
+  "contrast": {
+    "wcagAaaBodyMin": 7.0,
+    "wcagUiMin": 4.5,
+    "watermarkOpacity": 0.04
+  }
+}

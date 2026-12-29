@@ -12,4 +12,4 @@ unused-const = "warn"
 test-only-definition = "warn"
 
 [complexity]
-max = 30
+max = 25
