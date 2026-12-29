@@ -2,7 +2,7 @@
 ///
 /// Verifies every pre-rendered page, extracted `ScriptBundle`, and per-site `_headers`
 /// across all seven `*.bordersquirrel.io` properties.
-namespace bsq.verify
+namespace bds.verify
 
 /// Single QA check failure recorded against a rendered page, bundle, or `_headers` file.
 pub struct QaFinding { pub check: str, pub message: str }
@@ -46,7 +46,7 @@ fn count_open_tags(doc: str, tag_name: str) -> u64 {
     let count: u64 = 0u64
     let i: u64 = 1u64
     while i < parts.len() {
-        if bsq.web.is_tag_boundary(parts[i].clone()) { count = count + 1u64 }
+        if bds.web.is_tag_boundary(parts[i].clone()) { count = count + 1u64 }
         i = i + 1u64
     }
     count
@@ -93,7 +93,7 @@ fn audit_images(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64, u64) {
     let i: u64 = 1u64
     while i < parts.len() {
         let seg = parts[i].clone()
-        if bsq.web.is_tag_boundary(seg.clone()) {
+        if bds.web.is_tag_boundary(seg.clone()) {
             total = total + 1u64
             let (head, _rest) = split_tag_gt(seg)
             if !has_non_empty_attr(head.clone(), "alt") {
@@ -117,7 +117,7 @@ fn audit_videos(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64) {
     let i: u64 = 1u64
     while i < parts.len() {
         let seg = parts[i].clone()
-        if bsq.web.is_tag_boundary(seg.clone()) {
+        if bds.web.is_tag_boundary(seg.clone()) {
             total = total + 1u64
             let inner_res = try { std.text.split_once(seg.clone(), "</video>")? }
             let inner = match inner_res { .Ok(p) => p.before, .Err(_) => seg }
@@ -137,7 +137,7 @@ fn audit_svgs(doc: str, mut findings: Vec<QaFinding>) -> u64 {
     let i: u64 = 1u64
     while i < parts.len() {
         let seg = parts[i].clone()
-        if bsq.web.is_tag_boundary(seg.clone()) {
+        if bds.web.is_tag_boundary(seg.clone()) {
             let (head, _rest) = split_tag_gt(seg)
             let prev = parts[i - 1u64].trim_end()
             let is_hidden = head.contains("aria-hidden=\"true\"") || head.contains("aria-hidden='true'")
@@ -219,7 +219,7 @@ fn check_legacy_names(text: str, label: str, mut findings: Vec<QaFinding>) {
 }
 
 /// Audits extracted external JavaScript bundles for unsafe dynamic JS, `javascript:` URIs, and legacy names.
-pub fn audit_script_bundles(bundles: Vec<bsq.web.ScriptBundle>, mut findings: Vec<QaFinding>) -> (u64, u64) {
+pub fn audit_script_bundles(bundles: Vec<bds.web.ScriptBundle>, mut findings: Vec<QaFinding>) -> (u64, u64) {
     let unsafe_js: u64 = 0u64
     let js_uris: u64 = 0u64
     for bundle in bundles {
@@ -237,7 +237,7 @@ fn audit_scripts(doc: str, mut findings: Vec<QaFinding>) -> (u64, u64) {
     let i: u64 = 1u64
     while i < parts.len() {
         let seg = parts[i].clone()
-        if bsq.web.is_tag_boundary(seg.clone()) {
+        if bds.web.is_tag_boundary(seg.clone()) {
             let (head, body) = split_tag_gt(seg)
             if !head.contains("application/ld+json") {
                 match attr_value(head, "src") {
@@ -302,7 +302,7 @@ fn find_element_end(doc: str, start: u64, tag_name: str) -> u64 {
         match try { std.text.find_from(doc.clone(), open_tok.clone(), pos)? } {
             .Ok(opos) if opos < cpos => {
                 let bat = opos + open_tok.len()
-                if bat < doc.len() && bsq.web.is_tag_boundary(slice_ascii(doc.clone(), bat, bat + 1u64)) { depth = depth + 1u64 }
+                if bat < doc.len() && bds.web.is_tag_boundary(slice_ascii(doc.clone(), bat, bat + 1u64)) { depth = depth + 1u64 }
                 pos = bat
             }
             _ => { depth = depth - 1u64; pos = cpos + close_tok.len() }
@@ -370,7 +370,7 @@ pub fn audit_headers_policy(site_slug: str, headers: str, mut findings: Vec<QaFi
 }
 
 /// Audits a rendered HTML5 document and all extracted external `ScriptBundle` files.
-pub fn audit_site_with_bundles(site_slug: str, doc: str, bundles: Vec<bsq.web.ScriptBundle>, budget_bytes: u64) -> SiteQaReport {
+pub fn audit_site_with_bundles(site_slug: str, doc: str, bundles: Vec<bds.web.ScriptBundle>, budget_bytes: u64) -> SiteQaReport {
     let findings: Vec<QaFinding> = []
     let bytes_total = doc.len()
     if bytes_total >= budget_bytes {
@@ -417,10 +417,10 @@ pub fn audit_html_document(site_slug: str, doc: str, budget_bytes: u64) -> SiteQ
 pub fn verify_all_sites() -> Vec<SiteQaReport> {
     let budget = initial_budget_bytes()
     let reports: Vec<SiteQaReport> = []
-    for spec in bsq.web.all_sites() {
-        let (html_doc, bundles) = bsq.web.render_site_html_and_bundles(spec.clone())
+    for spec in bds.web.all_sites() {
+        let (html_doc, bundles) = bds.web.render_site_html_and_bundles(spec.clone())
         let report = audit_site_with_bundles(spec.slug.clone(), html_doc, bundles, budget)
-        audit_headers_policy(report.site_slug.clone(), bsq.web.render_site_headers(spec), mut report.findings)
+        audit_headers_policy(report.site_slug.clone(), bds.web.render_site_headers(spec), mut report.findings)
         report.passed = report.findings.len() == 0u64
         reports.push(report)
     }
@@ -446,6 +446,6 @@ pub fn format_report(report: SiteQaReport) -> str {
 pub fn verify_all_sites_full_qa() -> Vec<SiteQaReport> {
     let budget = initial_budget_bytes()
     let reports: Vec<SiteQaReport> = []
-    for spec in bsq.web.all_sites() { reports.push(run_site_full_qa(spec, budget)) }
+    for spec in bds.web.all_sites() { reports.push(run_site_full_qa(spec, budget)) }
     reports
 }

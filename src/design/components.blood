@@ -4,7 +4,7 @@
 /// zero-CLS, WCAG AAA semantic markup with obsidian/crimson/Cherenkov micro-interactions,
 /// ECG pulse telemetry accents, View Transitions, and mandatory `prefers-reduced-motion: reduce`
 /// overrides.
-namespace bsq.design
+namespace bds.design
 
 /// Configuration for the lazy-loaded launch video hero stage (Cutaway).
 pub struct VideoHeroSpec {

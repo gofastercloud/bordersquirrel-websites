@@ -1,5 +1,5 @@
 /// Deterministic unit tests for the BorderSquirrel HTML/CSS component kit and AAA shell.
-namespace bsq.design
+namespace bds.design
 
 fn sample_nav_links() -> Vec<NavLink> {
     [

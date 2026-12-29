@@ -6,7 +6,7 @@
 /// `asset-manifest.json`, OpenGraph metadata, `robots.txt`, `sitemap.xml`,
 /// `llms.txt`, `.well-known/security.txt`, and strict per-site Cloudflare
 /// `_headers` rules (isolating loopback Ollama `connect-src` to Wireglass).
-namespace bsq.web
+namespace bds.web
 
 /// Build metadata for a single BorderSquirrel web property.
 pub struct SiteBuildSpec {
@@ -86,7 +86,7 @@ pub fn site_count() -> u64 {
 
 /// Reports whether `rest` begins at an HTML tag boundary character.
 pub fn is_tag_boundary(rest: str) -> bool {
-    bsq.design.is_html_tag_boundary(rest)
+    bds.design.is_html_tag_boundary(rest)
 }
 
 fn is_non_extractable_script(head: str) -> bool {
@@ -143,8 +143,8 @@ pub fn extract_script_bundles(slug: str, raw_html: str) -> (str, Vec<ScriptBundl
     if combined_js.is_empty() {
         return (out, [])
     }
-    let full_hash = bsq.design.blake3_hex_str(combined_js.clone())
-    let short_hash = bsq.design.take_ascii_prefix(full_hash.clone(), 12u64)
+    let full_hash = bds.design.blake3_hex_str(combined_js.clone())
+    let short_hash = bds.design.take_ascii_prefix(full_hash.clone(), 12u64)
     let filename = "${slug}.${short_hash}.js"
     let rel_path = "./assets/${filename}"
     let script_tag = "<script defer src=\"${rel_path}\"></script>"
@@ -193,8 +193,8 @@ pub fn ensure_favicon_link(html_doc: str) -> str {
 /// Renders HTML5, extracted external JS bundles, and external hashed CSS bundles for a site.
 pub fn render_site_artifacts(
     spec: SiteBuildSpec,
-    fonts: Vec<bsq.design.HashedFont>,
-) -> (str, Vec<ScriptBundle>, Vec<bsq.design.StyleBundle>) {
+    fonts: Vec<bds.design.HashedFont>,
+) -> (str, Vec<ScriptBundle>, Vec<bds.design.StyleBundle>) {
     let raw = match spec.slug {
         "hub" => bds.sites.hub.render_hub_page().into_str(),
         "jugular" => bds.sites.jugular.render_jugular_page().into_str(),
@@ -210,7 +210,7 @@ pub fn render_site_artifacts(
     }
     let enriched = ensure_favicon_link(ensure_opengraph_meta(raw, spec.clone()))
     let (no_js_html, js_bundles) = extract_script_bundles(spec.slug.clone(), enriched)
-    let (final_html, css_bundles) = bsq.design.extract_style_bundles(spec.slug, no_js_html, fonts)
+    let (final_html, css_bundles) = bds.design.extract_style_bundles(spec.slug, no_js_html, fonts)
     (final_html, js_bundles, css_bundles)
 }
 
@@ -380,8 +380,8 @@ pub fn rewrite_asset_urls(html_doc: str, spec: SiteBuildSpec, assets: Vec<Hashed
 pub fn render_asset_manifest_json(
     spec: SiteBuildSpec,
     assets: Vec<HashedAsset>,
-    fonts: Vec<bsq.design.HashedFont>,
-    styles: Vec<bsq.design.StyleBundle>,
+    fonts: Vec<bds.design.HashedFont>,
+    styles: Vec<bds.design.StyleBundle>,
     bundles: Vec<ScriptBundle>,
 ) -> str {
     let entries: Vec<ManifestEntry> = []
@@ -432,9 +432,9 @@ fn copy_hero_assets(
     for name in spec.hero_assets {
         let src = std.path.join(std.path.join(assets_root, "hero"), name.clone())
         let bytes = std.sys.Fs.read(src)?
-        let full_hash = bsq.design.blake3_hex_bytes(bytes.view_of())
-        let short_hash = bsq.design.take_ascii_prefix(full_hash.clone(), 12u64)
-        let hashed_name = bsq.design.hashed_asset_filename(name.clone(), short_hash)
+        let full_hash = bds.design.blake3_hex_bytes(bytes.view_of())
+        let short_hash = bds.design.take_ascii_prefix(full_hash.clone(), 12u64)
+        let hashed_name = bds.design.hashed_asset_filename(name.clone(), short_hash)
         if !seen_names.insert(hashed_name.clone()) {
             return fail std.sys.IoError { kind: .Exists, path: hashed_name }
         }
@@ -453,7 +453,7 @@ fn copy_hero_assets(
 fn write_script_bundles(site_dir: str, bundles: Vec<ScriptBundle>) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
     let pairs: Vec<(str, str)> = []
     for b in bundles { pairs.push((b.filename.clone(), b.content.clone())) }
-    bsq.design.write_asset_texts(site_dir, pairs)?
+    bds.design.write_asset_texts(site_dir, pairs)?
 }
 
 /// Emits one site directory with hashed HTML/CSS/JS/WOFF2/hero assets, manifest, and `_headers`.
@@ -466,10 +466,10 @@ pub fn build_site(
     let site_dir = std.path.join(out_root, spec.slug.clone())
     std.sys.Fs.make_dir_all(site_dir.clone())?
     let assets = copy_hero_assets(assets_root.clone(), site_dir.clone(), spec.clone())?
-    let fonts = bsq.design.copy_font_assets(assets_root, site_dir.clone())?
+    let fonts = bds.design.copy_font_assets(assets_root, site_dir.clone())?
     let (raw_doc, bundles, styles) = render_site_artifacts(spec.clone(), fonts.clone())
     let html_doc = rewrite_asset_urls(raw_doc, spec.clone(), assets.clone())
-    let styles_written = bsq.design.write_style_bundles(site_dir.clone(), styles.clone())?
+    let styles_written = bds.design.write_style_bundles(site_dir.clone(), styles.clone())?
     let scripts_written = write_script_bundles(site_dir.clone(), bundles.clone())?
     let well_known_dir = std.path.join(site_dir.clone(), ".well-known")
     let trust_dir = std.path.join(site_dir.clone(), "trust")
@@ -533,13 +533,13 @@ pub fn main() -> u8 {
         let out_dir = "dist"
         let res = try {
             let summary = build_all_sites(out_dir, "assets", "deploy/cloudflare/_headers", "")?
-            let audit = bsq.verify.audit_dist_and_docs(out_dir, "docs", "README.md")?
+            let audit = bds.verify.audit_dist_and_docs(out_dir, "docs", "README.md")?
             (summary, audit)
         }
         match res {
             .Ok((summary, audit)) => {
                 std.sys.Stdio.eprintln("bordersquirrel-websites: built ${summary.sites_built} site(s), hashed ${summary.assets_copied} hero asset(s), ${summary.fonts_copied} font(s), ${summary.styles_written} CSS bundle(s), ${summary.scripts_written} JS bundle(s), wrote ${summary.headers_written} _headers file(s) to ${out_dir}")
-                std.sys.Stdio.eprintln("bordersquirrel-websites: ${bsq.verify.format_build_audit_report(audit.clone())}")
+                std.sys.Stdio.eprintln("bordersquirrel-websites: ${bds.verify.format_build_audit_report(audit.clone())}")
                 if audit.passed { 0u8 } else { 1u8 }
             }
             .Err(err) => { std.sys.Stdio.eprintln("bordersquirrel-websites: build failed at '${err.path}'"); 1u8 }

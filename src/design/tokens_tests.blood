@@ -1,5 +1,5 @@
 /// Deterministic unit tests for the canonical BorderSquirrel Design System tokens and exports.
-namespace bsq.design
+namespace bds.design
 
 test "obsidian noir and core brand hex tokens match specification" {
     let obs = obsidian_palette()

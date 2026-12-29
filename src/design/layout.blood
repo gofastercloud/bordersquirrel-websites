@@ -3,7 +3,7 @@
 /// Built on `pkg/html` with skip-links, semantic landmarks, responsive navbar with the
 /// Border-Spiral geometric monogram, live ecosystem switcher across `*.bordersquirrel.io`,
 /// footer with subtle watermark mark, View Transitions, and zero-CLS styling.
-namespace bsq.design
+namespace bds.design
 
 /// Identifies which BorderSquirrel property is currently active in the ecosystem switcher.
 @derive(Copy, Eq)

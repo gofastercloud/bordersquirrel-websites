@@ -5,7 +5,7 @@
 /// brand motifs (monogram mark, tail-curve divider, 4% obsidian watermark texture,
 /// tactile micro-interactions), and portable theme bundles shared across Jugular WebUI,
 /// Wireglass (BloodHeroUI v0.2.0), and Telltale WebUI.
-namespace bsq.design
+namespace bds.design
 
 fn bds_var(name: str) -> str {
     let out = "--"

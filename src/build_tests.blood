@@ -1,5 +1,5 @@
-/// Deterministic tests for the pure-Blood multi-site static generator (`bsq.web`).
-namespace bsq.web
+/// Deterministic tests for the pure-Blood multi-site static generator (`bds.web`).
+namespace bds.web
 
 test "deploy_sites lists all seven v2 wrangler targets with unique slugs and studio hero plates" {
     let sites = deploy_sites()
@@ -92,7 +92,7 @@ test "render_site_html_and_bundles extracts executable scripts into BLAKE3-hashe
         let bundle = bundles[0].clone()
         assert(bundle.blake3_full.len() == 64u64)
         assert(std.enc.is_lower_hex(bundle.blake3_full.clone()))
-        let short_hash = bsq.design.take_ascii_prefix(bundle.blake3_full, 12u64)
+        let short_hash = bds.design.take_ascii_prefix(bundle.blake3_full, 12u64)
         assert(bundle.filename == "${spec.slug}.${short_hash}.js")
         assert(bundle.relative_path == "./assets/${bundle.filename}")
         assert(doc.contains("<script defer src=\"${bundle.relative_path}\"></script>"))
@@ -249,7 +249,7 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
                 std.sys.write_text(src, "jpeg-fixture-${asset}")?
             }
         }
-        for font in bsq.design.default_font_faces() {
+        for font in bds.design.default_font_faces() {
             let src = std.path.join("assets/fonts", font.filename.clone())
             std.sys.write_text(src, "woff2-fixture-${font.filename}")?
         }
@@ -319,8 +319,8 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
             assert(manifest.contains(".woff2"))
             for asset in spec.hero_assets {
                 let content = "jpeg-fixture-${asset}"
-                let short_hash = bsq.design.take_ascii_prefix(bsq.design.blake3_hex_str(content), 12u64)
-                let hashed = bsq.design.hashed_asset_filename(asset.clone(), short_hash)
+                let short_hash = bds.design.take_ascii_prefix(bds.design.blake3_hex_str(content), 12u64)
+                let hashed = bds.design.hashed_asset_filename(asset.clone(), short_hash)
                 let p = std.path.join(std.path.join(std.path.join(site_dir.clone(), "assets"), "hero"), hashed.clone())
                 assert(std.sys.Fs.exists(p)?)
                 assert(index_html.contains("./assets/hero/${hashed}"))
@@ -347,7 +347,7 @@ test "build_all_sites filters to a single site slug" {
         std.sys.Fs.make_dir_all("assets/hero")?
         std.sys.Fs.make_dir_all("assets/fonts")?
         std.sys.write_text("assets/hero/wireglass_poster.jpg", "jpeg-fixture")?
-        for font in bsq.design.default_font_faces() {
+        for font in bds.design.default_font_faces() {
             let src = std.path.join("assets/fonts", font.filename.clone())
             std.sys.write_text(src, "woff2-fixture-${font.filename}")?
         }
@@ -370,7 +370,7 @@ test "build_all_sites fails closed when an expected WOFF2 font is missing" {
         std.sys.Fs.make_dir_all("assets/hero")?
         std.sys.Fs.make_dir_all("assets/fonts")?
         std.sys.write_text("assets/hero/jugular_poster.jpg", "jpeg-fixture")?
-        let fonts = bsq.design.default_font_faces()
+        let fonts = bds.design.default_font_faces()
         let i: u64 = 1u64
         while i < fonts.len() {
             let src = std.path.join("assets/fonts", fonts[i].filename.clone())
@@ -436,11 +436,11 @@ test "mobile 390px nav wrapping, desktop jugular single-row layout, and neutral 
     assert(base_css.contains("@media(max-width:48rem){.bds-header .bds-nav-bar{row-gap:.45rem;padding-block:.5rem}"))
     assert(base_css.contains(".bds-header .bds-switcher{order:2;width:100%;overflow:visible}"))
 
-    let polish_css = bsq.design.render_polish_css()
+    let polish_css = bds.design.render_polish_css()
     assert(polish_css.contains("flex-wrap: wrap; overflow-x: visible; row-gap: 0.35rem; padding-right: 0; mask-image: none; -webkit-mask-image: none;"))
     assert(polish_css.contains(".bds-header .bds-switcher-sep { display: none; }"))
 
-    let full_css = bsq.design.render_stylesheet()
+    let full_css = bds.design.render_stylesheet()
     assert(full_css.contains("--bds-surface-canvas: var(--bds-surface-void);"))
     assert(full_css.contains("--bds-surface-canvas: var(--bds-ib-surface-paper);"))
 

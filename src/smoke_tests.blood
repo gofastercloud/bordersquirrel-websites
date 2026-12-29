@@ -1,4 +1,4 @@
-namespace bsq.web
+namespace bds.web
 
 test "site_count matches seven bordersquirrel properties" {
     assert(site_count() == 7u64)

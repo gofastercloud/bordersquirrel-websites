@@ -2,7 +2,7 @@
 ///
 /// Extracted from `src/main.blood` so the static site generator stays lean (<480 LOC)
 /// while emitting immutable content-addressed `.css` and `.woff2` assets under `./assets/`.
-namespace bsq.design
+namespace bds.design
 
 /// Descriptor for a self-hosted WOFF2 font face under `assets/fonts/`.
 pub struct FontFaceSpec {

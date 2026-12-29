@@ -5,7 +5,7 @@
 /// editorial grotesque + monospace typography, fluid spacing, spring motion curves,
 /// subtle geometric squirrel brand motifs, and portable exports shared across
 /// Jugular WebUI, Wireglass (BloodHeroUI v0.2.0), Telltale WebUI, and `*.bordersquirrel.io`.
-namespace bsq.design
+namespace bds.design
 
 /// Canonical sRGB triplet in 0..=255.
 @derive(Copy, Eq)

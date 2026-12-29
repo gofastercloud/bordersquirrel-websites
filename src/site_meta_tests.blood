@@ -1,5 +1,5 @@
 /// Deterministic tests for `llms.txt` and RFC 9116 `.well-known/security.txt` emitters.
-namespace bsq.web
+namespace bds.web
 
 test "render_security_txt emits required RFC 9116 fields for all seven sites" {
     let sites = all_sites()

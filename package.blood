@@ -1,6 +1,6 @@
 Package {
     name: "bordersquirrel_websites"
-    entry: "bsq.web.main"
+    entry: "bds.web.main"
     toolchain: "0.0.26"
     caps: [.Fs, .Stdio, .Clock]
     deps: [Dep { name: "html", source: .Blood }]

@@ -2,17 +2,19 @@
 ///
 /// Generates public, static metadata for all seven `*.bordersquirrel.io` properties
 /// with Australian English copy and zero private-repository details.
-namespace bsq.web
+namespace bds.web
 
 fn md_link(label: str, url: str, summary: str) -> str {
     "- [${label}](${url}): ${summary}\n"
 }
 
-fn push_section(mut out: str, heading: str, items: Vec<str>) {
-    out.push("\n## ${heading}\n\n")
+fn push_section(out: str, heading: str, items: Vec<str>) -> str {
+    let next = out.clone()
+    next.push("\n## ${heading}\n\n")
     for item in items {
-        out.push(item)
+        next.push(item)
     }
+    next
 }
 
 fn llms_header(title: str, blockquote: str, intro: str) -> str {
@@ -33,13 +35,13 @@ fn render_hub_llms(hostname: str) -> str {
         "Pure Blood open-source studio hub, shared design system gallery, and WorldBuilder.",
         "Static-first engineering showcase served with strict HTTP security headers, zero cookies, zero trackers, and zero npm runtime dependencies.",
     )
-    push_section(mut out, "Pages", [
+    out = push_section(out, "Pages", [
         md_link("Home", "https://${hostname}/", "Overview of BorderSquirrel open-source tools and design principles."),
         md_link("Design System", "https://${hostname}/#design-system", "Shared OKLCH obsidian, crimson, and Cherenkov design system and BloodHeroUI v0.2.0 exports."),
         md_link("WorldBuilder", "https://${hostname}/#worldbuilder", "Fictional world-building tool that tracks its own canon and history."),
         md_link("Author", "https://${hostname}/#dave-barton", "Background on Dave Barton and related writing."),
     ])
-    push_section(mut out, "Products", [
+    out = push_section(out, "Products", [
         md_link("Jugular by Bordersquirrel", "https://jugular.bordersquirrel.io/", "Autonomous software factory with bounded review loops and sandboxing."),
         md_link("Telltale", "https://telltale.bordersquirrel.io/", "AI-first metrics engine with Learning Mode and an 11-tool MCP server."),
         md_link("Wireglass", "https://wireglass.bordersquirrel.io/", "Local browser packet analyser built in pure Blood WebAssembly."),
@@ -50,129 +52,23 @@ fn render_hub_llms(hostname: str) -> str {
     let opt = optional_links(hostname)
     opt.push(md_link("WorldBuilder repository", "https://github.com/gofastercloud/worldbuilder", "Public WorldBuilder source repository."))
     opt.push(md_link("davebarton.cc", "https://davebarton.cc", "Author notes and personal site."))
-    push_section(mut out, "Optional", opt)
+    out = push_section(out, "Optional", opt)
     out
 }
 
-fn render_jugular_llms(hostname: str) -> str {
-    let out = llms_header(
-        "Jugular by Bordersquirrel",
-        "Autonomous software factory with bounded review loops and independent verification.",
-        "Proprietary private-beta tooling that delegates engineering tasks inside isolated workspaces with strict retry caps and independent review before changes land.",
-    )
-    push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Product overview, safety boundaries, and autonomous workflow summary."),
-        md_link("Review loop", "https://${hostname}/#review-loop", "Interactive walkthrough of the two-cycle authoring and review loop."),
-        md_link("Operations envelopes", "https://${hostname}/#ops-envelopes", "Capability boundaries, isolation rules, and retry ceilings."),
-        md_link("Get started", "https://${hostname}/#get-started", "Early access and verification overview."),
-    ])
-    push_section(mut out, "Ecosystem", [
-        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("Jugular launch film", "https://cutaway.bordersquirrel.io/#film-jugular", "Captioned launch film produced with Cutaway."),
-    ])
-    push_section(mut out, "Optional", optional_links(hostname))
-    out
-}
-
-fn render_telltale_llms(hostname: str) -> str {
-    let out = llms_header(
-        "Telltale",
-        "AI-first metrics engine written in pure Blood 0.0.26 with Learning Mode and an 11-tool MCP server.",
-        "Runs a 348M/s in-process ring buffer and 1.68M/s full anomaly ingest within 1.45 MiB peak RAM across 1.1B records, avoiding heavy cluster footprints.",
-    )
-    push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Overview of Telltale architecture and baseline drift detection."),
-        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Published throughput and memory receipts."),
-        md_link("Agent setup", "https://${hostname}/#agent-setup", "Configuration snippet for connecting MCP-compatible coding agents."),
-        md_link("Learning Mode", "https://${hostname}/#learning-mode", "Quiet warm-up window for establishing service baselines."),
-        md_link("MCP Explorer", "https://${hostname}/#mcp-explorer", "Reference for all 11 exposed MCP tools."),
-    ])
-    push_section(mut out, "Ecosystem", [
-        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("Telltale launch film", "https://cutaway.bordersquirrel.io/#film-telltale", "Captioned launch film produced with Cutaway."),
-    ])
-    push_section(mut out, "Optional", optional_links(hostname))
-    out
-}
-
-fn render_wireglass_llms(hostname: str) -> str {
-    let out = llms_header(
-        "Wireglass",
-        "Local browser packet analyser built in pure Blood 0.0.26 WebAssembly with zero upload egress.",
-        "Parses PCAP and PCAPNG captures in volatile tab memory, decodes JA4 TLS fingerprints, supports Wireshark Display Filters, local in-memory TLS decryption, and optional loopback Ollama triage at http://127.0.0.1:11434.",
-    )
-    push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Privacy-first packet forensics overview and browser execution model."),
-        md_link("Filter playground", "https://${hostname}/#filter-playground", "Interactive JA4 and Wireshark Display Filter syntax validator."),
-        md_link("Comparison", "https://${hostname}/#comparison", "Pure-Blood WebAssembly footprint compared with legacy JavaScript tooling."),
-        md_link("Get started", "https://${hostname}/#get-started", "Local build checks and explicit loopback origin configuration."),
-    ])
-    push_section(mut out, "Ecosystem", [
-        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("Wireglass launch film", "https://cutaway.bordersquirrel.io/#film-wireglass", "Captioned launch film produced with Cutaway."),
-    ])
-    push_section(mut out, "Optional", optional_links(hostname))
-    out
-}
-
-fn render_cutaway_llms(hostname: str) -> str {
-    let out = llms_header(
-        "Cutaway",
-        "Scripted product demo studio in pure Blood 0.0.26 delivering captioned launch films.",
-        "Produces versioned, captioned launch films with Two-Stage Fast Authoring and Visual QA checks before release.",
-    )
-    push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Overview of the scripted cinema studio and media delivery model."),
-        md_link("Docs", "https://${hostname}/#docs", "Two-Stage Fast Authoring and Visual QA workflow."),
-        md_link("Launch films", "https://${hostname}/#launch-films", "Rendered launch films with WebVTT captions."),
-        md_link("Trust", "https://${hostname}/#trust", "Local verification receipts, headers, and MIT licence status."),
-    ])
-    push_section(mut out, "Launch films", [
-        md_link("Jugular film", "https://${hostname}/#film-jugular", "30-second captioned launch film for Jugular by Bordersquirrel."),
-        md_link("Telltale film", "https://${hostname}/#film-telltale", "20-second captioned launch film for Telltale."),
-        md_link("Wireglass film", "https://${hostname}/#film-wireglass", "24-second captioned launch film for Wireglass."),
-    ])
-    push_section(mut out, "Optional", optional_links(hostname))
-    out
-}
-
-fn render_sightline_llms(hostname: str) -> str {
-    let out = llms_header(
-        "Sightline",
-        "MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.",
-        "Indexes mixed-language syntax trees offline, computes minimal change-scope closures, packs compact signature capsules under 2 KiB, and verifies edits against declared AST ChangeContracts.",
-    )
-    push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Overview of Sightline AST symbol-graphs, capsules, and ChangeContract verification."),
-        md_link("Capabilities", "https://${hostname}/#profiles", "Interactive explorer for symbol-graph, scope closure, capsule, contract, and offline checks."),
-        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with workstation and CI runner caveats."),
-        md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero lock-in neutrality receipts, and launch readiness."),
-    ])
-    push_section(mut out, "Ecosystem", [
-        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("Sightline repository", "https://github.com/gofastercloud/sightline", "Public MIT open-source repository."),
-    ])
-    push_section(mut out, "Optional", optional_links(hostname))
-    out
-}
-
-fn render_bloodpool_llms(hostname: str) -> str {
-    let out = llms_header(
-        "Bloodpool",
-        "MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and zero Blood lock-in.",
-        "Multiplexes agent and model traffic behind one local daemon with fail-closed outbound guards, warm prefix routing, additive-increase multiplicative-decrease pacing, and residency-safe failover.",
-    )
-    push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Overview of Bloodpool multi-provider routing, Layer-1 guards, and optional Telltale telemetry."),
-        md_link("Daemon Model", "https://${hostname}/#pool-model", "Interactive explorer for prefix-cache hits, Layer-1 guard blocks, rate-limit backoff, and provider failover."),
-        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with local daemon and live provider caveats."),
-        md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero Blood lock-in receipts, and launch readiness."),
-    ])
-    push_section(mut out, "Ecosystem", [
-        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
-        md_link("Bloodpool repository", "https://github.com/gofastercloud/bloodpool", "Public MIT open-source repository."),
-    ])
-    push_section(mut out, "Optional", optional_links(hostname))
+fn render_product_llms(
+    title: str,
+    blockquote: str,
+    intro: str,
+    pages: Vec<str>,
+    related_heading: str,
+    related: Vec<str>,
+    hostname: str,
+) -> str {
+    let out = llms_header(title, blockquote, intro)
+    out = push_section(out, "Pages", pages)
+    out = push_section(out, related_heading, related)
+    out = push_section(out, "Optional", optional_links(hostname))
     out
 }
 
@@ -182,23 +78,122 @@ fn render_generic_llms(spec: SiteBuildSpec) -> str {
         spec.og_description.clone(),
         "Public static documentation index for ${spec.hostname}.",
     )
-    push_section(mut out, "Pages", [
+    out = push_section(out, "Pages", [
         md_link("Home", spec.canonical_url, spec.og_description),
     ])
-    push_section(mut out, "Optional", optional_links(spec.hostname))
+    out = push_section(out, "Optional", optional_links(spec.hostname))
     out
 }
 
 /// Generates an `llmstxt.org`-formatted `llms.txt` index for a BorderSquirrel site.
 pub fn render_llms_txt(spec: SiteBuildSpec) -> str {
+    let hostname = spec.hostname.clone()
     match spec.slug {
-        "hub" => render_hub_llms(spec.hostname),
-        "jugular" => render_jugular_llms(spec.hostname),
-        "telltale" => render_telltale_llms(spec.hostname),
-        "wireglass" => render_wireglass_llms(spec.hostname),
-        "cutaway" => render_cutaway_llms(spec.hostname),
-        "sightline" => render_sightline_llms(spec.hostname),
-        "bloodpool" => render_bloodpool_llms(spec.hostname),
+        "hub" => render_hub_llms(hostname),
+        "jugular" => render_product_llms(
+            "Jugular by Bordersquirrel",
+            "Autonomous software factory with bounded review loops and independent verification.",
+            "Proprietary private-beta tooling that delegates engineering tasks inside isolated workspaces with strict retry caps and independent review before changes land.",
+            [
+                md_link("Home", "https://${hostname}/", "Product overview, safety boundaries, and autonomous workflow summary."),
+                md_link("Review loop", "https://${hostname}/#review-loop", "Interactive walkthrough of the two-cycle authoring and review loop."),
+                md_link("Operations envelopes", "https://${hostname}/#ops-envelopes", "Capability boundaries, isolation rules, and retry ceilings."),
+                md_link("Get started", "https://${hostname}/#get-started", "Early access and verification overview."),
+            ],
+            "Ecosystem",
+            [
+                md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+                md_link("Jugular launch film", "https://cutaway.bordersquirrel.io/#film-jugular", "Captioned launch film produced with Cutaway."),
+            ],
+            hostname,
+        ),
+        "telltale" => render_product_llms(
+            "Telltale",
+            "AI-first metrics engine written in pure Blood 0.0.26 with Learning Mode and an 11-tool MCP server.",
+            "Runs a 348M/s in-process ring buffer and 1.68M/s full anomaly ingest within 1.45 MiB peak RAM across 1.1B records, avoiding heavy cluster footprints.",
+            [
+                md_link("Home", "https://${hostname}/", "Overview of Telltale architecture and baseline drift detection."),
+                md_link("Benchmarks", "https://${hostname}/#benchmarks", "Published throughput and memory receipts."),
+                md_link("Agent setup", "https://${hostname}/#agent-setup", "Configuration snippet for connecting MCP-compatible coding agents."),
+                md_link("Learning Mode", "https://${hostname}/#learning-mode", "Quiet warm-up window for establishing service baselines."),
+                md_link("MCP Explorer", "https://${hostname}/#mcp-explorer", "Reference for all 11 exposed MCP tools."),
+            ],
+            "Ecosystem",
+            [
+                md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+                md_link("Telltale launch film", "https://cutaway.bordersquirrel.io/#film-telltale", "Captioned launch film produced with Cutaway."),
+            ],
+            hostname,
+        ),
+        "wireglass" => render_product_llms(
+            "Wireglass",
+            "Local browser packet analyser built in pure Blood 0.0.26 WebAssembly with zero upload egress.",
+            "Parses PCAP and PCAPNG captures in volatile tab memory, decodes JA4 TLS fingerprints, supports Wireshark Display Filters, local in-memory TLS decryption, and optional loopback Ollama triage at http://127.0.0.1:11434.",
+            [
+                md_link("Home", "https://${hostname}/", "Privacy-first packet forensics overview and browser execution model."),
+                md_link("Filter playground", "https://${hostname}/#filter-playground", "Interactive JA4 and Wireshark Display Filter syntax validator."),
+                md_link("Comparison", "https://${hostname}/#comparison", "Pure-Blood WebAssembly footprint compared with legacy JavaScript tooling."),
+                md_link("Get started", "https://${hostname}/#get-started", "Local build checks and explicit loopback origin configuration."),
+            ],
+            "Ecosystem",
+            [
+                md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+                md_link("Wireglass launch film", "https://cutaway.bordersquirrel.io/#film-wireglass", "Captioned launch film produced with Cutaway."),
+            ],
+            hostname,
+        ),
+        "cutaway" => render_product_llms(
+            "Cutaway",
+            "Scripted product demo studio in pure Blood 0.0.26 delivering captioned launch films.",
+            "Produces versioned, captioned launch films with Two-Stage Fast Authoring and Visual QA checks before release.",
+            [
+                md_link("Home", "https://${hostname}/", "Overview of the scripted cinema studio and media delivery model."),
+                md_link("Docs", "https://${hostname}/#docs", "Two-Stage Fast Authoring and Visual QA workflow."),
+                md_link("Launch films", "https://${hostname}/#launch-films", "Rendered launch films with WebVTT captions."),
+                md_link("Trust", "https://${hostname}/#trust", "Local verification receipts, headers, and MIT licence status."),
+            ],
+            "Launch films",
+            [
+                md_link("Jugular film", "https://${hostname}/#film-jugular", "30-second captioned launch film for Jugular by Bordersquirrel."),
+                md_link("Telltale film", "https://${hostname}/#film-telltale", "20-second captioned launch film for Telltale."),
+                md_link("Wireglass film", "https://${hostname}/#film-wireglass", "24-second captioned launch film for Wireglass."),
+            ],
+            hostname,
+        ),
+        "sightline" => render_product_llms(
+            "Sightline",
+            "MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.",
+            "Indexes mixed-language syntax trees offline, computes minimal change-scope closures, packs compact signature capsules under 2 KiB, and verifies edits against declared AST ChangeContracts.",
+            [
+                md_link("Home", "https://${hostname}/", "Overview of Sightline AST symbol-graphs, capsules, and ChangeContract verification."),
+                md_link("Capabilities", "https://${hostname}/#profiles", "Interactive explorer for symbol-graph, scope closure, capsule, contract, and offline checks."),
+                md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with workstation and CI runner caveats."),
+                md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero lock-in neutrality receipts, and launch readiness."),
+            ],
+            "Ecosystem",
+            [
+                md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+                md_link("Sightline repository", "https://github.com/gofastercloud/sightline", "Public MIT open-source repository."),
+            ],
+            hostname,
+        ),
+        "bloodpool" => render_product_llms(
+            "Bloodpool",
+            "MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and zero Blood lock-in.",
+            "Multiplexes agent and model traffic behind one local daemon with fail-closed outbound guards, warm prefix routing, additive-increase multiplicative-decrease pacing, and residency-safe failover.",
+            [
+                md_link("Home", "https://${hostname}/", "Overview of Bloodpool multi-provider routing, Layer-1 guards, and optional Telltale telemetry."),
+                md_link("Daemon Model", "https://${hostname}/#pool-model", "Interactive explorer for prefix-cache hits, Layer-1 guard blocks, rate-limit backoff, and provider failover."),
+                md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with local daemon and live provider caveats."),
+                md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero Blood lock-in receipts, and launch readiness."),
+            ],
+            "Ecosystem",
+            [
+                md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+                md_link("Bloodpool repository", "https://github.com/gofastercloud/bloodpool", "Public MIT open-source repository."),
+            ],
+            hostname,
+        ),
         _ => render_generic_llms(spec),
     }
 }

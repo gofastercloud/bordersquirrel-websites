@@ -1,5 +1,5 @@
 /// Deterministic QA verification tests for all seven `*.bordersquirrel.io` sites.
-namespace bsq.verify
+namespace bds.verify
 
 fn valid_fixture() -> str {
     let doc = "<!DOCTYPE html><html lang=\"en-AU\"><head>"
@@ -135,7 +135,7 @@ test "CTO ORIGIN FIX: is_allowed_script_src_url parses host strictly and rejects
 }
 
 test "CTO BUNDLE-AUDIT FIX: ScriptBundle containing eval( or javascript: fails closed" {
-    let eval_bundle = bsq.web.ScriptBundle {
+    let eval_bundle = bds.web.ScriptBundle {
         filename: "hub.0123456789ab.js",
         relative_path: "./assets/hub.0123456789ab.js",
         blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
@@ -145,7 +145,7 @@ test "CTO BUNDLE-AUDIT FIX: ScriptBundle containing eval( or javascript: fails c
     assert(!eval_report.passed)
     assert(eval_report.metrics.unsafe_js_calls == 1u64)
 
-    let uri_bundle = bsq.web.ScriptBundle {
+    let uri_bundle = bds.web.ScriptBundle {
         filename: "jugular.0123456789ab.js",
         relative_path: "./assets/jugular.0123456789ab.js",
         blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
@@ -233,7 +233,7 @@ test "site_qa rejects legacy names in HTML documents, script bundles, and _heade
         assert(!report.passed)
         assert(format_report(report).contains("legacy-token"))
     }
-    let bad_bundle = bsq.web.ScriptBundle {
+    let bad_bundle = bds.web.ScriptBundle {
         filename: "hub.0123456789ab.js",
         relative_path: "./assets/hub.0123456789ab.js",
         blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",

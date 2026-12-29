@@ -1,8 +1,8 @@
 /// Recursive `dist/**` and `docs/**` legacy-token, Jugular IP-leak, and SlopTotal audit gate.
 ///
-/// Invoked from `bsq.web.main` after site generation so builds fail closed if deprecated
+/// Invoked from `bds.web.main` after site generation so builds fail closed if deprecated
 /// identifiers, Jugular internal implementation details, or over-budget template prose appear.
-namespace bsq.verify
+namespace bds.verify
 
 /// Thresholds governing the automated SlopTotal prose quality gate.
 pub struct AuditThresholds {
@@ -389,27 +389,27 @@ pub fn format_build_audit_report(report: BuildAuditReport) -> str {
 }
 
 fn hex_nibble(b: u8) -> i64 { if b >= 48u8 && b <= 57u8 { (b - 48u8).to_i64() } else if b >= 65u8 && b <= 70u8 { (b - 55u8).to_i64() } else if b >= 97u8 && b <= 102u8 { (b - 87u8).to_i64() } else { -1 } }
-fn parse_css_hex_rgb(raw: str) -> Option<bsq.design.Rgb> {
+fn parse_css_hex_rgb(raw: str) -> Option<bds.design.Rgb> {
     let s = raw.trim(); if !s.starts_with("#") { return .None }
     let n: u64 = 0u64; while 1u64 + n < s.len() && hex_nibble(std.text.byte(s, 1u64 + n)) >= 0 { n = n + 1u64 }
     if (1u64 + n < s.len() && is_word_byte(std.text.byte(s, 1u64 + n))) || (n != 3u64 && n != 6u64) { return .None }
-    if n == 3u64 { return .Some(bsq.design.Rgb { r: (hex_nibble(std.text.byte(s, 1u64)) * 17).to_u8(), g: (hex_nibble(std.text.byte(s, 2u64)) * 17).to_u8(), b: (hex_nibble(std.text.byte(s, 3u64)) * 17).to_u8() }) }
-    .Some(bsq.design.Rgb { r: (hex_nibble(std.text.byte(s, 1u64)) * 16 + hex_nibble(std.text.byte(s, 2u64))).to_u8(), g: (hex_nibble(std.text.byte(s, 3u64)) * 16 + hex_nibble(std.text.byte(s, 4u64))).to_u8(), b: (hex_nibble(std.text.byte(s, 5u64)) * 16 + hex_nibble(std.text.byte(s, 6u64))).to_u8() })
+    if n == 3u64 { return .Some(bds.design.Rgb { r: (hex_nibble(std.text.byte(s, 1u64)) * 17).to_u8(), g: (hex_nibble(std.text.byte(s, 2u64)) * 17).to_u8(), b: (hex_nibble(std.text.byte(s, 3u64)) * 17).to_u8() }) }
+    .Some(bds.design.Rgb { r: (hex_nibble(std.text.byte(s, 1u64)) * 16 + hex_nibble(std.text.byte(s, 2u64))).to_u8(), g: (hex_nibble(std.text.byte(s, 3u64)) * 16 + hex_nibble(std.text.byte(s, 4u64))).to_u8(), b: (hex_nibble(std.text.byte(s, 5u64)) * 16 + hex_nibble(std.text.byte(s, 6u64))).to_u8() })
 }
 fn check_rule_hex_contrast(block: str, mut findings: Vec<QaFinding>) {
-    let fg: Option<bsq.design.Rgb> = .None; let bg: Option<bsq.design.Rgb> = .None
+    let fg: Option<bds.design.Rgb> = .None; let bg: Option<bds.design.Rgb> = .None
     for decl in block.split(";") {
         let pair = match try { std.text.split_once(decl, ":")? } { .Ok(p) => p, .Err(_) => continue }
         let prop = std.text.ascii_lower_str(pair.before.trim())
         if prop == "color" { match parse_css_hex_rgb(pair.after) { .Some(c) => { fg = .Some(c) }, .None => {} } }
         else if prop == "background" || prop == "background-color" { match parse_css_hex_rgb(pair.after) { .Some(c) => { bg = .Some(c) }, .None => {} } }
     }
-    match (fg, bg) { (.Some(f), .Some(b)) if bsq.design.contrast_ratio(f, b) < bsq.design.wcag_aaa_body_min() => push_finding(mut findings, "a11y-contrast", "CSS hex pair contrast ${bsq.design.contrast_ratio(f, b)} below WCAG AAA 7.0:1"), _ => {} }
+    match (fg, bg) { (.Some(f), .Some(b)) if bds.design.contrast_ratio(f, b) < bds.design.wcag_aaa_body_min() => push_finding(mut findings, "a11y-contrast", "CSS hex pair contrast ${bds.design.contrast_ratio(f, b)} below WCAG AAA 7.0:1"), _ => {} }
 }
 /// Deterministic static a11y contrast/focus gate: BDS tokens, CSS hex pairs (WCAG 2.1 >= 7.0:1), and `:focus-visible`.
 pub fn audit_contrast_and_focus(doc: str, css: str, mut findings: Vec<QaFinding>) -> bool {
     let before = findings.len()
-    if !bsq.design.obsidian_contrast_ok() || !bsq.design.ironbark_contrast_ok() { push_finding(mut findings, "a11y-contrast", "BDS palette failed WCAG contrast invariant") }
+    if !bds.design.obsidian_contrast_ok() || !bds.design.ironbark_contrast_ok() { push_finding(mut findings, "a11y-contrast", "BDS palette failed WCAG contrast invariant") }
     let full = "${css}\n"; let sp = doc.split("<style"); let si: u64 = 1u64
     while si < sp.len() { let (_, body) = split_tag_gt(sp[si].clone()); full.push(match try { std.text.split_once(body, "</style>")? } { .Ok(p) => p.before, .Err(_) => "" }); full.push("\n"); si = si + 1u64 }
     let blocks = full.split("{"); let bi: u64 = 1u64
@@ -424,7 +424,7 @@ pub fn audit_cwv_static(doc: str, css: str, mut findings: Vec<QaFinding>) -> boo
     if count_open_tags(doc.clone(), "img") > 0u64 && !doc.contains("fetchpriority=\"high\"") { push_finding(mut findings, "cwv-lcp", "<img> missing fetchpriority=\"high\"") }
     if count_open_tags(doc.clone(), "video") > 0u64 && !doc.contains("preload=\"none\"") { push_finding(mut findings, "cwv-lcp", "<video> missing preload=\"none\"") }
     let sc = doc.split("<script"); let i: u64 = 1u64
-    while i < sc.len() { let (head, _) = split_tag_gt(sc[i].clone()); if bsq.web.is_tag_boundary(sc[i].clone()) && head.contains("src=") && !(head.contains("defer") || head.contains("async") || head.contains("type=\"module\"")) { push_finding(mut findings, "cwv-blocking-js", "external <script src> missing defer/async") }; i = i + 1u64 }
+    while i < sc.len() { let (head, _) = split_tag_gt(sc[i].clone()); if bds.web.is_tag_boundary(sc[i].clone()) && head.contains("src=") && !(head.contains("defer") || head.contains("async") || head.contains("type=\"module\"")) { push_finding(mut findings, "cwv-blocking-js", "external <script src> missing defer/async") }; i = i + 1u64 }
     if css_lc.contains("@import") { push_finding(mut findings, "cwv-css-import", "forbidden render-blocking CSS @import") }
     if css_lc.contains("@font-face") && !(css_lc.contains("font-display: swap") || css_lc.contains("font-display:swap")) { push_finding(mut findings, "cwv-font-swap", "@font-face missing font-display: swap") }; findings.len() == before
 }
@@ -437,10 +437,10 @@ pub fn audit_responsive_css(doc: str, css: str, mut findings: Vec<QaFinding>) ->
     if !(css.contains("@media(") || css.contains("@media (")) { push_finding(mut findings, "resp-breakpoint", "missing @media breakpoint") }; findings.len() == before
 }
 /// Runs base HTML/bundle/`_headers` checks plus deterministic static CWV, contrast/focus, and responsive gates for one site.
-pub fn run_site_full_qa(spec: bsq.web.SiteBuildSpec, budget_bytes: u64) -> SiteQaReport {
-    let (doc, js_bundles, css_bundles) = bsq.web.render_site_artifacts(spec.clone(), [])
+pub fn run_site_full_qa(spec: bds.web.SiteBuildSpec, budget_bytes: u64) -> SiteQaReport {
+    let (doc, js_bundles, css_bundles) = bds.web.render_site_artifacts(spec.clone(), [])
     let report = audit_site_with_bundles(spec.slug.clone(), doc.clone(), js_bundles, budget_bytes)
-    audit_headers_policy(report.site_slug.clone(), bsq.web.render_site_headers(spec), mut report.findings)
+    audit_headers_policy(report.site_slug.clone(), bds.web.render_site_headers(spec), mut report.findings)
     let css = ""; for cb in css_bundles { css.push(cb.content.clone()); css.push("\n") }
     audit_cwv_static(doc.clone(), css.clone(), mut report.findings); audit_contrast_and_focus(doc.clone(), css.clone(), mut report.findings); audit_responsive_css(doc, css, mut report.findings)
     report.passed = report.findings.len() == 0u64; report

@@ -92,12 +92,12 @@ test "bloodpool state modes, trust dossier, and zero lock-in / zero Jugular leak
 
 test "bloodpool passes site_qa, legacy-token, Jugular IP-leak, and SlopTotal <= 25 gates" {
     let raw = render_bloodpool_page().into_str()
-    let (doc, bundles) = bsq.web.extract_script_bundles("bloodpool", raw.clone())
-    let report = bsq.verify.audit_site_with_bundles("bloodpool", doc, bundles, bsq.verify.initial_budget_bytes())
+    let (doc, bundles) = bds.web.extract_script_bundles("bloodpool", raw.clone())
+    let report = bds.verify.audit_site_with_bundles("bloodpool", doc, bundles, bds.verify.initial_budget_bytes())
     assert(report.passed)
-    assert(bsq.verify.find_legacy_tokens(raw.clone()).len() == 0u64)
-    assert(bsq.verify.find_jugular_ip_leaks(raw.clone()).len() == 0u64)
-    let slop = bsq.verify.score_sloptotal_prose("bloodpool/index.html", raw, false)
+    assert(bds.verify.find_legacy_tokens(raw.clone()).len() == 0u64)
+    assert(bds.verify.find_jugular_ip_leaks(raw.clone()).len() == 0u64)
+    let slop = bds.verify.score_sloptotal_prose("bloodpool/index.html", raw, false)
     assert(slop.words > 100u64)
     assert(slop.score <= 25.0)
 }
