@@ -1,13 +1,14 @@
 # Brand Positioning Brief v2: WASMShark
 
 - **Property:** `wasmshark.bordersquirrel.io` (`wasmshark`)
-- **Role:** Product site for the private browser packet analyser
-- **Routes:** `/` (What and Why), `/docs` (How), `/trust` (Receipts and Live-vs-Wave-2 Status)
+- **Role:** Product site for the MIT open-source private browser packet analyser
+- **Licence:** MIT open source
+- **Routes:** `/` (What and Why), `/docs` (How), `/trust` (Receipts and Launch Readiness)
 - **Voice:** Crisp, security-minded, grounded Australian English built for incident responders and network engineers
 
 ## 1. Product Summary and Best-Fit Reader
 
-WASMShark lets engineers inspect packet captures inside a browser tab without uploading raw traffic or session keys to a remote collector. Optional plain-English triage talks strictly to a model running on the reader's own machine.
+WASMShark is an MIT open-source packet analyser that runs inside a browser tab without uploading raw traffic or session keys to a remote collector. Optional plain-English triage talks strictly to a model running on the reader's own machine.
 
 - **Best-fit reader:** Network engineers, incident responders, and security analysts handling confidential customer captures, regulated traffic, or debugging traces who cannot send raw packet files to cloud tools.
 - **Trigger moment:** You need to check a suspicious handshake or retransmission burst fast, yet policy forbids dragging the capture file into a third-party viewer or cloud prompt.
@@ -18,21 +19,21 @@ WASMShark lets engineers inspect packet captures inside a browser tab without up
 | Link | Positioning Statement |
 | --- | --- |
 | **Alternative** | Cloud packet viewers that ingest sensitive captures onto external storage, bloated desktop installs when you need a quick tab check, or pasting headers into cloud LLM chats. |
-| **Attribute** | In-tab binary dissection inside volatile memory buffers, tab-scoped session-key decryption, strict per-site browser egress rules, and loopback-only local model triage. |
+| **Attribute** | MIT open-source in-tab binary dissection inside volatile memory buffers, tab-scoped session-key decryption, strict per-site browser egress rules, and loopback-only local model triage. |
 | **Capability** | Open a capture, unwrap encrypted sessions using your own key log, filter and inspect client fingerprints immediately, and ask a local model for help offline. |
 | **Outcome** | Faster root-cause answers on sensitive captures with lower risk of raw traffic or decryption keys leaving the workstation. |
-| **Category** | Zero-upload browser packet analyser. |
+| **Category** | MIT open-source, zero-upload browser packet analyser. |
 
 ## 3. Hormozi and Haines Offer Framing
 
-**Core Offer:** Inspect confidential packet captures, decode TLS client fingerprints, and test display filters inside one tab while keeping bytes and session keys on your own machine.
+**Core Offer:** Inspect confidential packet captures, decode TLS client fingerprints, and test display filters inside one tab while keeping bytes and session keys on your own machine, backed by MIT open-source code.
 
 | Value Equation Lever | How WASMShark Moves It |
 | --- | --- |
 | **Dream Outcome** | Fast answers from sensitive traffic traces without triggering a data-handling incident or leaking session keys. |
-| **Perceived Likelihood** | Client-side tokenising runs offline inside the playground, paired with published per-site header and loopback rules on `/trust`. |
+| **Perceived Likelihood** | Client-side tokenising runs offline inside the playground, paired with published per-site header rules, loopback limits, and MIT open-source code on `/trust`. |
 | **Time Delay** | Tap a filter preset to inspect syntax highlighting and decoded fingerprint fields without uploading any file. |
-| **Effort & Sacrifice** | Skip accounts, collector agents, and cloud retention reviews; closing the tab clears volatile memory buffers. |
+| **Effort & Sacrifice** | Skip accounts, collector agents, licence hurdles, and cloud retention reviews; closing the tab clears volatile memory buffers. |
 
 - **Honest caveats:** Local model triage is optional and requires a user-managed Ollama daemon on loopback with an explicit origin allow-list (never wildcard `*`). HTTP headers cannot defend against a compromised endpoint or malicious browser extensions holding broad host permissions.
 - **Low-friction first step:** Tap one preset inside the filter playground on `/docs` to watch offline tokenising and field decoding.
@@ -50,7 +51,7 @@ Each route carries one distinct job. Material must stay inside its assigned surf
 
 ### Surface 1: `/` (What and Why Only)
 
-Plain human promise, privacy relief, unboxed ledger figures, and verb-first CTAs. Zero file-format acronyms, zero loopback IP addresses, zero visible prompt captions, and zero trailing arrow characters on CTAs.
+Plain human promise, privacy relief, clear MIT open-source attribution, unboxed ledger figures, and verb-first CTAs. Zero file-format acronyms, zero loopback IP addresses, zero visible prompt captions, and zero trailing arrow characters on CTAs.
 
 - **Eyebrow (3 words, budget `<= 4`):** `Private packet forensics`
 - **H1 (7 words, budget `5-9`):** `Inspect private captures without uploading a byte.`
@@ -74,6 +75,7 @@ Render as a clean typographic ledger separated by thin hairlines, never inside b
 #### `/` Section Scope
 
 - **Why local inspection matters:** Short problem-and-relief statement for engineers handling confidential captures under strict data-handling rules.
+- **Open-source posture:** State clearly that WASMShark is MIT open source.
 - **Launch film link:** Link out to the WASMShark cut on `demo.bordersquirrel.io`. Do not duplicate `blood.demo` or `bdd` docs here.
 
 ### Surface 2: `/docs` (How)
@@ -83,50 +85,52 @@ Filter syntax playground, data flow steps, key-log setup, and loopback model con
 - **JA4 and Wireshark filter playground:** Five presets (`JA4 TLS 1.3`, `TLS ClientHello SNI`, `TCP SYN scan`, `HTTP/DNS errors`, `JA4 QUIC / HTTP3`) with live tokenising and decoded fields (`Proto`, `SNI`, `Ciphers / Ext`, `ALPN`, hashes).
 - **Four-step local data flow:** `01 Capture` (File API into volatile linear memory) -> `02 Decrypt` (`SSLKEYLOGFILE` match on `CLIENT_RANDOM` for TLS 1.2/1.3) -> `03 Fingerprint` (JA4 and display filters) -> `04 Triage` (optional POST to `127.0.0.1:11434`).
 - **Loopback Ollama setup:** Pin `OLLAMA_ORIGINS` strictly to `https://wasmshark.bordersquirrel.io` (never `*`), and explain graceful offline fallback.
-- **Stack comparison:** Plain comparison between static local dissection and cloud or npm-heavy web viewers.
+- **Stack comparison:** Plain comparison between MIT open-source local dissection and cloud or npm-heavy web viewers.
 
-### Surface 3: `/trust` (Receipts and Live-vs-Wave-2 Honesty Table)
+### Surface 3: `/trust` (Receipts and Launch Readiness)
 
-Egress boundaries, browser security headers, known limits, and live-vs-Wave-2 hardening status live here.
+Egress boundaries, browser security headers, known limits, licence posture, and launch-readiness status live here.
 
 #### Verified Receipts
 
 | Check | Receipt | Scope / Caveat |
 | --- | --- | --- |
+| **Licence** | MIT open source | Permissive licence for audit, modification, and internal deployment. |
 | **Packet egress** | `0 bytes` | PCAP and PCAPNG bytes stay in volatile tab memory; no backend collector exists. |
 | **Session keys** | Tab RAM only | `SSLKEYLOGFILE` material is never serialised to `localStorage`, `sessionStorage`, or IndexedDB. |
-| **Script execution** | `script-src 'self'` | External BLAKE3-hashed JS bundles; zero inline script execution. |
+| **Script and style policy** | `script-src 'self'`, `style-src 'self'` | External BLAKE3-hashed JS bundles and extracted stylesheets; zero inline scripts or styles. |
 | **Per-site `connect-src`** | `127.0.0.1:11434` | Loopback Ollama permission is isolated exclusively to `wasmshark.bordersquirrel.io`. |
 | **Cross-origin headers** | `same-origin` | `COOP` and `CORP` headers emitted on HTML and script assets. |
 | **npm dependencies** | `0` | Static build with zero `node_modules` tree. |
 
-#### Live Today vs Wave 2 Honesty Table
+#### Launch Readiness and Planned Items
 
-| Capability | Status | Honest Scope |
+| Capability | Status | Scope |
 | --- | --- | --- |
-| Volatile in-tab capture parsing and zero remote collector | **Live today** | Captures and keys stay on the user's machine. |
-| External BLAKE3-hashed JS bundles (`script-src 'self'`) | **Live today** | Inline scripts removed from generated HTML. |
-| Per-site `connect-src` loopback isolation | **Live today** | Only `wasmshark.bordersquirrel.io` permits `http://127.0.0.1:11434`. |
-| `COOP` and `CORP` `same-origin` headers | **Live today** | Emitted per site in Cloudflare `_headers`. |
-| Zero inline style attributes (`style-src 'self'`) | **Wave 2 (deferred)** | Inline styles remain in the baseline policy pending stylesheet extraction. |
-| `COEP: require-corp` for threaded WASM | **Wave 2 (deferred)** | Planned when `SharedArrayBuffer` worker threads ship. |
-| Dedicated `/docs` and `/trust` route split | **Wave 2 (deferred)** | Content currently shares a single scrolling page pending route split. |
+| Volatile in-tab capture parsing and zero remote collector | **Launch ready** | Captures and keys stay on the user's machine. |
+| External BLAKE3-hashed JS bundles and stylesheet policy (`script-src 'self'`, `style-src 'self'`) | **Launch ready** | Inline scripts and inline style attributes removed from generated HTML. |
+| Per-site `connect-src` loopback isolation | **Launch ready** | Only `wasmshark.bordersquirrel.io` permits `http://127.0.0.1:11434`. |
+| Dedicated `/docs` and `/trust` routes with `COOP` and `CORP` `same-origin` headers | **Launch ready** | Emitted per site in Cloudflare `_headers`. |
+| MIT open-source release licensing | **Launch ready** | Stated across hub index, product pages, and `/trust`. |
+| `COEP: require-corp` for threaded WASM | **Planned** | Post-sprint addition paired with future `SharedArrayBuffer` worker threads. |
 
 ## 6. Migration Notes (`src/sites/wasmshark.blood`)
 
 - **Eyebrow & H1:** Keep `Private packet forensics` and `Inspect private captures without uploading a byte.` (`7` words).
 - **Subtitle:** Trim to the approved `21`-word sentence above.
 - **CTAs:** Remove any trailing arrow characters; use `Try filter playground` and `Review privacy receipts`.
+- **Licence clarity:** Explicitly label WASMShark as MIT open source across hero metadata, `/docs`, and `/trust`.
 - **Unboxed ledger:** Swap boxed metric cards for an unboxed four-item hairline ledger (`0 bytes`, `0 deps`, `Tab RAM`, `Loopback`).
-- **Header honesty fix:** Update privacy copy to reflect that `script-src 'self'` and per-site `connect-src` isolation are now **live today**, while `style-src 'self'` and `COEP: require-corp` remain **Wave 2 (deferred)**.
+- **Header honesty:** Show `script-src 'self'`, `style-src 'self'`, per-site `connect-src` isolation, and `COOP`/`CORP` as launch ready; mark `COEP: require-corp` for threaded WASM strictly as `Planned`.
 - **Hero caption:** Remove visible caption text and raw asset paths from the hero figure; keep clean screen-reader `alt` text only.
-- **Route split:** Move the filter playground, four-step flow, and `OLLAMA_ORIGINS` guide into `/docs`; move CSP receipts, residual endpoint risks, and the live-vs-Wave-2 honesty table into `/trust`.
+- **Route split:** Keep the filter playground, four-step flow, and `OLLAMA_ORIGINS` guide in `/docs`; keep CSP receipts, residual endpoint risks, licence statement, and launch-readiness status in `/trust`.
 
 ## 7. Pre-Publish Gate Checklist
 
-- [x] Three-Surface Content Boundary enforced (`/` What & Why, `/docs` How, `/trust` Receipts & Live-vs-Wave-2).
+- [x] Three-Surface Content Boundary enforced (`/` What & Why, `/docs` How, `/trust` Receipts & Launch Readiness).
 - [x] Hard word budgets verified: eyebrow `3` (`<= 4`), H1 `7` (`5-9`), subtitle `21` (`18-28`), `4` unboxed ledger items (`3-4`), CTAs `3` words verb-first with zero trailing arrows.
-- [x] Zero compiler versions, zero legacy internal jargon, zero visible prompt captions, and demo links point to `demo.bordersquirrel.io`.
-- [x] Live headers accurately distinguished from deferred Wave 2 hardening on `/trust`.
+- [x] WASMShark explicitly labelled MIT open source.
+- [x] Written for end-of-sprint launch readiness with only genuinely post-sprint work (`COEP: require-corp` threaded WASM) marked `Planned`.
+- [x] Zero compiler versions, zero internal jargon, zero visible prompt captions, and demo links point to `demo.bordersquirrel.io`.
 - [x] Free of exclamation marks, em-dashes, clichés, filler hedges, and negative parallelism.
-- [x] Australian English verified (`analyser`, `organisation`, `tokenising`, `serialised`, `summarise`).
+- [x] Australian English verified (`analyser`, `organisation`, `tokenising`, `serialised`, `summarise`, `licence`).
