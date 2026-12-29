@@ -1,47 +1,44 @@
-# SDR-001: Strict CSP, Zero `'unsafe-inline'`, Per-Site `connect-src`, and COOP/CORP Isolation
+# SDR-001: Strict CSP, Zero `'unsafe-inline'` JS, Per-Site `connect-src`, and COOP/CORP Isolation
 
-- **Status:** Accepted (baseline `_headers` migration tracked below)
+- **Status:** Accepted (`script-src 'self'`, per-site `connect-src`, and COOP/CORP active in `src/main.blood`; `style-src` migration tracked below)
 - **Date:** 2026-12-29
 - **Scope:** `deploy/cloudflare/_headers`, `src/main.blood`, `src/design/layout.blood`, `src/sites/*.blood`, `src/verify/site_qa.blood`
 
 ## Security Context
 
-All five `*.bordersquirrel.io` properties currently copy one shared `deploy/cloudflare/_headers` file containing:
+All five `*.bordersquirrel.io` properties (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`) require strict HTTP response headers emitted per site by `render_site_headers()` in `src/main.blood`.
 
-```text
-Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.bordersquirrel.io data:; media-src 'self' https://demo.bordersquirrel.io; font-src 'self'; connect-src 'self' http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
-```
+Earlier baseline policies carried three gaps:
 
-Three gaps exist in that baseline:
+1. **`'unsafe-inline'` in `script-src`:** allowed any injected inline script to execute, weakening XSS defence in depth. **Closed:** executable `<script>` blocks are extracted into external BLAKE3-hashed `.js` bundles and `script-src` is locked to `'self'`.
+2. **Global `connect-src` loopback grant:** exposed `http://127.0.0.1:11434` (local Ollama) on sites that never contact loopback Ollama. **Closed:** `render_site_headers()` isolates loopback Ollama strictly to `wireglass`.
+3. **Missing cross-origin isolation headers:** `Cross-Origin-Opener-Policy` (COOP) and `Cross-Origin-Resource-Policy` (CORP) were absent. **Closed:** both headers emit `same-origin` across all five sites (`CORP: cross-origin` scoped to public media on `cutaway`).
 
-1. **`'unsafe-inline'` in `script-src` and `style-src`:** permits any injected inline script or style attribute to execute, weakening XSS defence in depth.
-2. **Global `connect-src` loopback grant:** grants `http://127.0.0.1:11434` (local Ollama) to `hub`, `jugular`, `pacemaker`, and `demo`, even though only `wasmshark.bordersquirrel.io` talks to loopback Ollama.
-3. **Missing cross-origin isolation headers:** `Cross-Origin-Opener-Policy` (COOP) and `Cross-Origin-Resource-Policy` (CORP) are not yet emitted, leaving tabs without explicit Spectre/opener isolation.
+One migration item remains: `style-src` still permits `'unsafe-inline'` while remaining inline style rules move into hashed external stylesheets.
 
 ## Decision
 
-1. **Zero `'unsafe-inline'` and zero `'unsafe-eval'`:**
-   - Remove `'unsafe-inline'` from both `script-src` and `style-src`.
-   - Extract `render_island_script()`, `render_hub_script()`, `render_jugular_script()`, `render_pacemaker_script()`, and `render_wasmshark_script()` into external BLAKE3-hashed `.js` files referenced via `<script defer src="./assets/...js"></script>`.
-   - Extract `render_full_stylesheet()` into an external BLAKE3-hashed `.css` file and replace inline `style="..."` attributes with utility classes in `src/design/css.blood`.
-   - Keep `application/ld+json` blocks as passive data (not executed under `script-src`).
+1. **Zero `'unsafe-inline'` in `script-src` and zero `'unsafe-eval'`:**
+   - `extract_script_bundles()` in `src/main.blood` extracts executable inline scripts into external BLAKE3-hashed bundles (`./assets/<slug>.<blake3-12>.js`) loaded via `<script defer src="...">`.
+   - `application/ld+json` blocks remain passive structured data (not executed under `script-src`).
+   - Target `style-src 'self'` once all inline `<style>` tags and `style="..."` attributes migrate to external BLAKE3-hashed `.css` files.
 2. **Per-site `_headers` generation with isolated `connect-src`:**
-   - Generate a distinct `_headers` file per site (`dist/<slug>/_headers`) rather than copying one global file verbatim.
-   - Restrict `connect-src` strictly by site:
+   - `build_site()` emits a distinct `dist/<slug>/_headers` file per property.
+   - Loopback Ollama (`http://127.0.0.1:11434`) and omission of `upgrade-insecure-requests` apply strictly to `wireglass`:
 
-| Site Slug | Hostname | `connect-src` | `COEP` | `CORP` (HTML/JS/WASM) |
-| --- | --- | --- | --- | --- |
-| `hub` | `bordersquirrel.io` | `'self'` | none | `same-origin` |
-| `jugular` | `jugular.bordersquirrel.io` | `'self'` | none | `same-origin` |
-| `pacemaker` | `pacemaker.bordersquirrel.io` | `'self'` | none | `same-origin` |
-| `wasmshark` | `wasmshark.bordersquirrel.io` | `'self' http://127.0.0.1:11434` | `require-corp` (when `SharedArrayBuffer` enabled) | `same-origin` |
-| `demo` | `demo.bordersquirrel.io` | `'self'` | none | `same-origin` (`cross-origin` on public media/VTT assets only) |
+| Site Slug | Hostname | `connect-src` | `upgrade-insecure-requests` | `COEP` | `CORP` (HTML/JS/WASM) |
+| --- | --- | --- | --- | --- | --- |
+| `hub` | `bordersquirrel.io` | `'self'` | Enabled | none | `same-origin` |
+| `jugular` | `jugular.bordersquirrel.io` | `'self'` | Enabled | none | `same-origin` |
+| `telltale` | `telltale.bordersquirrel.io` | `'self'` | Enabled | none | `same-origin` |
+| `wireglass` | `wireglass.bordersquirrel.io` | `'self' http://127.0.0.1:11434` | Omitted (loopback HTTP) | `require-corp` (when `SharedArrayBuffer` enabled) | `same-origin` |
+| `cutaway` | `cutaway.bordersquirrel.io` | `'self'` | Enabled | none | `same-origin` (`cross-origin` + `ACAO: *` on `.webm`/`.mp4`/`.vtt` only) |
 
-3. **Standard hardened baseline for non-WASMShark sites:**
+3. **Standard hardened profile (`hub`, `jugular`, `telltale`, `cutaway` target):**
 
 ```text
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.bordersquirrel.io; media-src 'self' https://demo.bordersquirrel.io; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.bordersquirrel.io; media-src 'self' https://cutaway.bordersquirrel.io; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -51,11 +48,11 @@ Three gaps exist in that baseline:
   Cross-Origin-Resource-Policy: same-origin
 ```
 
-4. **WASMShark isolated profile:**
+4. **Wireglass isolated profile (target):**
 
 ```text
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.bordersquirrel.io; media-src 'self' https://demo.bordersquirrel.io; font-src 'self'; connect-src 'self' http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.bordersquirrel.io; media-src 'self' https://cutaway.bordersquirrel.io; font-src 'self'; connect-src 'self' http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -65,23 +62,20 @@ Three gaps exist in that baseline:
   Cross-Origin-Resource-Policy: same-origin
 ```
 
-   When WASM threads (`SharedArrayBuffer`) ship on `wasmshark.bordersquirrel.io`, add `Cross-Origin-Embedder-Policy: require-corp` and confirm every cross-origin media stream on `demo.bordersquirrel.io` serves `Cross-Origin-Resource-Policy: cross-origin`.
+   When WASM threads (`SharedArrayBuffer`) ship on `wireglass.bordersquirrel.io`, add `Cross-Origin-Embedder-Policy: require-corp` and confirm every cross-origin media stream on `cutaway.bordersquirrel.io` serves `Cross-Origin-Resource-Policy: cross-origin`.
 5. **Loopback specificity:**
    - Never widen `http://127.0.0.1:11434` to `http://localhost:*`, `http://127.0.0.1:*`, or `http:`.
-   - When users enable local Ollama triage, document pinning `OLLAMA_ORIGINS=https://wasmshark.bordersquirrel.io` (never `*`).
+   - When users enable local Ollama triage, document pinning `OLLAMA_ORIGINS=https://wireglass.bordersquirrel.io` (never `*`).
 6. **Note on `wasm-unsafe-eval`:**
-   - Pure-Blood WASM islands may add `'wasm-unsafe-eval'` to `script-src` on `wasmshark.bordersquirrel.io` (or any site compiling/instantiating `.wasm`) **only** when required by browser WebAssembly instantiation. `'unsafe-eval'` remains strictly forbidden everywhere.
+   - Pure-Blood WASM islands may add `'wasm-unsafe-eval'` to `script-src` on `wireglass.bordersquirrel.io` (or any site compiling/instantiating `.wasm`) **only** when required by browser WebAssembly instantiation. `'unsafe-eval'` remains strictly forbidden everywhere.
 
 ## Verification & Rollout Criteria
 
-Before switching Cloudflare `_headers` to the target policy:
-
-1. Extract inline `<script>` and `<style>` blocks (and `style="..."` attributes) into BLAKE3-hashed external files per [ADR-002](../adr/ADR-002-offline-relative-assets-and-blake3-immutable-caching.md).
-2. Update `src/verify/site_qa.blood` to fail when `inline_script_blocks > 0`, inline `<style>` tags exist, or any non-`wasmshark` `_headers` file contains `127.0.0.1:11434`.
-3. Verify zero CSP violation reports across all five sites in headless Chromium (including video playback from `demo.bordersquirrel.io` and keyboard/island interactions).
-4. Confirm `COOP` and `CORP` headers appear on HTML, JS, CSS, and WASM responses, and `CORP: cross-origin` appears only on public media paths served by `demo.bordersquirrel.io`.
+1. `audit_headers_policy()` in `src/verify/site_qa.blood` verifies strict `script-src 'self'`, COOP/CORP `same-origin`, loopback Ollama isolation strictly to `wireglass`, and `CORP: cross-origin` on `cutaway` media routes.
+2. Complete removal of `'unsafe-inline'` from `style-src` once all inline styles migrate into BLAKE3-hashed external CSS bundles per [ADR-002](../adr/ADR-002-offline-relative-assets-and-blake3-immutable-caching.md).
+3. Verify zero CSP violation reports across all five sites in headless Chromium (including video playback from `cutaway.bordersquirrel.io` and keyboard/island interactions).
 
 ## Consequences
 
-- **Positive:** Eliminates inline script/style execution surface; isolates loopback Ollama access strictly to `wasmshark.bordersquirrel.io`; adds modern COOP/CORP cross-origin protection; prepares `wasmshark` for `SharedArrayBuffer` WASM threads.
-- **Negative:** Adds one render-blocking external CSS request (mitigated by HTTP/2 multiplexing, `< 100 KiB` total budget, and immutable BLAKE3 caching) and requires per-site `_headers` emission in `src/main.blood`.
+- **Positive:** Eliminates inline script execution surface; isolates loopback Ollama access and `upgrade-insecure-requests` omission strictly to `wireglass.bordersquirrel.io`; enables COOP/CORP cross-origin protection; prepares `wireglass` for `SharedArrayBuffer` WASM threads.
+- **Negative:** Requires one external CSS request and one external JS request per site (mitigated by HTTP/2 multiplexing, `< 100 KiB` total budget, and immutable BLAKE3 caching) plus per-site `_headers` emission.
