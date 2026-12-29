@@ -1,4 +1,4 @@
-/// BorderSquirrel Design System AAA accessibility shell & page layout in pure Blood 0.0.25.
+/// BorderSquirrel Design System AAA accessibility shell & page layout in pure Blood 0.0.26.
 ///
 /// Built on `pkg/html` with skip-links, semantic landmarks, responsive navbar with the
 /// Border-Spiral geometric monogram, live ecosystem switcher across `*.bordersquirrel.io`,
@@ -75,7 +75,7 @@ pub fn default_layout_spec(
         active_site: active_site,
         nav_links: nav_links.clone(),
         ecosystem_links: default_ecosystem_links(),
-        footer_tagline: "Engineered in Australia with Blood 0.0.25, high-contrast dark surfaces, and small progressive scripts.",
+        footer_tagline: "Engineered in Australia with Blood 0.0.26, high-contrast dark surfaces, and small progressive scripts.",
         copyright_line: "© 2026 BorderSquirrel. All colours verified against WCAG AAA contrast.",
     }
 }

@@ -199,7 +199,7 @@ pub fn render_reduced_motion_css() -> str {
 
 /// Renders the complete canonical BorderSquirrel Design System stylesheet.
 pub fn render_stylesheet() -> str {
-    let out = "/* BorderSquirrel Design System — Canonical Pure-Blood 0.0.25 Stylesheet */\n"
+    let out = "/* BorderSquirrel Design System — Canonical Pure-Blood 0.0.26 Stylesheet */\n"
     out.push(render_css_variables())
     out.push(render_base_css())
     out.push(render_motif_css())

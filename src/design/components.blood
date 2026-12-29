@@ -1,4 +1,4 @@
-/// BorderSquirrel Design System reusable HTML/CSS component kit in pure Blood 0.0.25.
+/// BorderSquirrel Design System reusable HTML/CSS component kit in pure Blood 0.0.26.
 ///
 /// Built on `pkg/html` (`html.Buffer`, `html.Html`, `html.Css`, `html.Js`) for static-first,
 /// zero-CLS, WCAG AAA semantic markup with obsidian/crimson/Cherenkov micro-interactions,
@@ -228,7 +228,7 @@ pub fn render_components_css() -> str {
 /// Enforces BUG-01 cascade order: variables -> base -> motifs -> components ->
 /// polish/overrides -> `prefers-reduced-motion: reduce` LAST.
 pub fn render_full_stylesheet() -> str {
-    let out = "/* BorderSquirrel Design System (BDS) — Canonical Pure-Blood 0.0.25 Stylesheet */\n"
+    let out = "/* BorderSquirrel Design System (BDS) — Canonical Pure-Blood 0.0.26 Stylesheet */\n"
     out.push(render_css_variables())
     out.push(render_base_css())
     out.push(render_motif_css())

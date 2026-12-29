@@ -1,4 +1,4 @@
-/// Unified BorderSquirrel Design System (BDS) package in pure 1P Blood 0.0.25.
+/// Unified BorderSquirrel Design System (BDS) package in pure 1P Blood 0.0.26.
 ///
 /// Exports the canonical `bds.*` namespace, `--bds-*` CSS custom properties, and
 /// `.bds-*` component classes across Ironbark (light editorial AAA) and Obsidian
@@ -11,6 +11,7 @@
 Package {
     name: "bordersquirrel_design"
     version: "0.1.0"
+    toolchain: "0.0.26"
     caps: []
     deps: [
         Dep { name: "color", source: .Blood }

@@ -21,7 +21,7 @@ impl ui.App<TestMsg> for CockpitModel {
     fn draw(s: CockpitModel, mut v: ui.View<TestMsg>) {
         let t = bsq_theme(s.target)
         cockpit_shell(mut v, "shell", s.target, t) { mut v =>
-            cockpit_header(mut v, "hdr", s.target, "WASMShark Cockpit", "Pure-Blood 0.0.25", "Live", .Success, t)
+            cockpit_header(mut v, "hdr", s.target, "WASMShark Cockpit", "Pure-Blood 0.0.26", "Live", .Success, t)
             cockpit_target_chips(mut v, "targets", s.target, t)
             cockpit_metric_card(mut v, "latency", "FRAME P95", "4.2 ms", "Nominal", .Success, t)
             cockpit_status_banner(mut v, "banner", "Telemetry nominal", "All streams locked to Obsidian Noir.", .Success, t)

@@ -1,4 +1,4 @@
-/// Canonical BorderSquirrel Design System (BDS) tokens in pure 1P Blood 0.0.25.
+/// Canonical BorderSquirrel Design System (BDS) tokens in pure 1P Blood 0.0.26.
 ///
 /// Defines dual OKLCH + linear sRGB (`color.Rgb`) tokens for Ironbark (warm light
 /// editorial paper) and Obsidian (deep dark telemetry), backed by 1P `pkg/color`

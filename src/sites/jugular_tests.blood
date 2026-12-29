@@ -58,7 +58,7 @@ test "jugular workflow explorer covers five black-box stages and zero IP leaks" 
         "600-LOC", "600 LOC", "ratchet", "Ed25519", "warrant", "MediaAssetWarrant",
         "FactoryOps", "PMOps", "AIMD", "Seatbelt", "Landlock", "CTO Tie-Breaker",
         "Jugular Cloud", "Jugular Red", "Jugular Blue", "Jugular App",
-        "bandage", "0.0.25", "bsq", "Pacemaker", "pacemaker", "demo.bordersquirrel.io",
+        "bandage", "0.0.25", "0.0.26", "bsq", "Pacemaker", "pacemaker", "demo.bordersquirrel.io",
         "Wave 1", "Wave 2", "revolutionar", "seamless",
     ] {
         assert(!html.contains(forbidden))

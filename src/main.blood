@@ -1,4 +1,4 @@
-/// Pure-Blood 0.0.25 multi-site static generator CLI for `*.bordersquirrel.io`.
+/// Pure-Blood 0.0.26 multi-site static generator CLI for `*.bordersquirrel.io`.
 ///
 /// Emits `dist/{hub,jugular,telltale,wireglass,cutaway,sightline,bloodpool}/` with pre-rendered HTML5,
 /// external BLAKE3-hashed JavaScript bundles (`./assets/<slug>.<blake3-12>.js`),
@@ -64,7 +64,7 @@ pub struct BuildSummary {
 /// Returns the seven canonical v2 BorderSquirrel web properties matching `deploy/cloudflare/wrangler.*.jsonc`.
 pub fn all_sites() -> Vec<SiteBuildSpec> {
     [
-        SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Telltale, Wireglass, Cutaway, Sightline, Bloodpool, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
+        SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.26 open-source showcase: Jugular, Telltale, Wireglass, Cutaway, Sightline, Bloodpool, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
         SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular by Bordersquirrel — Autonomous Software Factory", og_description: "Proprietary private-beta autonomous software factory with bounded review loops, isolated workspaces, and independent verification.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
         SiteBuildSpec { slug: "telltale", hostname: "telltale.bordersquirrel.io", canonical_url: "https://telltale.bordersquirrel.io/", og_title: "Telltale — AI-First Metrics Engine in Pure Blood", og_description: "Low-overhead anomaly ingest, baseline drift detection, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/telltale_poster.jpg", hero_assets: ["telltale_poster.jpg"] },
         SiteBuildSpec { slug: "wireglass", hostname: "wireglass.bordersquirrel.io", canonical_url: "https://wireglass.bordersquirrel.io/", og_title: "Wireglass — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local TLS decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wireglass_poster.jpg", hero_assets: ["wireglass_poster.jpg"] },

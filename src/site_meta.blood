@@ -77,7 +77,7 @@ fn render_jugular_llms(hostname: str) -> str {
 fn render_telltale_llms(hostname: str) -> str {
     let out = llms_header(
         "Telltale",
-        "AI-first metrics engine written in pure Blood 0.0.25 with Learning Mode and an 11-tool MCP server.",
+        "AI-first metrics engine written in pure Blood 0.0.26 with Learning Mode and an 11-tool MCP server.",
         "Runs a 348M/s in-process ring buffer and 1.68M/s full anomaly ingest within 1.45 MiB peak RAM across 1.1B records, avoiding heavy cluster footprints.",
     )
     push_section(mut out, "Pages", [
@@ -98,7 +98,7 @@ fn render_telltale_llms(hostname: str) -> str {
 fn render_wireglass_llms(hostname: str) -> str {
     let out = llms_header(
         "Wireglass",
-        "Local browser packet analyser built in pure Blood 0.0.25 WebAssembly with zero upload egress.",
+        "Local browser packet analyser built in pure Blood 0.0.26 WebAssembly with zero upload egress.",
         "Parses PCAP and PCAPNG captures in volatile tab memory, decodes JA4 TLS fingerprints, supports Wireshark Display Filters, local in-memory TLS decryption, and optional loopback Ollama triage at http://127.0.0.1:11434.",
     )
     push_section(mut out, "Pages", [
@@ -118,7 +118,7 @@ fn render_wireglass_llms(hostname: str) -> str {
 fn render_cutaway_llms(hostname: str) -> str {
     let out = llms_header(
         "Cutaway",
-        "Scripted product demo studio in pure Blood 0.0.25 delivering captioned launch films.",
+        "Scripted product demo studio in pure Blood 0.0.26 delivering captioned launch films.",
         "Produces versioned, captioned launch films with Two-Stage Fast Authoring and Visual QA checks before release.",
     )
     push_section(mut out, "Pages", [

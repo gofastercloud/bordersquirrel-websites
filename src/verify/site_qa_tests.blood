@@ -157,7 +157,7 @@ test "CTO BUNDLE-AUDIT FIX: ScriptBundle containing eval( or javascript: fails c
 }
 
 test "Page-Zone Spec Budget rejects forbidden hero tokens, exclamation marks, double-escapes, and empty-label SVGs" {
-    for tok in ["12ms", "1.4 MiB", "zero deps", "zero-npm", "pure-Blood", "0.0.25", "WASM", "Ed25519", "Seatbelt", "Fast!"] {
+    for tok in ["12ms", "1.4 MiB", "zero deps", "zero-npm", "pure-Blood", "0.0.25", "0.0.26", "WASM", "Ed25519", "Seatbelt", "Fast!"] {
         let bad = valid_fixture().replace("Calm teams ship films for systems.", "Metric: ${tok}")
         let r = audit_html_document("hero-tok", bad, initial_budget_bytes())
         assert(!r.passed)

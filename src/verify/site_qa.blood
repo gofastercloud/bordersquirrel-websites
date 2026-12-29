@@ -336,7 +336,7 @@ fn audit_page_zone_budget(doc: str, mut findings: Vec<QaFinding>) {
         for tok in ["ms", "mib", "deps", "npm", "wasm", "ed25519", "seatbelt"] {
             if contains_word_token(visible.clone(), tok) { push_finding(mut findings, "hero-spec-token", "forbidden token '${tok}' in data-zone='hero'") }
         }
-        for phrase in ["pure-blood", "pure blood", "0.0.25"] {
+        for phrase in ["pure-blood", "pure blood", "0.0.25", "0.0.26"] {
             if visible.contains(phrase) { push_finding(mut findings, "hero-spec-token", "forbidden token '${phrase}' in data-zone='hero'") }
         }
     }

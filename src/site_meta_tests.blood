@@ -49,6 +49,7 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
         assert(!doc.contains("bsq-"))
         assert(!doc.contains("--bsq"))
         assert(!doc.contains("bsq_"))
+        assert(!doc.contains("0.0.25"))
         if spec.slug == "hub" {
             assert(doc.contains("# BorderSquirrel\n"))
             assert(doc.contains("https://jugular.bordersquirrel.io/"))
@@ -82,25 +83,30 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
             assert(!doc.contains("Jugular"))
         }
         if spec.slug == "wireglass" {
+            assert(doc.contains("pure Blood 0.0.26"))
             assert(doc.contains("analyser"))
             assert(doc.contains("http://127.0.0.1:11434"))
         }
         if spec.slug == "telltale" {
+            assert(doc.contains("pure Blood 0.0.26"))
             assert(doc.contains("11-tool MCP server"))
         }
         if spec.slug == "cutaway" {
+            assert(doc.contains("pure Blood 0.0.26"))
             assert(doc.contains("captioned launch films"))
             assert(doc.contains("Two-Stage Fast Authoring"))
             assert(doc.contains("Visual QA"))
         }
         if spec.slug == "jugular" {
+            // Jugular's black-box llms.txt intentionally omits toolchain versions;
+            // telltale, wireglass, and cutaway explicitly advertise pure Blood 0.0.26.
             assert(doc.contains("# Jugular by Bordersquirrel\n"))
             assert(doc.contains("private-beta"))
             assert(!doc.contains("Ed25519"))
             assert(!doc.contains("Seatbelt"))
             assert(!doc.contains("Landlock"))
             assert(!doc.contains("warrant"))
-            assert(!doc.contains("0.0.25"))
+            assert(!doc.contains("0.0.26"))
         }
     }
 }

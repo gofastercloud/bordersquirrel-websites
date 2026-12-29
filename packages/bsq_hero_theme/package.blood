@@ -1,6 +1,7 @@
 Package {
     name: "bsq.hero_theme"
     version: "0.1.0"
+    toolchain: "0.0.26"
     caps: []
     test_deps: [
         Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/scene" } }

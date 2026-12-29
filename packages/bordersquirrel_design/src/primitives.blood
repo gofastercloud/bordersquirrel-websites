@@ -142,7 +142,7 @@ pub fn render_primitives_css() -> str {
 
 /// Emits the complete BDS stylesheet for a preferred default polarity.
 pub fn render_theme_stylesheet(default_id: bds.tokens.PaletteId) -> str {
-    let out = "/* BorderSquirrel Design System (BDS) — Pure 1P Blood 0.0.25 */\n"
+    let out = "/* BorderSquirrel Design System (BDS) — Pure 1P Blood 0.0.26 */\n"
     out.push(render_css_variables())
     if default_id == .Ironbark {
         out.push(":root {\n")
