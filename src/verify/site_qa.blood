@@ -442,3 +442,10 @@ pub fn format_report(report: SiteQaReport) -> str {
     for f in report.findings { line.push(" [${f.check}: ${f.message}]") }
     line
 }
+/// Deterministic static CWV, a11y contrast/focus, and responsive gate wired across all seven BDS sites.
+pub fn verify_all_sites_full_qa() -> Vec<SiteQaReport> {
+    let budget = initial_budget_bytes()
+    let reports: Vec<SiteQaReport> = []
+    for spec in bsq.web.all_sites() { reports.push(run_site_full_qa(spec, budget)) }
+    reports
+}

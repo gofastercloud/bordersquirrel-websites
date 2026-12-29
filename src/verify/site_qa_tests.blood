@@ -362,3 +362,58 @@ test "audit_dist_and_docs rejects jugular references in sightline and bloodpool 
         assert(format_build_audit_report(bad).contains("neutrality-leak"))
     }
 }
+
+test "all seven BDS sites pass deterministic static CWV, contrast/focus, and responsive full QA gate" {
+    let reports = verify_all_sites_full_qa()
+    assert(reports.len() == 7u64)
+    assert(all_reports_passed(reports.clone()))
+    for r in reports {
+        assert(r.passed)
+        assert(r.findings.len() == 0u64)
+    }
+}
+
+test "audit_contrast_and_focus rejects real low-contrast CSS hex pairs and missing focus indicator" {
+    let base = valid_fixture()
+    let f_low3: Vec<QaFinding> = []
+    assert(!audit_contrast_and_focus(base.clone(), ":focus-visible{box-shadow:var(--bds-focus-ring)} .dim{color:#777;background:#000}", mut f_low3))
+    assert(f_low3.len() == 1u64)
+    assert(f_low3[0].check == "a11y-contrast")
+    assert(f_low3[0].message.contains("4.689"))
+
+    let f_low6: Vec<QaFinding> = []
+    assert(!audit_contrast_and_focus(base.clone(), ":focus-visible{box-shadow:0 0 0 2px #22D3EE} .bad{color:#555555;background-color:#000000}", mut f_low6))
+    assert(f_low6.len() == 1u64)
+    assert(f_low6[0].check == "a11y-contrast")
+
+    let f_inline: Vec<QaFinding> = []
+    let bad_doc = base.clone().replace("</style>", ".bad{color:#777;background:#000}</style>")
+    assert(!audit_contrast_and_focus(bad_doc, ":focus-visible{box-shadow:var(--bds-focus-ring)}", mut f_inline))
+    assert(f_inline[0].check == "a11y-contrast")
+
+    let f_ok: Vec<QaFinding> = []
+    assert(audit_contrast_and_focus(base.clone(), ":focus-visible{box-shadow:var(--bds-focus-ring)} .ok{color:#F4F6FA;background:#07080B} .bdr{border-color:#222;background:#000}", mut f_ok))
+    assert(f_ok.len() == 0u64)
+
+    let f_nofocus: Vec<QaFinding> = []
+    assert(!audit_contrast_and_focus(base, ":focus-visible{outline:none}", mut f_nofocus))
+    assert(f_nofocus[0].check == "a11y-focus")
+}
+
+test "audit_cwv_static and audit_responsive_css reject blocking JS, missing LCP hints, zoom lock, and missing breakpoints" {
+    let f_cwv: Vec<QaFinding> = []
+    let bad_cwv_doc = "<img src=\"/a.jpg\" alt=\"a\" width=\"1\" height=\"1\"><video><track kind=\"captions\"></video><script src=\"/app.js\"></script>"
+    assert(!audit_cwv_static(bad_cwv_doc, "@import url('x.css'); @font-face{font-family:x;}", mut f_cwv))
+    assert(f_cwv.len() >= 5u64)
+    let f_cwv_ok: Vec<QaFinding> = []
+    let ok_cwv_doc = "<img src=\"/a.jpg\" alt=\"a\" width=\"1\" height=\"1\" fetchpriority=\"high\"><video preload=\"none\"><track kind=\"captions\"></video><script defer src=\"/app.js\"></script>"
+    assert(audit_cwv_static(ok_cwv_doc, "@font-face{font-family:x;font-display:swap;}", mut f_cwv_ok))
+    assert(f_cwv_ok.len() == 0u64)
+
+    let f_resp: Vec<QaFinding> = []
+    assert(!audit_responsive_css("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,user-scalable=no\">", "body{margin:0}", mut f_resp))
+    assert(f_resp.len() == 4u64)
+    let f_resp_ok: Vec<QaFinding> = []
+    assert(audit_responsive_css("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "html{overflow-x:clip}img{max-width:100%}@media(max-width:48rem){p{margin:0}}", mut f_resp_ok))
+    assert(f_resp_ok.len() == 0u64)
+}
