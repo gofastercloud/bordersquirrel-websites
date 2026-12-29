@@ -1,104 +1,132 @@
-# Brand Positioning Brief: Pacemaker
+# Brand Positioning Brief v2: Pacemaker
 
 - **Property:** `pacemaker.bordersquirrel.io` (`pacemaker`)
 - **Role:** Product site for the lightweight metrics and anomaly engine
-- **Primary Action:** Inspect the benchmark breakdown
-- **Secondary Action:** Copy the agent setup prompt
+- **Routes:** `/` (What and Why), `/docs` (How), `/trust` (Receipts and Live-vs-Wave-2 Status)
 - **Voice:** Calm, candid, measurement-first Australian English with zero hype
 
 ## 1. Product Summary and Best-Fit Reader
 
-Pacemaker watches service pulse, drift, and anomalies inside a fixed memory footprint without requiring a sprawling database cluster. It stays quiet during warm-up while learning normal traffic, then hands coding agents clear, structured explanations when metrics genuinely move off baseline.
+Pacemaker watches service pulse, drift, and anomalies inside a fixed memory ceiling without requiring a heavyweight database cluster. Warm-up stays quiet while normal traffic settles, then coding agents receive clear, structured answers when metrics genuinely pull away from baseline.
 
-- **Best-fit reader:** Backend engineers, solo operators, and AI-agent teams who want honest anomaly alerts without running heavy time-series infrastructure or waking up to false positives on fresh deploys.
-- **Trigger moment:** A heavyweight observability stack ate more memory than the app it watched, or noisy static thresholds trained the team to mute alerts altogether.
+- **Best-fit reader:** Backend engineers, solo operators, and agent teams who want honest anomaly alerts without running sprawling time-series infrastructure or waking up to false positives on fresh deploys.
+- **Trigger moment:** An observability stack consumed more memory than the app it watched, or noisy static thresholds trained the team to mute alerts altogether.
 - **Not for:** Organisations needing multi-year distributed cold storage, petabyte ad-hoc SQL joins across regions, or a commercial dashboard suite with built-in billing.
 
 ## 2. April Dunford Positioning Chain
 
 | Link | Positioning Statement |
 | --- | --- |
-| **Alternative** | Heavyweight time-series clusters that consume gigabytes of RAM just to idle, paired with static alert thresholds that page humans during every deploy warm-up. |
+| **Alternative** | Heavyweight time-series clusters that consume gigabytes of RAM just to idle, paired with static thresholds that page humans during every deploy warm-up. |
 | **Attribute** | A fixed-ceiling ring buffer with built-in rolling statistics, a three-phase Learning Mode warm-up, and an eleven-tool Model Context Protocol interface. |
-| **Capability** | Keep monitoring memory strictly flat, hold alerts quiet until baseline variance settles, and let coding agents query deviations and expected ranges directly. |
-| **Outcome** | Spot real service drift fast without paying the infrastructure tax or suffering false-alarm fatigue at 2 am. |
+| **Capability** | Hold monitoring memory strictly flat, keep alerts quiet until baseline variance settles, and let coding agents query deviations and expected ranges directly. |
+| **Outcome** | Spot real service drift early without paying the infrastructure tax or suffering false-alarm fatigue at 2 am. |
 | **Category** | Lightweight, agent-ready metrics and anomaly engine. |
 
 ## 3. Hormozi and Haines Offer Framing
 
-**Core Offer:** Track service health and real drift with a fixed memory ceiling, quiet baseline warm-up, and direct agent tooling you can wire up from a single copyable prompt.
+**Core Offer:** Track service health and real drift inside a fixed memory ceiling, quiet warm-up window, and direct agent tooling configured from one copyable prompt.
 
 | Value Equation Lever | How Pacemaker Moves It |
 | --- | --- |
-| **Dream Outcome** | Reliable early warning for real drift with quiet nights during normal deploys and minimal resource footprint. |
-| **Perceived Likelihood** | Reproducible replay benchmarks posted alongside candid in-process versus socket caveats, so nothing feels cherry-picked. |
-| **Time Delay** | Copy the single setup prompt into your coding agent to configure buffering, Learning Mode, and health verification in one pass. |
-| **Effort & Sacrifice** | Drop the cluster setup, tuning spreadsheets, and manual alert resets after planned releases. |
+| **Dream Outcome** | Reliable early warning for real drift with quiet nights during normal deploys and a tiny footprint. |
+| **Perceived Likelihood** | Reproducible replay figures paired directly with candid in-process versus socket caveats on `/trust`. |
+| **Time Delay** | Copy one setup prompt from `/docs` to configure buffering, Learning Mode, and health checks in a single pass. |
+| **Effort & Sacrifice** | Drop cluster setup, tuning spreadsheets, and manual alert resets after routine releases. |
 
-- **Honest caveats:** Raw ring-write throughput measures an embedded in-process hot path, not a networked daemon. Crossing a Unix Domain Socket adds framing, syscalls, and scheduler jitter, so always batch writes over IPC and never quote the in-process figure as a socket rate.
-- **Low-friction first step:** Toggle between the in-process and UDS caveat tabs in the benchmark visualiser, then inspect the tool list your agent will call.
+- **Honest caveats:** Raw ring-write speed reflects an embedded in-process hot path, never a networked daemon. Crossing a Unix Domain Socket adds framing, syscalls, and scheduler jitter, so always batch writes over IPC and never quote an in-process figure as a socket rate.
+- **Low-friction first step:** Review the benchmark scope table on `/trust`, then copy the setup prompt from `/docs`.
 
 ## 4. Headline Gate (`Now you can...`)
 
-- **Gate draft:** `Now you can catch real service drift and stop false 2 am alerts without running a heavy metrics cluster.`
-- **Rejected draft 1:** `Keep your metrics beating inside 1.45 MiB.` (Places raw `MiB` hardware specs above the fold instead of the human outcome.)
-- **Rejected draft 2:** `348M/s pure Blood 0.0.25 ring buffer with 11-tool MCP.` (Leads with uncontextualised benchmark numbers, stack branding, and protocol jargon.)
-- **Approved Zone A headline:** `Now you can catch real service drift without running a heavy metrics cluster.`
+- **Gate draft:** `Now you can catch real service drift and stop false alerts without running a heavy metrics cluster.`
+- **Rejected draft 1:** `Keep your metrics beating inside 1.45 MiB.` (Places raw memory specs in the headline instead of the operational outcome.)
+- **Rejected draft 2:** `High-speed ring buffer with eleven MCP tools.` (Leads with internal plumbing and tool counts rather than relief.)
+- **Approved `/` H1 (8 words):** `Catch real service drift without heavy metrics clusters.`
 
-## 5. Page-Zone Copy Spec
+## 5. Three-Surface Content Boundary
 
-### Zone A: Above the Fold
+Each route carries one distinct job. Material must stay inside its assigned surface.
 
-Zone A covers plain operational relief only. Zero `MiB`, zero record counts, zero raw throughput or latency figures, zero `pure-Blood`, zero `zero-npm`, zero `WASM`, and zero struct/protocol names.
+### Surface 1: `/` (What and Why Only)
 
-- **Eyebrow:** `Agent-ready metrics engine`
-- **Headline (H1):** `Now you can catch real service drift without running a heavy metrics cluster.`
-- **Subtitle:** `Watch service health inside a steady footprint that refuses to grow out of control. Warm-up stays quiet until normal traffic settles, and your coding agent gets clear answers whenever live behaviour pulls away from baseline.`
-- **Primary CTA:** `See the benchmark receipts`
-- **Secondary CTA:** `Copy agent setup prompt`
-- **Hero figure caption:** `Twenty-second product walkthrough poster depicting live pulse tracking and steady baseline scoring.`
+Plain operational relief, unboxed ledger figures, and calm verb-first CTAs. Zero socket addresses, zero protocol internals, zero setup prompts, zero visible prompt captions, and zero trailing arrow characters on CTAs.
 
-### Zone B: Below-the-Fold Proof Strip
+- **Eyebrow (3 words, budget `<= 4`):** `Agent-ready metrics engine`
+- **H1 (8 words, budget `5-9`):** `Catch real service drift without heavy metrics clusters.`
+- **Subtitle (22 words, budget `18-28`):** `Track service health inside a steady memory footprint. Warm-up stays quiet until traffic settles, giving your coding agent plain answers on drift.`
+- **Primary CTA (3 words, verb-first):** `Inspect benchmark receipts`
+- **Secondary CTA (3 words, verb-first):** `Copy setup prompt`
+- **Quiet route link:** `Read setup docs` (`/docs`)
+- **Hero artwork note:** Screen-reader `alt` description only (`Pacemaker pulse visual showing steady baseline tracking.`). Keep visible prompt captions and raw asset paths off the rendered page.
 
-Every number appears here for the first time, paired directly with its exact measurement condition.
+#### Unboxed Ledger Figures (4 items, budget `3-4`)
+
+Render as a clean typographic ledger separated by thin hairlines, never inside bordered cards or boxes.
+
+| Figure | Label | Plain Scope |
+| --- | --- | --- |
+| `1.45 MiB` | Peak resident RAM | Fixed ring ceiling overwriting older slots in place |
+| `1.1B` | Records replayed | Sustained replay run confirming flat memory |
+| `1.68M/s` | Anomaly ingest | In-process scoring with mean and variance |
+| `11 tools` | MCP interface | Ingest, query, anomaly, and health calls |
+
+#### `/` Section Scope
+
+- **Operational pain and outcome:** Why heavy monitoring stacks and noisy warm-up thresholds wear teams down, and how quiet baseline tracking solves both.
+- **Launch film link:** Point visitors to the Pacemaker cut on `demo.bordersquirrel.io`. Do not duplicate `blood.demo` or `bdd` docs here.
+
+### Surface 2: `/docs` (How)
+
+Configuration prompts, Learning Mode steps, pulse simulation controls, and the full MCP tool reference live here.
+
+- **One-click setup prompt:** Copyable prompt configuring the bounded `1.45 MiB` ring, enabling Learning Mode, attaching the `11`-tool MCP server over UDS, and checking `pm_health`.
+- **Learning Mode guide:** `Observe` (quiet warm-up via `pm_learning_status`), `Lock` (freeze expected band, adjust via `pm_set_policy`), `Guard` (log z-score, expected range, observed delta; deliberate reset via `pm_baseline_reset`).
+- **11-tool MCP explorer:** Interactive filterable reference covering `pm_ingest`, `pm_ring_status`, `pm_query_series`, `pm_summary`, `pm_list_metrics`, `pm_anomalies`, `pm_explain_anomaly`, `pm_learning_status`, `pm_baseline_reset`, `pm_set_policy`, and `pm_health`.
+- **Pulse simulator:** Optional interactive rhythm bar (`Sinus 72 BPM`, `Load Burst 128 BPM`, `Anomaly Spike 164 BPM`, `Pause pulse`) obeying `prefers-reduced-motion`.
+
+### Surface 3: `/trust` (Receipts and Live-vs-Wave-2 Honesty Table)
+
+Benchmark scopes, in-process versus UDS caveats, security headers, and live-vs-Wave-2 status live here.
+
+#### Verified Receipts
 
 | Metric | Receipt | Scope / Caveat |
 | --- | --- | --- |
-| **Ring buffer write** | `348M /s` | Embedded in-process hot path without parsing, socket hops, or kernel context switches. |
-| **Full anomaly ingest** | `1.68M /s` | Includes rolling mean, variance, drift check, and anomaly scoring per record. |
-| **Peak resident RAM** | `1.45 MiB` | Fixed ring ceiling; older slots overwrite in place with zero unbounded growth. |
-| **Records replayed** | `1.1B total` | Sustained replay run confirming stable bounded memory across high volume. |
+| **Ring buffer write** | `348M /s` | Embedded in-process hot path only; excludes parsing, socket hops, and context switches. |
+| **Full anomaly ingest** | `1.68M /s` | In-process rolling mean, variance, drift check, and scoring per record. |
+| **Peak resident RAM** | `1.45 MiB` | Fixed ring ceiling; older slots overwrite in place with bounded memory. |
+| **Records replayed** | `1.1B total` | Sustained replay run confirming stable memory footprint. |
 | **Agent interface** | `11` MCP tools | Grouped across ingest (`2`), query (`3`), anomalies and learning (`4`), and ops (`2`). |
-| **Launch capture** | `20s` video | Lazy `WebM` and `MP4` streams with `en-AU` captions from `demo.bordersquirrel.io`. |
+| **Static script policy** | `script-src 'self'` | Product site emits external BLAKE3-hashed JS bundles and restricts `connect-src` to `'self'`. |
 
-### Zone C: Mechanism and Deep-Dive Sections
+#### Live Today vs Wave 2 Honesty Table
 
-- **Interactive ECG Pulse Header (move below Zone A or keep subtle):** Simulation controls for `Sinus · 72 BPM`, `Load Burst · 128 BPM`, `Anomaly Spike · 164 BPM`, and `Pause pulse` respecting `prefers-reduced-motion`.
-- **Honest Benchmark Visualiser:** Bar meters with explicit toggle tabs comparing **In-process caveats** versus **UDS caveats** (`Unix Domain Socket` adds framing, syscalls, and OS scheduler jitter; batch writes recommended).
-- **One-Click Agent Prompt Card:** Copyable prompt instructing a coding agent to set up the bounded `1.45 MiB` ring, enable Learning Mode, attach the `11`-tool MCP server over UDS, and verify `pm_health`.
-- **Learning Mode Phases:** `Observe` (quiet warm-up via `pm_learning_status`), `Lock` (freeze expected band, adjust via `pm_set_policy`), `Guard` (log z-score, expected range, observed delta; reset deliberately via `pm_baseline_reset`).
-- **11-Tool MCP Explorer:** Interactive filterable list covering `pm_ingest`, `pm_ring_status`, `pm_query_series`, `pm_summary`, `pm_list_metrics`, `pm_anomalies`, `pm_explain_anomaly`, `pm_learning_status`, `pm_baseline_reset`, `pm_set_policy`, and `pm_health`.
-- **Stack note:** Document pure Blood `0.0.25` implementation here in Zone C.
+| Capability | Status | Honest Scope |
+| --- | --- | --- |
+| Bounded `1.45 MiB` ring and rolling anomaly scorer | **Live today** | Verified across `1.1B` replayed records in-process. |
+| Three-phase Learning Mode (`Observe`, `Lock`, `Guard`) | **Live today** | Suppresses warm-up alerts until variance settles. |
+| Eleven-tool MCP surface and `pm_health` check | **Live today** | Documented on `/docs` with input and return shapes. |
+| Static site `script-src 'self'` and COOP/CORP headers | **Live today** | Per-site `_headers` omit loopback Ollama grants on Pacemaker. |
+| Published UDS batched daemon benchmarks | **Wave 2 (deferred)** | In-process numbers are live today; daemon socket benchmarks remain planned for Wave 2. |
+| Zero inline style attributes (`style-src 'self'`) | **Wave 2 (deferred)** | Product site baseline still permits inline styles pending extraction. |
+| Dedicated `/docs` and `/trust` route split | **Wave 2 (deferred)** | Content currently shares a single scrolling page pending route split. |
 
-### Zone D: Close and Verification Action
+## 6. Migration Notes (`src/sites/pacemaker.blood`)
 
-- **Primary close CTA:** `Copy the setup prompt`
-- **Fit reminder:** Check the in-process versus UDS caveat before sizing a daemon deployment, and run `pm_health` before arming alerts.
-
-## 6. Current Site Migration Notes (`src/sites/pacemaker.blood`)
-
-- **Eyebrow:** Replace `Pacemaker · AI-First Metrics Engine · Pure Blood 0.0.25` with `Agent-ready metrics engine`.
-- **H1:** Replace `Keep your metrics beating inside 1.45 MiB.` with the approved `"Now you can..."` headline above. Move `1.45 MiB` strictly to Zone B.
-- **Hero subtitle:** Remove `pure Blood 0.0.25`, `1.1B`, and `11-tool MCP server` from Zone A; place all three in Zone B/C.
-- **Hero note bar:** Remove raw `/assets/hero/pacemaker_poster.jpg` path and tool references from the Zone A strip.
-- **ECG simulation bar:** Confirm on mobile `390px` that the interactive rhythm strip never pushes the H1 below the fold; consider placing it directly inside Zone C or keeping it collapsed to one slim line.
+- **Eyebrow & H1:** Keep `Agent-ready metrics engine` and `Catch real service drift without heavy metrics clusters.` (`8` words).
+- **Subtitle:** Trim to the approved `22`-word sentence above.
+- **CTAs:** Remove any trailing arrow characters; use `Inspect benchmark receipts` and `Copy setup prompt`.
+- **Unboxed ledger:** Render the four ledger figures (`1.45 MiB`, `1.1B`, `1.68M/s`, `11 tools`) in a hairline-separated unboxed strip instead of bordered cards.
+- **ECG pulse bar:** Move off `/` or place inside `/docs` so the hero stays clean on `390px` viewports.
+- **Hero caption:** Remove visible caption text and raw asset paths from the hero figure; keep clean screen-reader `alt` text only.
+- **Route split:** Move the setup prompt, Learning Mode steps, and MCP explorer into `/docs`; move the `348M /s` in-process-vs-UDS caveats and live-vs-Wave-2 honesty table into `/trust`.
 
 ## 7. Pre-Publish Gate Checklist
 
-- [x] Dunford chain complete (`Alternative -> Attribute -> Capability -> Outcome -> Category`).
-- [x] Hormozi/Haines offer covers all four Value Equation levers and honest caveats.
-- [x] Headline passes `"Now you can..."` gate with rejected drafts recorded.
-- [x] Zone A free of raw latency, `MiB`/`KiB`, `pure-Blood`, `zero-npm`, `WASM`, and struct nouns.
-- [x] Receipts placed strictly in Zone B/C with in-process vs UDS caveat intact.
-- [x] Zero exclamation marks and zero em-dashes.
+- [x] Three-Surface Content Boundary enforced (`/` What & Why, `/docs` How, `/trust` Receipts & Live-vs-Wave-2).
+- [x] Hard word budgets verified: eyebrow `3` (`<= 4`), H1 `8` (`5-9`), subtitle `22` (`18-28`), `4` unboxed ledger items (`3-4`), CTAs `3` words verb-first with zero trailing arrows.
+- [x] In-process vs UDS caveat stated candidly on `/trust` and Wave 2 daemon benchmarks marked deferred.
+- [x] Zero compiler versions, zero legacy internal jargon, zero visible prompt captions, and demo links point to `demo.bordersquirrel.io`.
+- [x] Free of exclamation marks, em-dashes, clichés, filler hedges, and negative parallelism.
 - [x] Australian English verified (`behaviour`, `visualiser`, `organisation`, `stabilise`).

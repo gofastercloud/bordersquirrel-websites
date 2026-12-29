@@ -1,104 +1,133 @@
-# Brand Positioning Brief: blood.demo
+# Brand Positioning Brief v2: blood.demo (`bdd`)
 
 - **Property:** `demo.bordersquirrel.io` (`demo`)
-- **Role:** Product site and launch-film gallery for the scripted demo and capture studio
-- **Primary Action:** Watch the three launch films
-- **Secondary Action:** See the two-stage workflow
+- **Role:** Canonical home for `blood.demo` and `bdd`, plus the launch-film gallery for all BorderSquirrel products
+- **Routes:** `/` (What and Why), `/docs` (How), `/trust` (Receipts and Live-vs-Wave-2 Status)
 - **Voice:** Crisp, practical, craft-focused Australian English for engineers who dislike timeline editors
 
 ## 1. Product Summary and Best-Fit Reader
 
-`blood.demo` turns scripted software sessions into crisp, captioned launch films you can version, diff, and re-render whenever your app changes. Instead of re-recording shaky screen captures after every UI tweak, you edit plain code and verify final frames before publishing.
+`blood.demo` (with its `bdd` CLI home on `demo.bordersquirrel.io`) turns scripted product sessions into crisp, captioned launch films you can version, diff, and re-render whenever your interface changes. Instead of re-recording shaky screen grabs after every release, you edit plain scripts and inspect final frames before publishing.
 
-- **Best-fit reader:** Developer-tool builders, indie founders, and engineering leads who ship frequent product updates and want reproducible, fast-loading launch videos without learning a full video-editing suite.
-- **Trigger moment:** A UI update invalidated last month's launch clip, a third-party player embed slowed down a landing page, or uncaptioned screen recordings failed accessibility review.
-- **Not for:** Narrative filmmakers, wedding videographers, or teams editing multi-camera live-action footage with complex colour grading.
+- **Best-fit reader:** Developer-tool builders, indie founders, and engineering leads who ship frequent product updates and want reproducible, fast-loading launch videos without learning a timeline editor.
+- **Trigger moment:** A UI update made last month's launch clip stale, a third-party embed slowed down a landing page, or uncaptioned screen recordings failed accessibility review.
+- **Not for:** Narrative filmmakers, wedding videographers, or teams grading multi-camera live-action footage.
 
 ## 2. April Dunford Positioning Chain
 
 | Link | Positioning Statement |
 | --- | --- |
-| **Alternative** | Manual screen recordings stitched inside GUI timeline editors that go stale on every UI tweak, or heavy third-party video embeds that drag down page speed and miss accurate captions. |
-| **Attribute** | Deterministic frame capture, scripted scene direction with versioned caption tracks, and a split workflow that separates fast draft iteration from multimodal visual QA before release. |
-| **Capability** | Edit cuts, overlays, and captions in source control, re-render consistent multi-format packages quickly, and catch clipped labels or timing drift before publishing. |
-| **Outcome** | Up-to-date, accessible launch demos that ship alongside code releases instead of lagging weeks behind. |
-| **Category** | Scripted product-demo and capture studio. |
+| **Alternative** | Manual screen recordings stitched inside GUI timeline editors that go stale after every tweak, or heavy third-party embeds that drag down load speed and omit accurate captions. |
+| **Attribute** | Scripted scene direction in source control, versioned Australian-English caption tracks, lazy native playback packages, and a two-stage authoring and visual QA pass. |
+| **Capability** | Edit cuts, overlays, and captions like code, re-render matched multi-format streams cleanly, and catch clipped labels or timing drift before publishing. |
+| **Outcome** | Current, accessible launch demos that ship alongside product releases instead of lagging weeks behind. |
+| **Category** | Scripted product-demo and launch-film studio. |
 
 ## 3. Hormozi and Haines Offer Framing
 
-**Core Offer:** Capture real app states once, direct scenes and captions in plain source control, and publish verified, lazy-loaded launch films that match your live product.
+**Core Offer:** Direct scenes and captions in plain source control, inspect visual QA frames, and publish lazy-loaded launch films that stay current with your live product.
 
 | Value Equation Lever | How `blood.demo` Moves It |
 | --- | --- |
-| **Dream Outcome** | Sharp, accessible product films that stay current with every release and never bog down your landing page. |
-| **Perceived Likelihood** | Three finished launch cuts sit right on the page so visitors can inspect framing, pacing, keyboard controls, and captions directly. |
-| **Time Delay** | Stage 1 draft iteration runs against lightweight previews before paying the cost of a final release encode. |
+| **Dream Outcome** | Sharp, accessible product films that match every release and never bog down landing pages. |
+| **Perceived Likelihood** | Three finished launch cuts sit on `demo.bordersquirrel.io` so visitors can inspect framing, pacing, keyboard controls, and captions directly. |
+| **Time Delay** | Stage 1 fast authoring iterates against lightweight previews before paying for a full final encode. |
 | **Effort & Sacrifice** | Skip manual mouse choreography, timeline dragging, separate caption vendors, and bloated iframe embeds. |
 
-- **Honest caveats:** Full release encodes still take deliberate review time during Stage 2 visual QA. This studio serves software walkthroughs and crisp product cuts, not cinematic live-action production.
-- **Low-friction first step:** Play any of the three finished launch cuts in the gallery and test keyboard playback controls (`Space`, `M`, `C`).
+- **Honest caveats:** Full release encodes still require deliberate review during Stage 2 visual QA. Automated live-session capture is deferred to Wave 2 and is not live today. This studio serves software walkthroughs rather than live-action production.
+- **Low-friction first step:** Play one of the three rendered cuts and test keyboard playback controls (`Space`, `M`, `C`).
 
 ## 4. Headline Gate (`Now you can...`)
 
 - **Gate draft:** `Now you can script reproducible product demos and catch visual bugs before a launch film ships.`
-- **Rejected draft 1:** `Script product demos. Verify every frame.` (Clear, though splitting into fragments softens the direct human capability statement.)
-- **Rejected draft 2:** `bloodcap + bloodwright -> bloodshot pure Blood 0.0.25 pipeline.` (Exposes internal sub-tool names and toolchain versions above the fold.)
-- **Approved Zone A headline:** `Now you can script product demos that verify cleanly before launch.`
+- **Rejected draft 1:** `Script product demos. Verify every frame.` (Split fragments weaken the direct capability promise.)
+- **Rejected draft 2:** `Scripted capture and encode pipeline for product films.` (Describes internal plumbing instead of the release outcome.)
+- **Approved `/` H1 (8 words):** `Script product demos that verify cleanly before launch.`
 
-## 5. Page-Zone Copy Spec
+## 5. Three-Surface Content Boundary
 
-### Zone A: Above the Fold
+`blood.demo` and `bdd` live exclusively on `demo.bordersquirrel.io`. Other BorderSquirrel sites link here instead of duplicating studio pitches or workflow docs.
 
-Zone A states the human workflow gain in plain words. Zero raw latency figures, memory sizes, `pure-Blood`, `zero-npm`, `WASM`, and zero internal sub-tool or struct names (`bloodcap`, `bloodwright`, `bloodshot`, `LaunchFilmSpec`, `WebM`, `MP4`).
+### Surface 1: `/` (What and Why Only)
 
-- **Eyebrow:** `Scripted demo studio`
-- **Headline (H1):** `Now you can script product demos that verify cleanly before launch.`
-- **Subtitle:** `Turn real app sessions into crisp, captioned launch films from versioned code. Iterate rapidly on timing and callouts, then inspect rendered frames for visual flaws before visitors ever press play.`
-- **Primary CTA:** `Watch the three launch films`
-- **Secondary CTA:** `See the two-stage workflow`
-- **Hero figure caption:** `Optical prism studio artwork reflecting crimson and cyan light across dark glass.`
+Plain workflow outcome, unboxed ledger figures, launch-film access, and verb-first CTAs. Zero pipeline sub-tool diagrams, zero codec jargon, zero visible prompt captions, and zero trailing arrow characters on CTAs.
 
-### Zone B: Below-the-Fold Proof Strip
+- **Eyebrow (3 words, budget `<= 4`):** `Scripted demo studio`
+- **H1 (8 words, budget `5-9`):** `Script product demos that verify cleanly before launch.`
+- **Subtitle (22 words, budget `18-28`):** `Turn real app sessions into captioned launch films from versioned scripts. Adjust timing and callouts fast, then verify frames before visitors watch.`
+- **Primary CTA (3 words, verb-first):** `Watch launch films`
+- **Secondary CTA (3 words, verb-first):** `Explore bdd docs`
+- **Quiet route link:** `Read trust receipts` (`/trust`)
+- **Hero artwork note:** Screen-reader `alt` description only (`Optical prism studio artwork reflecting crimson and cyan light.`). Keep visible prompt captions and tool labels off the rendered hero figure.
 
-Quantitative output receipts and pipeline facts sit here with exact context.
+#### Unboxed Ledger Figures (4 items, budget `3-4`)
 
-| Metric | Receipt | Scope / Caveat |
+Render as a clean typographic ledger separated by thin hairlines, never inside bordered cards or boxes.
+
+| Figure | Label | Plain Scope |
 | --- | --- | --- |
-| **Launch films** | `3` rendered | Jugular (`30s`), Pacemaker (`20s`), and WASMShark (`24s`) product cuts. |
-| **Total runtime** | `74 seconds` | Matched `WebM` and `MP4` streams paired with `en-AU` WebVTT caption tracks. |
-| **QA passes** | `2 stages` | Stage 1 fast authoring followed by Stage 2 multimodal visual QA before release. |
-| **npm dependencies** | `0` | Built with pure Blood `0.0.25` and `BloodHeroUI v0.2.0`; zero third-party player embeds. |
-| **Layout stability** | `1280x720` explicit | Lazy `preload="none"` playback with pre-rendered poster JPEGs (`0.0` CLS target). |
+| `3 films` | Rendered cuts | Jugular, Pacemaker, and WASMShark launch demos |
+| `74s` | Total runtime | Matched streams with Australian-English captions |
+| `2 stages` | Review passes | Fast authoring followed by visual QA |
+| `0 embeds` | Third-party players | Lazy native playback with explicit dimensions |
 
-### Zone C: Mechanism and Deep-Dive Sections
+#### `/` Section Scope
 
-- **Architecture Trio (`bloodcap` + `bloodwright` -> `bloodshot`):**
-  - `bloodcap`: deterministic frame capture, terminal buffers, and timing markers from the live app.
-  - `bloodwright`: plain Blood scripts controlling scene order, camera moves, overlays, and Australian-English WebVTT captions.
-  - `bloodshot`: encodes matched `WebM`, `MP4`, poster JPEG, and WebVTT sidecars after visual QA passes.
-- **Shared Asset Contract:** Predictable paths under `demo.bordersquirrel.io/<product>/launch-<dur>s.*` so product pages load posters immediately and stream video only on demand.
-- **Two-Stage Pipeline Explainer:** Stage 1 Fast Authoring (contact sheets, keyframe previews, rapid timing edits) versus Stage 2 Multimodal Visual QA (contrast, legibility, zero clipped labels, poster framing match, caption sync, release gate before Cloudflare Workers upload).
-- **Launch Film Gallery:** All three rendered cuts with native HTML5 controls, `en-AU` captions default-on, keyboard shortcuts (`Space`, `M`, `C`), and links back to each product site. Note pure Blood `0.0.25` and strict CSP hygiene here.
+- **Launch film gallery:** Three finished cuts (`Jugular 30s`, `Pacemaker 20s`, `WASMShark 24s`) with native controls, default-on `en-AU` captions, keyboard shortcuts (`Space`, `M`, `C`), and links back to each product site.
+- **Boundary reminder:** All `blood.demo` and `bdd` tutorials live under `demo.bordersquirrel.io/docs`.
 
-### Zone D: Close and Verification Action
+### Surface 2: `/docs` (How)
 
-- **Command card:** `blood check && blood test && bandage audit`
-- **Fit reminder:** Re-run both authoring checks and visual QA after changing product UI or caption copy; broken encodes stay blocked before deploy.
+The canonical guide for `blood.demo` and `bdd` stays strictly on `demo.bordersquirrel.io/docs`.
 
-## 6. Current Site Migration Notes (`src/sites/demo.blood`)
+- **`bdd` authoring workflow:** Project layout, scene ordering, camera moves, overlays, and Australian-English WebVTT caption authoring with `bloodwright`.
+- **Packaging and encoding:** How `bloodshot` emits matched `WebM`, `MP4`, poster JPEG, and WebVTT sidecars with explicit `1280x720` dimensions and `preload="none"`.
+- **Two-stage pipeline guide:** Stage 1 Fast Authoring (contact sheets, keyframe previews, timing edits) and Stage 2 Multimodal Visual QA (contrast, legibility, label clipping, poster match, caption sync).
+- **Shared asset contract:** Predictable paths under `demo.bordersquirrel.io/<product>/launch-<dur>s.*` consumed lazily by sibling sites.
 
-- **Eyebrow:** Replace `blood.demo · Capture & Render Studio · Pure Blood 0.0.25` with `Scripted demo studio`.
-- **H1:** Replace `Script product demos. Verify every frame.` with the approved `"Now you can..."` headline above.
-- **Hero subtitle:** Move `bloodcap`, `bloodwright`, `bloodshot`, `WebM`, and `MP4` out of Zone A into Zone B/C.
-- **Hero caption:** Replace `bloodcap + bloodwright -> bloodshot` inside the hero `<figcaption>` with plain visual artwork context; show the three-tool diagram in Zone C directly below the proof strip.
-- **Minor copy polish:** In `render_pipeline_section()`, confirm `"fast iteration"` avoids any filler phrasing and keep card headings focused on viewer value.
+### Surface 3: `/trust` (Receipts and Live-vs-Wave-2 Honesty Table)
+
+Delivery receipts, cross-origin media headers, accessibility checks, and an explicit live-vs-Wave-2 honesty table live here.
+
+#### Verified Receipts
+
+| Check | Receipt | Scope / Caveat |
+| --- | --- | --- |
+| **Rendered films** | `3` cuts (`74s` total) | Jugular (`30s`), Pacemaker (`20s`), and WASMShark (`24s`) with `en-AU` WebVTT tracks. |
+| **Layout stability** | `1280x720` explicit | Lazy `preload="none"` playback paired with pre-rendered poster JPEGs (`0.0` CLS target). |
+| **Cross-origin media** | `CORP: cross-origin` | Set strictly on `/*.webm`, `/*.mp4`, and `/*.vtt` routes so sibling sites embed safely. |
+| **Script execution** | `script-src 'self'` | External BLAKE3-hashed JS bundles; zero third-party player scripts or analytics. |
+| **Loopback isolation** | Restricted | Demo host `connect-src` stays `'self'` only; no loopback Ollama grant. |
+| **npm dependencies** | `0` | Static build with zero `node_modules` tree. |
+
+#### Live Today vs Wave 2 Honesty Table
+
+| Capability | Status | Honest Scope |
+| --- | --- | --- |
+| `blood.demo` gallery and 3 captioned launch films | **Live today** | Native HTML5 video with `en-AU` WebVTT tracks and keyboard shortcuts. |
+| `bdd` authoring (`bloodwright`) and packaging (`bloodshot`) | **Live today** | Produces matched `WebM`, `MP4`, poster JPEG, and WebVTT outputs. |
+| Two-stage authoring and multimodal visual QA checks | **Live today** | Reviews legibility, framing, clipping, and caption sync before publish. |
+| Per-site `_headers` with media `CORP: cross-origin` | **Live today** | HTML and scripts stay `same-origin`; public video and caption files allow embedding. |
+| Automated live-session capture engine (`bloodcap`) | **Wave 2 (deferred)** | Not live today; automated capture from live terminal and browser sessions is planned for Wave 2. |
+| Zero inline style attributes (`style-src 'self'`) | **Wave 2 (deferred)** | Product site baseline still permits inline styles pending stylesheet extraction. |
+| Dedicated `/docs` and `/trust` route split | **Wave 2 (deferred)** | Content currently shares a single scrolling page pending route split. |
+
+## 6. Migration Notes (`src/sites/demo.blood`)
+
+- **Eyebrow & H1:** Keep `Scripted demo studio` and `Script product demos that verify cleanly before launch.` (`8` words).
+- **Subtitle:** Trim to the approved `22`-word sentence above.
+- **CTAs:** Remove any trailing arrow characters; use `Watch launch films` and `Explore bdd docs`.
+- **Unboxed ledger:** Swap boxed metric cards for an unboxed four-item hairline ledger (`3 films`, `74s`, `2 stages`, `0 embeds`).
+- **Wave 2 honesty fix:** Remove any claim presenting `bloodcap` automated live-session capture as shipping today. List `bloodcap` strictly as **Wave 2 (deferred)** in the `/trust` honesty table.
+- **Hero caption:** Remove visible caption text and pipeline diagrams from the hero figure; keep clean screen-reader `alt` text only.
+- **Route split:** Move `bdd` authoring, `bloodwright`, `bloodshot`, asset contract, and two-stage pipeline guides into `demo.bordersquirrel.io/docs`; move media header receipts and the live-vs-Wave-2 honesty table into `demo.bordersquirrel.io/trust`.
 
 ## 7. Pre-Publish Gate Checklist
 
-- [x] Dunford chain complete (`Alternative -> Attribute -> Capability -> Outcome -> Category`).
-- [x] Hormozi/Haines offer covers all four Value Equation levers and honest caveats.
-- [x] Headline passes `"Now you can..."` gate with rejected drafts recorded.
-- [x] Zone A free of raw latency, `MiB`/`KiB`, `pure-Blood`, `zero-npm`, `WASM`, and struct nouns.
-- [x] Receipts placed strictly in Zone B/C with explicit scope.
-- [x] Zero exclamation marks and zero em-dashes.
-- [x] Australian English verified (`colour`, `en-AU`, `organise` where used).
+- [x] Three-Surface Content Boundary enforced (`/` What & Why, `/docs` How, `/trust` Receipts & Live-vs-Wave-2).
+- [x] Hard word budgets verified: eyebrow `3` (`<= 4`), H1 `8` (`5-9`), subtitle `22` (`18-28`), `4` unboxed ledger items (`3-4`), CTAs `3` words verb-first with zero trailing arrows.
+- [x] `blood.demo` and `bdd` explicitly anchored on `demo.bordersquirrel.io`.
+- [x] Deferred Wave 2 `bloodcap` clearly marked as not live today on `/trust` and absent from `/` promises.
+- [x] Zero compiler versions, zero legacy internal jargon, and zero visible prompt captions.
+- [x] Free of exclamation marks, em-dashes, clichés, filler hedges, and negative parallelism.
+- [x] Australian English verified (`colour`, `en-AU`, `organise`).
