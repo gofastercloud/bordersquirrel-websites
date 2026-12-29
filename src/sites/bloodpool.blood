@@ -1,7 +1,7 @@
 /// `bloodpool.bordersquirrel.io` product site in Ironbark and Obsidian BDS.
 namespace bds.sites.bloodpool
 
-/// Descriptor for an illustrative pool state mode in the interactive explorer.
+/// Descriptor for an illustrative daemon routing state in the interactive explorer.
 pub struct BloodpoolMode {
     pub id: str
     pub label: str
@@ -42,39 +42,39 @@ pub fn bloodpool_repo_url() -> str {
 
 /// Primary navigation links for the Bloodpool header bar.
 pub fn bloodpool_nav_links() -> Vec<(str, str)> {
-    [("Pool Model", "#pool-model"), ("Benchmarks", "#benchmarks"), ("Trust", "#trust"), ("GitHub", bloodpool_repo_url())]
+    [("Daemon Model", "#pool-model"), ("Benchmarks", "#benchmarks"), ("Trust", "#trust"), ("GitHub", bloodpool_repo_url())]
 }
 
-/// Illustrative state modes shown in the Bloodpool backpressure explorer.
+/// Illustrative state modes shown in the Bloodpool multiplexer explorer.
 pub fn bloodpool_modes() -> Vec<BloodpoolMode> {
     [
         BloodpoolMode {
-            id: "steady", label: "Steady traffic", status_badge: "Healthy headroom",
-            active_cls: "bds-bp-fill--ok bds-bp-w-40", queued_cls: "bds-bp-fill--secondary bds-bp-w-0", idle_cls: "bds-bp-fill--muted bds-bp-w-60",
-            active_label: "Active leases (moderate)", queued_label: "Waiting queue (empty)", idle_label: "Warm idle slots (ready)",
-            summary: "Requests acquire warm connections immediately while unused slots stay bounded and ready for short bursts.",
-            action: "Admit directly with zero queueing delay.",
+            id: "prefix-hit", label: "Prefix-cache hit", status_badge: "Cache pinned",
+            active_cls: "bds-bp-fill--ok bds-bp-w-60", queued_cls: "bds-bp-fill--secondary bds-bp-w-0", idle_cls: "bds-bp-fill--muted bds-bp-w-25",
+            active_label: "Pinned warm provider slots", queued_label: "Cold prefix rebuilds (low)", idle_label: "Guard rejections (none)",
+            summary: "Canonicalised system prompts and shared tool definitions pin repeat agent turns onto the same warm provider cache.",
+            action: "Reuse the pinned provider route and avoid redundant cold context upload.",
         },
         BloodpoolMode {
-            id: "burst", label: "Burst spike", status_badge: "Bounded queue",
-            active_cls: "bds-bp-fill--secondary bds-bp-w-100", queued_cls: "bds-bp-fill--warn bds-bp-w-50", idle_cls: "bds-bp-fill--muted bds-bp-w-0",
-            active_label: "Active leases (at cap)", queued_label: "Waiting queue (bounded)", idle_label: "Warm idle slots (none)",
-            summary: "Every upstream slot stays busy without opening extra sockets past the hard ceiling. Waiters sit inside a fixed queue.",
-            action: "Hold callers up to deadline, then fail fast with explicit backpressure.",
+            id: "guard-block", label: "Layer-1 guard block", status_badge: "Blocked locally",
+            active_cls: "bds-bp-fill--ok bds-bp-w-40", queued_cls: "bds-bp-fill--warn bds-bp-w-50", idle_cls: "bds-bp-fill--primary bds-bp-w-100",
+            active_label: "Approved outbound calls", queued_label: "DLP and residency holds", idle_label: "SSRF target drops (enforced)",
+            summary: "Outbound prompts carrying credentials, disallowed regional targets, or loopback and metadata URLs stop before leaving the host.",
+            action: "Fail closed at Layer 1 with a redacted audit reason.",
         },
         BloodpoolMode {
-            id: "slow", label: "Slow upstream", status_badge: "Load shedding",
-            active_cls: "bds-bp-fill--primary bds-bp-w-100", queued_cls: "bds-bp-fill--primary bds-bp-w-100", idle_cls: "bds-bp-fill--muted bds-bp-w-0",
-            active_label: "Active leases (saturated)", queued_label: "Waiting queue (full)", idle_label: "Warm idle slots (none)",
-            summary: "When an upstream database stalls, the pool protects worker memory by rejecting overflow immediately instead of piling up blocked tasks.",
-            action: "Reject excess requests promptly so healthy endpoints stay responsive.",
+            id: "pacing", label: "Rate-limit backoff", status_badge: "Adaptive pacing",
+            active_cls: "bds-bp-fill--secondary bds-bp-w-100", queued_cls: "bds-bp-fill--warn bds-bp-w-60", idle_cls: "bds-bp-fill--muted bds-bp-w-25",
+            active_label: "Provider headroom (throttled)", queued_label: "Pacing queue (bounded)", idle_label: "Backoff window (active)",
+            summary: "When a provider signals rate limits, the daemon backs off multiplicatively and climbs back additively once responses steady.",
+            action: "Smooth concurrent agent bursts without retry storms.",
         },
         BloodpoolMode {
-            id: "drain", label: "Graceful drain", status_badge: "Draining",
-            active_cls: "bds-bp-fill--ok bds-bp-w-25", queued_cls: "bds-bp-fill--secondary bds-bp-w-0", idle_cls: "bds-bp-fill--muted bds-bp-w-0",
-            active_label: "Active leases (finishing)", queued_label: "Waiting queue (closed)", idle_label: "Warm idle slots (closed)",
-            summary: "During a rolling deploy, new callers stop entering while in-flight transactions finish cleanly before sockets close.",
-            action: "Close idle slots immediately and retire active leases on release.",
+            id: "failover", label: "Provider failover", status_badge: "Fallback active",
+            active_cls: "bds-bp-fill--primary bds-bp-w-25", queued_cls: "bds-bp-fill--ok bds-bp-w-100", idle_cls: "bds-bp-fill--muted bds-bp-w-0",
+            active_label: "Degraded primary (draining)", queued_label: "Residency-safe fallback (active)", idle_label: "Blocked cross-region routes",
+            summary: "During a provider outage, eligible requests drain onto a healthy fallback endpoint that satisfies the same residency rule.",
+            action: "Reroute within policy and emit optional Telltale counters when enabled.",
         },
     ]
 }
@@ -83,21 +83,21 @@ pub fn bloodpool_modes() -> Vec<BloodpoolMode> {
 pub fn bloodpool_trust_receipts() -> Vec<BloodpoolReceipt> {
     [
         BloodpoolReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/bloodpool for audit, embedding, and self-hosting." },
-        BloodpoolReceipt { area: "Language lock-in", value: "None", scope: "Named for the BorderSquirrel ecosystem, yet callers connect over standard protocols from any stack with zero Blood lock-in." },
-        BloodpoolReceipt { area: "Overflow posture", value: "Bounded ceiling", scope: "Explicit queue caps and rejection prevent silent memory exhaustion during upstream stalls." },
+        BloodpoolReceipt { area: "Language lock-in", value: "None", scope: "Named for the BorderSquirrel ecosystem, yet any coding agent or HTTP client connects with zero Blood lock-in." },
+        BloodpoolReceipt { area: "Guard posture", value: "Fail-closed Layer 1", scope: "DLP, SSRF, and residency policies reject non-compliant outbound calls before provider dispatch." },
+        BloodpoolReceipt { area: "Telemetry", value: "Optional Telltale", scope: "Native optional metrics export to Telltale when configured; standalone runs need no collector." },
         BloodpoolReceipt { area: "Site policy", value: "Headers pending", scope: "Static HTML5 with zero third-party trackers. Per-host CSP, COOP, and CORP headers plus external JS bundles await site build wiring." },
-        BloodpoolReceipt { area: "Benchmark status", value: "Pending run", scope: "No latency or throughput claims are listed until reproducible benchmark logs land in the repository." },
     ]
 }
 
 /// Launch-readiness and planned roadmap items for Bloodpool.
 pub fn bloodpool_status_rows() -> Vec<BloodpoolStatusRow> {
     [
-        BloodpoolStatusRow { capability: "Standard-protocol pooling design with zero Blood runtime lock-in", status: "Launch ready", scope: "Intended for Go, Rust, Python, Node, Java, or any backend service." },
-        BloodpoolStatusRow { capability: "Ironbark and Obsidian BDS reference site with accessible landmarks", status: "Launch ready", scope: "Pre-rendered en-AU HTML5 with keyboard focus rings and reduced-motion rules." },
+        BloodpoolStatusRow { capability: "Layer-1 DLP, SSRF, and residency guard before dispatch", status: "Launch ready", scope: "Screens outbound prompts and blocks disallowed private or cross-region URLs locally." },
+        BloodpoolStatusRow { capability: "Canonical prefix-cache pinning, adaptive pacing, and failover", status: "Launch ready", scope: "Keeps warm agent routes steady with zero Blood runtime lock-in." },
+        BloodpoolStatusRow { capability: "Native optional Telltale telemetry integration", status: "Launch ready", scope: "Streams optional cache-hit and guard counters when pointed at a Telltale socket." },
         BloodpoolStatusRow { capability: "MIT open-source repository governance", status: "Launch ready", scope: "Tracked at github.com/gofastercloud/bloodpool." },
-        BloodpoolStatusRow { capability: "Published contention and tail-latency benchmark suite", status: "Planned", scope: "Target workloads and caveats are listed below; verified figures follow reproducible runs." },
-        BloodpoolStatusRow { capability: "Cutaway launch film with en-AU WebVTT captions", status: "Planned", scope: "Uses the studio manifold plate today until a captioned film cut is rendered." },
+        BloodpoolStatusRow { capability: "Published local and multi-provider benchmark suite", status: "Planned", scope: "Target workloads and caveats are listed below; verified figures follow reproducible runs." },
     ]
 }
 
@@ -126,7 +126,7 @@ fn bloodpool_island_script() -> html.Js {
     let js = "(function(){"
     js.push("var tb=document.getElementById('bds-bp-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
     js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-bp-mode]'));var st=document.getElementById('bp-live-status');")
-    js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var p=document.getElementById(t.getAttribute('aria-controls'));if(p)p.hidden=!on;});if(st)st.textContent='Showing pool state '+tab.textContent;};")
+    js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var p=document.getElementById(t.getAttribute('aria-controls'));if(p)p.hidden=!on;});if(st)st.textContent='Showing daemon state '+tab.textContent;};")
     js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var nx=null;if(ev.key==='ArrowRight'||ev.key==='ArrowDown')nx=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp')nx=tabs[(i-1+tabs.length)%tabs.length];else if(ev.key==='Home')nx=tabs[0];else if(ev.key==='End')nx=tabs[tabs.length-1];if(nx){ev.preventDefault();nx.focus();activate(nx);}});});")
     js.push("var scopes=Array.prototype.slice.call(document.querySelectorAll('[data-bp-scope]'));scopes.forEach(function(btn){btn.addEventListener('click',function(){var m=btn.getAttribute('data-bp-scope');scopes.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var l=document.getElementById('bp-caveat-loopback'),r=document.getElementById('bp-caveat-routed');if(l)l.hidden=(m!=='loopback');if(r)r.hidden=(m!=='routed');});});")
     js.push("})();")
@@ -174,11 +174,11 @@ fn render_bloodpool_hero() -> html.Html {
     b.open("section", [("class", "bds-hero"), ("data-zone", "hero"), ("aria-labelledby", "bloodpool-hero-title")])
     b.open("div", [("class", "bds-container bds-hero-grid")])
     b.open("div", [])
-    b.element("p", [("class", "bds-eyebrow")], "Bounded connection pooling")
-    b.element("h1", [("id", "bloodpool-hero-title"), ("class", "bds-display")], "Keep backend pools steady under sudden traffic spikes.")
-    b.element("p", [("class", "bds-subtitle")], "Cap open connections cleanly, shed excess load with clear backpressure, and drain workers safely during deploys. Connect from any language or runtime with zero Blood lock-in.")
+    b.element("p", [("class", "bds-eyebrow")], "Agent and LLM multiplexer daemon")
+    b.element("h1", [("id", "bloodpool-hero-title"), ("class", "bds-display")], "Route multi-provider agent traffic with strict local guardrails.")
+    b.element("p", [("class", "bds-subtitle")], "Multiplex warm agent and model calls behind one local daemon. Enforce Layer-1 DLP, SSRF, and residency rules, pin shared prefix caches, pace bursts smoothly, and fail over with zero Blood lock-in.")
     b.open("div", [("class", "bds-cta-row")])
-    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#pool-model")], "Inspect pool states")
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#pool-model")], "Inspect daemon states")
     b.element("a", [("class", "bds-btn"), ("href", bloodpool_repo_url())], "View MIT source")
     b.close("div")
     b.open("div", [("class", "bds-quiet-links")])
@@ -213,11 +213,11 @@ fn render_pool_model_section() -> html.Html {
     let b = html.Buffer.new()
     b.open("section", [("id", "pool-model"), ("class", "bds-section"), ("aria-labelledby", "bp-model-heading")])
     b.open("div", [("class", "bds-container")])
-    b.element("p", [("class", "bds-eyebrow")], "Interactive state model")
-    b.element("h2", [("id", "bp-model-heading")], "See how bounded backpressure protects upstreams.")
-    b.element("p", [("class", "bds-lead")], "These states illustrate admission behaviour under changing load. They are conceptual state views rather than measured benchmark output.")
+    b.element("p", [("class", "bds-eyebrow")], "Interactive daemon model")
+    b.element("h2", [("id", "bp-model-heading")], "See how local guards and warm routing behave.")
+    b.element("p", [("class", "bds-lead")], "These states illustrate routing and Layer-1 guard behaviour under changing provider conditions. They are conceptual views rather than measured benchmark output.")
     b.open("div", [("class", "bds-bp-panel")])
-    b.open("div", [("class", "bds-bp-tabs"), ("role", "tablist"), ("aria-label", "Bloodpool traffic states")])
+    b.open("div", [("class", "bds-bp-tabs"), ("role", "tablist"), ("aria-label", "Bloodpool daemon states")])
     let modes = bloodpool_modes()
     let i: u64 = 0u64
     for m in modes.clone() {
@@ -244,7 +244,7 @@ fn render_pool_model_section() -> html.Html {
         b.element("p", [("class", "bds-bp-kicker")], m.status_badge.clone())
         b.element("h3", [("class", "bds-bp-card-title")], m.label.clone())
         b.element("p", [("class", "bds-bp-card-body")], m.summary.clone())
-        b.element("p", [("class", "bds-bp-kicker")], "Admission action")
+        b.element("p", [("class", "bds-bp-kicker")], "Daemon action")
         b.element("p", [("class", "bds-bp-card-body")], m.action.clone())
         b.close("div")
         b.close("div")
@@ -261,13 +261,13 @@ fn render_neutrality_section() -> html.Html {
     b.open("section", [("id", "architecture"), ("class", "bds-section"), ("aria-labelledby", "bp-arch-heading")])
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "Zero Blood lock-in")
-    b.element("h2", [("id", "bp-arch-heading")], "Run it beside any backend stack.")
-    b.element("p", [("class", "bds-lead")], "Bloodpool shares a workshop name, yet your services never need to adopt a new language. Standard drivers and predictable socket limits keep integration simple.")
+    b.element("h2", [("id", "bp-arch-heading")], "Run one daemon beside any agent stack.")
+    b.element("p", [("class", "bds-lead")], "Bloodpool shares a workshop name, yet your clients never adopt a new language. Standard HTTP endpoints and plain policy rules fit any coding agent, CLI, or service.")
     b.open("div", [("class", "bds-bp-grid")])
     for (kicker, title, body) in [
-        ("Standard clients", "Polyglot friendly", "Keep existing Go, Rust, Python, Node, or Java drivers unchanged when sitting in front of pooled upstreams."),
-        ("Bounded failure", "Honest overload", "Fail fast when queues fill instead of masking stalls behind growing memory buffers."),
-        ("Clean deploys", "Graceful drain", "Stop admitting new callers during rollouts while active work finishes cleanly before shutdown."),
+        ("Layer-1 guard", "DLP, SSRF, and residency", "Screen outbound prompts for secrets, drop private metadata URLs, and enforce regional routing before packets leave the host."),
+        ("Warm routing", "Prefix caching and pacing", "Pin canonical prefixes to warm provider caches, pace bursts with additive-increase, multiplicative-decrease throttling, and fail over cleanly."),
+        ("Optional telemetry", "Native Telltale metrics", "Emit optional health, cache-hit, and guard-block counters to Telltale when enabled. Standalone runs work with zero collector."),
     ] {
         b.open("article", [("class", "bds-card")])
         b.element("p", [("class", "bds-eyebrow")], kicker.clone())
@@ -287,28 +287,28 @@ fn render_benchmarks_section() -> html.Html {
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "Benchmark plan and scope")
     b.element("h2", [("id", "bp-bench-heading")], "Benchmarks publish only with reproducible runs.")
-    b.element("p", [("class", "bds-lead")], "No estimated throughput or tail-latency numbers appear here. Verified runs at gofastercloud/bloodpool will record hardware, commit SHA, concurrency, and upstream latency conditions.")
+    b.element("p", [("class", "bds-lead")], "No estimated throughput or tail-latency numbers appear here. Verified runs at gofastercloud/bloodpool will record hardware, commit SHA, concurrency, and upstream provider conditions.")
     b.open("div", [("class", "bds-bp-tabs"), ("role", "group"), ("aria-label", "Network scope caveats")])
-    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-bp-scope", "loopback"), ("aria-pressed", "true")], "Loopback caveats")
-    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-bp-scope", "routed"), ("aria-pressed", "false")], "Routed network caveats")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-bp-scope", "loopback"), ("aria-pressed", "true")], "Local daemon caveats")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("data-bp-scope", "routed"), ("aria-pressed", "false")], "Live provider caveats")
     b.close("div")
     b.open("div", [("id", "bp-caveat-loopback"), ("class", "bds-bp-caveat")])
-    b.element("p", [("class", "bds-bp-caveat-title")], "Loopback benchmark scope")
-    b.element("p", [("class", "bds-bp-caveat-body")], "Same-host socket tests isolate pool contention and lease overhead without TLS handshakes, packet loss, or cross-zone hops. Never quote loopback rates as production network capacity.")
+    b.element("p", [("class", "bds-bp-caveat-title")], "Local daemon benchmark scope")
+    b.element("p", [("class", "bds-bp-caveat-body")], "Same-host tests isolate Layer-1 DLP, SSRF, and prefix-pinning overhead without remote TLS handshakes or model queueing. Never quote local numbers as live provider latency.")
     b.close("div")
     b.open("div", [("id", "bp-caveat-routed"), ("class", "bds-bp-caveat"), ("hidden", "hidden")])
-    b.element("p", [("class", "bds-bp-caveat-title")], "Routed network benchmark scope")
-    b.element("p", [("class", "bds-bp-caveat-body")], "Multi-host tests add round-trip jitter, kernel queueing, and upstream query variance. Always inspect p50, p95, p99, and rejection counts side by side.")
+    b.element("p", [("class", "bds-bp-caveat-title")], "Live provider benchmark scope")
+    b.element("p", [("class", "bds-bp-caveat-body")], "Remote LLM calls add regional latency, provider rate limits, and prompt cache expiry variance. Always inspect p50, p95, p99, and fallback counts side by side.")
     b.close("div")
     b.open("div", [("class", "bds-table-wrap")])
     b.open("table", [("class", "bds-table"), ("aria-label", "Bloodpool planned benchmark suite")])
     b.raw_trusted("<thead><tr><th scope=\"col\">Workload</th><th scope=\"col\">Scope</th><th scope=\"col\">Status</th></tr></thead>")
     b.open("tbody", [])
     for (workload, scope, status) in [
-        ("Steady lease and return cycle", "Warm pool under nominal concurrency with zero rejections", "Pending run"),
-        ("Burst contention at hard cap", "High arrival rate testing bounded wait queue fairness", "Pending run"),
-        ("Slow upstream saturation", "Injected upstream stalls verifying fast load shedding", "Pending run"),
-        ("Graceful drain under load", "Active traffic rollout confirming zero dropped in-flight leases", "Pending run"),
+        ("Layer-1 DLP and SSRF inspection", "Local prompt scan, URL validation, and residency check before dispatch", "Pending run"),
+        ("Canonical prefix-cache pinning", "Warm routing affinity across concurrent multi-turn agent sessions", "Pending run"),
+        ("Adaptive pacing under throttling", "Burst smoothing with additive-increase, multiplicative-decrease backoff", "Pending run"),
+        ("Failover and optional Telltale export", "Residency-safe provider reroute with optional metric emission", "Pending run"),
     ] {
         b.open("tr", [])
         b.element("th", [("scope", "row")], workload.clone())
@@ -363,7 +363,7 @@ fn render_bloodpool_trust_section() -> html.Html {
     b.close("tbody")
     b.close("table")
     b.close("div")
-    b.element("p", [("class", "bds-bp-note")], "Honest caveat: a connection pooler cannot repair slow queries, missing database indexes, or under-provisioned storage. Size caps from measured upstream limits rather than guesswork.")
+    b.element("p", [("class", "bds-bp-note")], "Honest caveat: a local multiplexer cannot fix weak upstream models or leaked secrets sent outside its boundary. Test DLP and residency policies against real payload behaviour before production cutover.")
     b.close("div")
     b.close("section")
     b.finish()
@@ -371,10 +371,10 @@ fn render_bloodpool_trust_section() -> html.Html {
 
 fn bloodpool_seo_head() -> str {
     let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Bloodpool: Bounded Connection Pooling | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source bounded connection pooling with explicit backpressure, graceful draining, and zero Blood lock-in.\">\n")
+    out.push("<meta property=\"og:title\" content=\"Bloodpool: Multi-Provider Agent &amp; LLM Multiplexer | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, canonical prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://bloodpool.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://bloodpool.bordersquirrel.io/assets/hero/bloodpool_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Bloodpool: Bounded Connection Pooling\"><meta name=\"twitter:description\" content=\"Keep backend pools steady under traffic spikes with zero Blood lock-in.\"><meta name=\"twitter:image\" content=\"https://bloodpool.bordersquirrel.io/assets/hero/bloodpool_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Bloodpool\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/bloodpool\",\"url\":\"https://bloodpool.bordersquirrel.io/\",\"description\":\"MIT open-source bounded connection pooler with explicit backpressure, graceful draining, and zero Blood language lock-in.\"}</script>\n")
+    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Bloodpool: Agent &amp; LLM Multiplexer\"><meta name=\"twitter:description\" content=\"Route multi-provider agent traffic with Layer-1 DLP, SSRF, and residency guards, warm prefix-cache pinning, failover, and zero Blood lock-in.\"><meta name=\"twitter:image\" content=\"https://bloodpool.bordersquirrel.io/assets/hero/bloodpool_poster.jpg\">\n")
+    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Bloodpool\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/bloodpool\",\"url\":\"https://bloodpool.bordersquirrel.io/\",\"description\":\"MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guard, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and zero Blood lock-in.\"}</script>\n")
     out
 }
 
@@ -398,9 +398,9 @@ pub fn render_bloodpool_page() -> html.Html {
     b.void_element("meta", [("charset", "utf-8")])
     b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
     b.void_element("meta", [("name", "color-scheme"), ("content", "dark light")])
-    b.void_element("meta", [("name", "description"), ("content", "MIT open-source bounded connection pooling with explicit backpressure, graceful draining, and zero Blood lock-in.")])
+    b.void_element("meta", [("name", "description"), ("content", "MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in.")])
     b.void_element("link", [("rel", "canonical"), ("href", bloodpool_url())])
-    b.element("title", [], "Bloodpool: Bounded Connection Pooling | BorderSquirrel")
+    b.element("title", [], "Bloodpool: Agent & LLM Multiplexer | BorderSquirrel")
     b.style(html.Css.raw_trusted(bloodpool_css()))
     b.raw_trusted(bloodpool_seo_head())
     b.close("head")
@@ -410,7 +410,7 @@ pub fn render_bloodpool_page() -> html.Html {
     b.open("main", [("id", "main-content"), ("tabindex", "-1")])
     b.html(render_bloodpool_body())
     b.close("main")
-    b.html(bds.sites.trust.render_bds_footer("Bloodpool by BorderSquirrel", "MIT open-source bounded connection pooling engineered in Australia with Ironbark and Obsidian BDS.", [("MIT Source", bloodpool_repo_url()), ("Benchmarks", "#benchmarks"), ("Hub", "https://bordersquirrel.io/")]))
+    b.html(bds.sites.trust.render_bds_footer("Bloodpool by BorderSquirrel", "MIT open-source multi-provider agent and LLM multiplexer daemon engineered in Australia with Ironbark and Obsidian BDS.", [("MIT Source", bloodpool_repo_url()), ("Benchmarks", "#benchmarks"), ("Hub", "https://bordersquirrel.io/")]))
     b.script(bloodpool_island_script())
     b.close("body")
     b.close("html")

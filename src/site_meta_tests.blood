@@ -61,6 +61,10 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
         if spec.slug == "sightline" {
             assert(doc.contains("# Sightline\n"))
             assert(doc.contains("zero language lock-in"))
+            assert(doc.contains("polyglot AST symbol-graph"))
+            assert(doc.contains("ChangeContract"))
+            assert(doc.contains("2 KiB"))
+            assert(!doc.contains("visual and layout verification"))
             assert(doc.contains("https://github.com/gofastercloud/sightline"))
             assert(!doc.contains("jugular"))
             assert(!doc.contains("Jugular"))
@@ -68,6 +72,11 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
         if spec.slug == "bloodpool" {
             assert(doc.contains("# Bloodpool\n"))
             assert(doc.contains("zero Blood lock-in"))
+            assert(doc.contains("multi-provider agent and LLM multiplexer"))
+            assert(doc.contains("Layer-1 DLP, SSRF, and residency"))
+            assert(doc.contains("prefix-cache pinning"))
+            assert(doc.contains("Telltale"))
+            assert(!doc.contains("bounded connection pooling"))
             assert(doc.contains("https://github.com/gofastercloud/bloodpool"))
             assert(!doc.contains("jugular"))
             assert(!doc.contains("Jugular"))

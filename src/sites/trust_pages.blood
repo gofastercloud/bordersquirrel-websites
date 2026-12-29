@@ -210,15 +210,16 @@ pub fn trust_receipts_for(slug: str) -> Vec<TrustReceipt> {
         ],
         "sightline" => [
             TrustReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/sightline for audit, self-hosting, and commercial use." },
-            TrustReceipt { area: "Stack neutrality", value: "Zero language lock-in", scope: "Verifies any framework or static site over HTTP with no runtime lock-in." },
-            TrustReceipt { area: "Inspection profiles", value: "5 profiles", scope: "Desktop, laptop, mobile, contrast, and reduced-motion verification passes." },
+            TrustReceipt { area: "Stack neutrality", value: "Zero language lock-in", scope: "Indexes polyglot repositories offline with zero Blood or runtime lock-in." },
+            TrustReceipt { area: "Core pipeline", value: "AST and contracts", scope: "Symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract checks." },
             TrustReceipt { area: "Benchmarks", value: "Pending run", scope: "Published only alongside reproducible workstation and CI runner conditions." },
         ],
         "bloodpool" => [
             TrustReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/bloodpool for audit, embedding, and self-hosting." },
-            TrustReceipt { area: "Stack neutrality", value: "Zero Blood lock-in", scope: "Operates as a bounded pooler with plain backpressure semantics and no runtime lock-in." },
-            TrustReceipt { area: "State model", value: "4 pool modes", scope: "Steady, burst spike, saturated backpressure, and graceful drain transitions." },
-            TrustReceipt { area: "Benchmarks", value: "Pending run", scope: "Published only alongside reproducible loopback and routed network runs." },
+            TrustReceipt { area: "Stack neutrality", value: "Zero Blood lock-in", scope: "Warm multi-provider agent and LLM multiplexer daemon accessible from any HTTP client." },
+            TrustReceipt { area: "Guard posture", value: "Fail-closed Layer 1", scope: "DLP, SSRF, and residency rules block non-compliant traffic before provider dispatch." },
+            TrustReceipt { area: "Telemetry", value: "Optional Telltale", scope: "Native optional metrics export without requiring a collector." },
+            TrustReceipt { area: "Benchmarks", value: "Pending run", scope: "Published only alongside reproducible local and live-provider runs." },
         ],
         _ => [
             TrustReceipt { area: "Body contrast", value: "18.3:1", scope: "Primary text on Obsidian canvas (exceeds WCAG 2.2 AAA 7.0:1)." },
@@ -260,14 +261,17 @@ pub fn trust_status_rows_for(slug: str) -> Vec<TrustStatusRow> {
             TrustStatusRow { capability: "Native desktop live-session capture engine", status: "Planned", scope: "Post-sprint addition not live at launch." },
         ],
         "sightline" => [
-            TrustStatusRow { capability: "Viewport, contrast, and reduced-motion profiles", status: "Launch ready", scope: "Five repeatable checks for layout shifts and clipped controls." },
+            TrustStatusRow { capability: "Polyglot AST symbol-graph and change-scope closure", status: "Launch ready", scope: "Maps symbols, callers, and minimal edit boundaries across mixed languages." },
+            TrustStatusRow { capability: "Signature capsule (< 2 KiB) and AST ChangeContract verifier", status: "Launch ready", scope: "Packs compact contract context and verifies edits against structural syntax rules." },
             TrustStatusRow { capability: "MIT open-source repository governance", status: "Launch ready", scope: "Tracked at github.com/gofastercloud/sightline." },
             TrustStatusRow { capability: "Reproducible workstation and CI benchmark suite", status: "Planned", scope: "Metrics publish only once reproducible runs complete." },
         ],
         "bloodpool" => [
-            TrustStatusRow { capability: "Bounded pool state model and backpressure controls", status: "Launch ready", scope: "Covers steady, burst, saturated, and draining states." },
+            TrustStatusRow { capability: "Layer-1 DLP, SSRF, and residency guard", status: "Launch ready", scope: "Screens outbound prompts and drops disallowed private or cross-region URLs locally." },
+            TrustStatusRow { capability: "Canonical prefix-cache pinning, adaptive pacing, and failover", status: "Launch ready", scope: "Routes warm multi-provider agent traffic with zero Blood lock-in." },
+            TrustStatusRow { capability: "Native optional Telltale telemetry", status: "Launch ready", scope: "Optional metrics export when pointed at a Telltale socket." },
             TrustStatusRow { capability: "MIT open-source repository governance", status: "Launch ready", scope: "Tracked at github.com/gofastercloud/bloodpool." },
-            TrustStatusRow { capability: "Reproducible loopback and routed benchmark suite", status: "Planned", scope: "Metrics publish only once reproducible runs complete." },
+            TrustStatusRow { capability: "Reproducible local and live-provider benchmark suite", status: "Planned", scope: "Metrics publish only once reproducible runs complete." },
         ],
         _ => [
             TrustStatusRow { capability: "Seven static-first properties with Ironbark and Obsidian BDS", status: "Launch ready", scope: "Pre-rendered en-AU HTML5 with accessible landmarks and focus rings." },
@@ -284,8 +288,8 @@ fn trust_meta(slug: str) -> (str, str, str, str, str) {
         "telltale" => ("telltale.bordersquirrel.io", "BorderSquirrel", "Telltale trust dossier | BorderSquirrel", "Benchmark scopes, in-process versus Unix Domain Socket caveats, MIT licence, and launch readiness for Telltale.", "MIT open source at github.com/gofastercloud/telltale."),
         "wireglass" => ("wireglass.bordersquirrel.io", "BorderSquirrel", "Wireglass trust dossier | BorderSquirrel", "Zero-egress boundaries, loopback isolation, MIT licence, and launch readiness for Wireglass.", "MIT open source at github.com/gofastercloud/wireglass."),
         "cutaway" => ("cutaway.bordersquirrel.io", "BorderSquirrel", "Cutaway trust dossier | BorderSquirrel", "Captioned delivery receipts, cross-origin media headers, MIT licence, and launch readiness for Cutaway.", "MIT open source at github.com/gofastercloud/cutaway."),
-        "sightline" => ("sightline.bordersquirrel.io", "BorderSquirrel", "Sightline trust dossier | BorderSquirrel", "Zero lock-in neutrality receipts, MIT licence, and launch readiness for Sightline.", "MIT open source at github.com/gofastercloud/sightline."),
-        "bloodpool" => ("bloodpool.bordersquirrel.io", "BorderSquirrel", "Bloodpool trust dossier | BorderSquirrel", "Bounded pooling receipts, MIT licence, and launch readiness for Bloodpool.", "MIT open source at github.com/gofastercloud/bloodpool."),
+        "sightline" => ("sightline.bordersquirrel.io", "BorderSquirrel", "Sightline trust dossier | BorderSquirrel", "Polyglot AST symbol-graph, ChangeContract neutrality receipts, MIT licence, and launch readiness for Sightline.", "MIT open source at github.com/gofastercloud/sightline."),
+        "bloodpool" => ("bloodpool.bordersquirrel.io", "BorderSquirrel", "Bloodpool trust dossier | BorderSquirrel", "Layer-1 guard posture, multi-provider routing receipts, optional Telltale telemetry, MIT licence, and launch readiness for Bloodpool.", "MIT open source at github.com/gofastercloud/bloodpool."),
         _ => ("bordersquirrel.io", "BorderSquirrel", "BorderSquirrel trust dossier", "Contrast receipts, security headers, explicit licence matrix, and launch readiness across BorderSquirrel.", "Jugular by Bordersquirrel is proprietary private beta; Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and BDS are MIT open source."),
     }
 }
@@ -296,8 +300,8 @@ fn trust_caveat(slug: str) -> str {
         "telltale" => "Honest caveat: 348M /s is an embedded in-process hot-path figure, never a networked daemon rate. Crossing a Unix Domain Socket adds framing, syscalls, and scheduler jitter; always batch writes over IPC.",
         "wireglass" => "Honest caveat: HTTP headers cannot defend against a compromised endpoint or malicious browser extensions. Optional local triage relies on a user-managed loopback model.",
         "cutaway" => "Honest caveat: full release encodes require deliberate review during visual QA, and automated desktop capture remains a planned post-sprint addition.",
-        "sightline" => "Honest caveat: visual verification catches layout drift and contrast issues before release, but benchmark numbers remain pending until reproducible CI runs are published.",
-        "bloodpool" => "Honest caveat: bounded pooling protects against burst collapse, while throughput and tail-latency benchmarks remain pending until reproducible network runs are published.",
+        "sightline" => "Honest caveat: AST symbol-graphs and ChangeContracts catch structural scope breaks quickly, while benchmark numbers remain pending until reproducible CI runs are published.",
+        "bloodpool" => "Honest caveat: a local multiplexer cannot fix weak upstream models or leaked secrets sent outside its boundary, and benchmark numbers remain pending until reproducible runs are published.",
         _ => "Honest caveat: these tools are maintained independently by Dave Barton and prioritise clarity and correctness over commercial SLA tiers.",
     }
 }

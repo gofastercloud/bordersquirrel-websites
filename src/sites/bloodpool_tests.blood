@@ -31,7 +31,7 @@ test "bloodpool hero stays outcome-first and keeps benchmarks strictly below the
     let proof_parts = body.split("data-zone=\"proof\"")
     assert(proof_parts.len() == 2u64)
     let proof = proof_parts[1].split("</section>")[0].clone()
-    assert(hero.contains("Keep backend pools steady under sudden traffic spikes."))
+    assert(hero.contains("Route multi-provider agent traffic with strict local guardrails."))
     assert(hero.contains("zero Blood lock-in"))
     assert(hero.contains("src=\"./assets/hero/bloodpool_poster.jpg\""))
     assert(hero.contains("width=\"1344\""))
@@ -43,10 +43,12 @@ test "bloodpool hero stays outcome-first and keeps benchmarks strictly below the
     assert(!hero.contains("Pure Blood"))
     assert(!hero.contains("pure-blood"))
     assert(!hero.contains("0.0.25"))
+    assert(!hero.contains("Bounded connection pooling"))
+    assert(!hero.contains("traffic spikes"))
     assert(proof.contains("Benchmarks publish only with reproducible runs."))
     assert(proof.contains("Pending run"))
-    assert(proof.contains("Loopback caveats"))
-    assert(proof.contains("Routed network caveats"))
+    assert(proof.contains("Local daemon caveats"))
+    assert(proof.contains("Live provider caveats"))
 }
 
 test "bloodpool state modes, trust dossier, and zero lock-in / zero Jugular leakage checks pass" {
@@ -62,6 +64,13 @@ test "bloodpool state modes, trust dossier, and zero lock-in / zero Jugular leak
         assert(html.contains(m.action))
     }
     assert(html.contains("zero Blood lock-in"))
+    assert(html.contains("Layer-1 DLP, SSRF, and residency"))
+    assert(html.contains("prefix-cache pinning"))
+    assert(html.contains("Telltale"))
+    assert(html.contains("additive-increase, multiplicative-decrease"))
+    assert(!html.contains("Bounded connection pooling"))
+    assert(!html.contains("traffic spikes"))
+    assert(!html.contains("database stalls"))
     assert(html.contains("MIT open source"))
     assert(html.contains("Headers pending"))
     assert(!html.contains("script-src 'self'"))

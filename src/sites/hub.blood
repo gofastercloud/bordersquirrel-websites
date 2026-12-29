@@ -56,16 +56,16 @@ pub fn hub_tools() -> Vec<HubToolSpec> {
             repo_url: "https://github.com/gofastercloud/cutaway", accent_class: "bds-hub-card--primary",
         },
         HubToolSpec {
-            id: "tool-sightline", name: "Sightline", kicker: "Visual verification",
+            id: "tool-sightline", name: "Sightline", kicker: "Polyglot AST symbol-graph",
             licence_label: "MIT open source",
-            description: "Catch broken layouts, contrast slips, and visual drift across desktop and mobile profiles with zero language lock-in.",
+            description: "Index polyglot AST symbol-graphs, compute change-scope closures, pack signature capsules under 2 KiB, and verify edits with AST ChangeContracts.",
             href: "https://sightline.bordersquirrel.io/", cta_label: "Open Sightline",
             repo_url: "https://github.com/gofastercloud/sightline", accent_class: "bds-hub-card--secondary",
         },
         HubToolSpec {
-            id: "tool-bloodpool", name: "Bloodpool", kicker: "Bounded connection pooling",
+            id: "tool-bloodpool", name: "Bloodpool", kicker: "Agent and LLM multiplexer",
             licence_label: "MIT open source",
-            description: "Keep backend pools steady under sudden traffic spikes using explicit backpressure, graceful draining, and zero Blood lock-in.",
+            description: "Route warm multi-provider agent and LLM traffic with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, and optional Telltale telemetry.",
             href: "https://bloodpool.bordersquirrel.io/", cta_label: "Open Bloodpool",
             repo_url: "https://github.com/gofastercloud/bloodpool", accent_class: "bds-hub-card--ok",
         },
@@ -314,7 +314,7 @@ pub fn render_hub_body() -> html.Html {
     let b = html.Buffer.new()
     b.html(render_hub_hero())
     b.html(bds.sites.trust.render_bds_ledger("BorderSquirrel workshop receipts", [
-        ("6", "Focused tools", "Shipping, monitoring, captures, demos, visual checks, and pooling"),
+        ("6", "Focused tools", "Shipping, monitoring, captures, demos, symbol graphs, and model routing"),
         ("< 1.0s", "Edge load target", "Pre-rendered static pages on Cloudflare Workers"),
         ("18.3:1", "Body contrast", "Primary text over obsidian background (exceeds AAA)"),
         ("< 100 KiB", "Page budget", "Combined HTML and CSS ceiling checked per build"),

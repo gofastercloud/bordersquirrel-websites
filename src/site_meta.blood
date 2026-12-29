@@ -44,8 +44,8 @@ fn render_hub_llms(hostname: str) -> str {
         md_link("Telltale", "https://telltale.bordersquirrel.io/", "AI-first metrics engine with Learning Mode and an 11-tool MCP server."),
         md_link("Wireglass", "https://wireglass.bordersquirrel.io/", "Local browser packet analyser built in pure Blood WebAssembly."),
         md_link("Cutaway", "https://cutaway.bordersquirrel.io/", "Scripted product demo studio with captioned launch films."),
-        md_link("Sightline", "https://sightline.bordersquirrel.io/", "Visual and layout verification for any web stack with zero language lock-in."),
-        md_link("Bloodpool", "https://bloodpool.bordersquirrel.io/", "Bounded connection pooling with explicit backpressure and zero Blood lock-in."),
+        md_link("Sightline", "https://sightline.bordersquirrel.io/", "Polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in."),
+        md_link("Bloodpool", "https://bloodpool.bordersquirrel.io/", "Warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, and optional Telltale telemetry."),
     ])
     let opt = optional_links(hostname)
     opt.push(md_link("WorldBuilder repository", "https://github.com/gofastercloud/worldbuilder", "Public WorldBuilder source repository."))
@@ -139,12 +139,12 @@ fn render_cutaway_llms(hostname: str) -> str {
 fn render_sightline_llms(hostname: str) -> str {
     let out = llms_header(
         "Sightline",
-        "MIT open-source visual and layout verification for any web framework or static site, with zero language lock-in.",
-        "Checks rendered pages across desktop, laptop, mobile, contrast, and reduced-motion profiles to catch broken layouts and visual drift before release.",
+        "MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.",
+        "Indexes mixed-language syntax trees offline, computes minimal change-scope closures, packs compact signature capsules under 2 KiB, and verifies edits against declared AST ChangeContracts.",
     )
     push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Overview of Sightline visual verification and layout diffing."),
-        md_link("Inspector", "https://${hostname}/#profiles", "Interactive viewport, contrast, and reduced-motion inspection profiles."),
+        md_link("Home", "https://${hostname}/", "Overview of Sightline AST symbol-graphs, capsules, and ChangeContract verification."),
+        md_link("Capabilities", "https://${hostname}/#profiles", "Interactive explorer for symbol-graph, scope closure, capsule, contract, and offline checks."),
         md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with workstation and CI runner caveats."),
         md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero lock-in neutrality receipts, and launch readiness."),
     ])
@@ -159,13 +159,13 @@ fn render_sightline_llms(hostname: str) -> str {
 fn render_bloodpool_llms(hostname: str) -> str {
     let out = llms_header(
         "Bloodpool",
-        "MIT open-source bounded connection pooling with explicit backpressure, graceful draining, and zero Blood lock-in.",
-        "Keeps backend connection pools steady under traffic spikes with strict ceilings, bounded queues, and plain operational diagnostics.",
+        "MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and zero Blood lock-in.",
+        "Multiplexes agent and model traffic behind one local daemon with fail-closed outbound guards, warm prefix routing, additive-increase multiplicative-decrease pacing, and residency-safe failover.",
     )
     push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Overview of Bloodpool bounded connection pooling and backpressure."),
-        md_link("Pool Model", "https://${hostname}/#pool-model", "Interactive explorer for steady, burst, saturation, and drain modes."),
-        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with loopback and routed network caveats."),
+        md_link("Home", "https://${hostname}/", "Overview of Bloodpool multi-provider routing, Layer-1 guards, and optional Telltale telemetry."),
+        md_link("Daemon Model", "https://${hostname}/#pool-model", "Interactive explorer for prefix-cache hits, Layer-1 guard blocks, rate-limit backoff, and provider failover."),
+        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with local daemon and live provider caveats."),
         md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero Blood lock-in receipts, and launch readiness."),
     ])
     push_section(mut out, "Ecosystem", [

@@ -1,7 +1,7 @@
 /// `sightline.bordersquirrel.io` product site in Ironbark and Obsidian BDS.
 namespace bds.sites.sightline
 
-/// Descriptor for a single viewport or accessibility inspection profile.
+/// Descriptor for a single Sightline capability profile.
 pub struct SightlineProfile {
     pub id: str
     pub label: str
@@ -38,46 +38,46 @@ pub fn sightline_repo_url() -> str {
 
 /// Primary navigation links for the Sightline header bar.
 pub fn sightline_nav_links() -> Vec<(str, str)> {
-    [("Inspector", "#profiles"), ("Benchmarks", "#benchmarks"), ("Trust", "#trust"), ("GitHub", sightline_repo_url())]
+    [("Capabilities", "#profiles"), ("Benchmarks", "#benchmarks"), ("Trust", "#trust"), ("GitHub", sightline_repo_url())]
 }
 
-/// Interactive inspection profiles shown in the Sightline viewport explorer.
+/// Interactive capability profiles shown in the Sightline explorer.
 pub fn sightline_profiles() -> Vec<SightlineProfile> {
     [
         SightlineProfile {
-            id: "desktop", label: "Desktop 1440", viewport: "1440x900 @ 2x",
-            summary: "Checks primary navigation wrap, headline measure, hero media framing, and horizontal overflow on wide screens.",
-            checks: "Visual diff, overflow clip, image dimensions, sticky header clearance",
-            exit_rule: "Fails CI when clipped controls or unexpected layout shifts exceed threshold",
-            sample_cmd: "sightline check --profile desktop --baseline ./baselines/desktop https://localhost:4173",
+            id: "symbol-graph", label: "Symbol-graph", viewport: "Polyglot AST index",
+            summary: "Parses mixed-language source trees into one local graph of symbols, types, traits, imports, and call edges. Agents query structure directly instead of grepping raw files.",
+            checks: "Declarations, call edges, import links, cross-file references",
+            exit_rule: "Fails closed when syntax errors or unparseable roots break strict indexing",
+            sample_cmd: "sightline index --repo . --out ./graph",
         },
         SightlineProfile {
-            id: "laptop", label: "Laptop 1280", viewport: "1280x720 @ 1x",
-            summary: "Catches crowded headers, cramped split heroes, and footer wrapping on common developer laptops.",
-            checks: "Above-the-fold framing, header collision, button alignment, font fallback",
-            exit_rule: "Reports exact selector coordinates and side-by-side diff image paths",
-            sample_cmd: "sightline check --profile laptop --baseline ./baselines/laptop https://localhost:4173",
+            id: "scope-closure", label: "Scope closure", viewport: "Minimal edit boundary",
+            summary: "Computes transitive change-scope closures from target symbols or diff hunks. Finds affected callers, callees, and tests before edits start.",
+            checks: "Direct callers, downstream callees, interface edges, test links",
+            exit_rule: "Returns a bounded dependency set sorted deterministically for review",
+            sample_cmd: "sightline closure --diff HEAD~1 --depth 2",
         },
         SightlineProfile {
-            id: "mobile", label: "Mobile 390", viewport: "390x844 @ 2x",
-            summary: "Validates single-column stacking, readable line lengths, tap target spacing, and scroll lock safety.",
-            checks: "Horizontal overflow, tap target size, text zoom safety, sticky bar height",
-            exit_rule: "Flags any element wider than the viewport container",
-            sample_cmd: "sightline check --profile mobile --baseline ./baselines/mobile https://localhost:4173",
+            id: "capsule", label: "Signature capsule", viewport: "< 2 KiB context payload",
+            summary: "Packs public signatures, types, and immediate graph edges into a capsule under 2 KiB. Reviewers and coding agents read contract shape without dumping full files.",
+            checks: "Public signatures, type bounds, edge summary, strict byte cap",
+            exit_rule: "Enforces the 2 KiB ceiling and trims non-essential body tokens cleanly",
+            sample_cmd: "sightline capsule --symbol auth::verify --max-bytes 2048",
         },
         SightlineProfile {
-            id: "contrast", label: "Contrast", viewport: "Light and dark polarity",
-            summary: "Audits foreground text, borders, and focus indicators in both light editorial and dark telemetry themes.",
-            checks: "Body contrast ratios, focus ring visibility, disabled state legibility",
-            exit_rule: "Stops publish when body text or active controls drop below target contrast",
-            sample_cmd: "sightline check --profile contrast --theme both https://localhost:4173",
+            id: "contracts", label: "ChangeContracts", viewport: "AST ChangeContract verifier",
+            summary: "Compares edited syntax trees against declared AST ChangeContracts. Catches unexpected signature drift, leaked exports, or edits outside declared symbols.",
+            checks: "Exported signatures, type parity, forbidden calls, scope membership",
+            exit_rule: "Halts CI when an edit violates any declared structural contract",
+            sample_cmd: "sightline verify --contract ./change-contract.json",
         },
         SightlineProfile {
-            id: "motion", label: "Reduced motion", viewport: "prefers-reduced-motion: reduce",
-            summary: "Confirms transitions settle cleanly and automated animations pause for motion-sensitive readers.",
-            checks: "Reduced-motion rule presence, animation duration floor, focus continuity",
-            exit_rule: "Reports animated selectors missing a reduced-motion override",
-            sample_cmd: "sightline check --profile motion https://localhost:4173",
+            id: "security", label: "Local posture", viewport: "Offline security-first mode",
+            summary: "Runs strictly offline on local syntax trees without executing repository build scripts. Rejects symlink escapes and keeps source code off third-party servers.",
+            checks: "Offline parsing, path confinement, symlink guard, deterministic output",
+            exit_rule: "Stops immediately on path escapes or unauthorised filesystem traversal",
+            sample_cmd: "sightline check --offline --no-follow-symlinks .",
         },
     ]
 }
@@ -86,8 +86,8 @@ pub fn sightline_profiles() -> Vec<SightlineProfile> {
 pub fn sightline_trust_receipts() -> Vec<SightlineReceipt> {
     [
         SightlineReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/sightline for audit, self-hosting, and commercial use." },
-        SightlineReceipt { area: "Stack lock-in", value: "None", scope: "Runs against any rendered HTTP URL or static directory. Zero Blood or frontend framework dependency." },
-        SightlineReceipt { area: "Data handling", value: "Local execution", scope: "Captures and diff artefacts stay on your workstation or CI runner with zero hosted upload required." },
+        SightlineReceipt { area: "Stack lock-in", value: "None", scope: "Indexes polyglot repositories locally with zero Blood or runtime framework dependency." },
+        SightlineReceipt { area: "Data handling", value: "Local execution", scope: "Symbol graphs, capsules, and cached artefacts stay on your workstation or CI runner with zero hosted upload required." },
         SightlineReceipt { area: "Site policy", value: "Headers pending", scope: "Static HTML5 with zero third-party trackers. Per-host CSP, COOP, and CORP headers plus external JS bundles await site build wiring." },
         SightlineReceipt { area: "Benchmark status", value: "Pending run", scope: "No throughput or timing figures are published before reproducible runs land in the repository." },
     ]
@@ -96,11 +96,11 @@ pub fn sightline_trust_receipts() -> Vec<SightlineReceipt> {
 /// Launch-readiness and planned roadmap items for Sightline.
 pub fn sightline_status_rows() -> Vec<SightlineStatusRow> {
     [
-        SightlineStatusRow { capability: "Language-agnostic inspection targets (any URL or static build)", status: "Launch ready", scope: "Works with any backend, frontend, or static site generator over standard HTTP." },
+        SightlineStatusRow { capability: "Polyglot AST symbol-graph and change-scope closure", status: "Launch ready", scope: "Maps symbols, callers, and minimal edit boundaries across mixed-language repositories." },
+        SightlineStatusRow { capability: "Signature capsule (< 2 KiB) and AST ChangeContract verifier", status: "Launch ready", scope: "Emits compact contract context and verifies edits against structural syntax rules." },
         SightlineStatusRow { capability: "Ironbark and Obsidian BDS reference site with accessible landmarks", status: "Launch ready", scope: "Pre-rendered en-AU HTML5 with keyboard focus rings and reduced-motion rules." },
         SightlineStatusRow { capability: "MIT open-source repository governance", status: "Launch ready", scope: "Tracked at github.com/gofastercloud/sightline." },
-        SightlineStatusRow { capability: "Published multi-viewport benchmark suite with hardware receipts", status: "Planned", scope: "Methodology is documented below; verified numbers will follow reproducible CI runs." },
-        SightlineStatusRow { capability: "Cutaway launch film with en-AU WebVTT captions", status: "Planned", scope: "Uses the studio optical plate today until a captioned film cut is rendered." },
+        SightlineStatusRow { capability: "Published AST benchmark suite with hardware receipts", status: "Planned", scope: "Methodology is documented below; verified numbers will follow reproducible CI runs." },
     ]
 }
 
@@ -127,7 +127,7 @@ fn sightline_island_script() -> html.Js {
     let js = "(function(){"
     js.push("var tb=document.getElementById('bds-sl-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
     js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-sl-tab]'));var st=document.getElementById('sl-live-status');")
-    js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var p=document.getElementById(t.getAttribute('aria-controls'));if(p)p.hidden=!on;});if(st)st.textContent='Inspecting profile '+tab.textContent;};")
+    js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var p=document.getElementById(t.getAttribute('aria-controls'));if(p)p.hidden=!on;});if(st)st.textContent='Inspecting capability '+tab.textContent;};")
     js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var nx=null;if(ev.key==='ArrowRight'||ev.key==='ArrowDown')nx=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp')nx=tabs[(i-1+tabs.length)%tabs.length];else if(ev.key==='Home')nx=tabs[0];else if(ev.key==='End')nx=tabs[tabs.length-1];if(nx){ev.preventDefault();nx.focus();activate(nx);}});});")
     js.push("var scopes=Array.prototype.slice.call(document.querySelectorAll('[data-sl-scope]'));scopes.forEach(function(btn){btn.addEventListener('click',function(){var m=btn.getAttribute('data-sl-scope');scopes.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var l=document.getElementById('sl-caveat-local'),c=document.getElementById('sl-caveat-ci');if(l)l.hidden=(m!=='local');if(c)c.hidden=(m!=='ci');});});")
     js.push("})();")
@@ -175,11 +175,11 @@ fn render_sightline_hero() -> html.Html {
     b.open("section", [("class", "bds-hero"), ("data-zone", "hero"), ("aria-labelledby", "sightline-hero-title")])
     b.open("div", [("class", "bds-container bds-hero-grid")])
     b.open("div", [])
-    b.element("p", [("class", "bds-eyebrow")], "Visual verification")
-    b.element("h1", [("id", "sightline-hero-title"), ("class", "bds-display")], "Catch broken layouts and visual drift before you ship.")
-    b.element("p", [("class", "bds-subtitle")], "Check rendered pages across desktop, laptop, and mobile viewports from your terminal or CI runner. Works with any web framework or static site, with zero language lock-in.")
+    b.element("p", [("class", "bds-eyebrow")], "Polyglot AST symbol-graph")
+    b.element("h1", [("id", "sightline-hero-title"), ("class", "bds-display")], "Give coding agents exact code scope before they edit.")
+    b.element("p", [("class", "bds-subtitle")], "Index polyglot syntax trees into one local symbol-graph, compute minimal change-scope closures, pack compact signature capsules, and verify edits with AST ChangeContracts. Zero language lock-in.")
     b.open("div", [("class", "bds-cta-row")])
-    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#profiles")], "Explore profiles")
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#profiles")], "Explore capabilities")
     b.element("a", [("class", "bds-btn"), ("href", sightline_repo_url())], "View MIT source")
     b.close("div")
     b.open("div", [("class", "bds-quiet-links")])
@@ -203,11 +203,11 @@ fn render_profiles_section() -> html.Html {
     let b = html.Buffer.new()
     b.open("section", [("id", "profiles"), ("class", "bds-section"), ("aria-labelledby", "profiles-heading")])
     b.open("div", [("class", "bds-container")])
-    b.element("p", [("class", "bds-eyebrow")], "Viewport and polarity inspector")
-    b.element("h2", [("id", "profiles-heading")], "Check the exact views real visitors hit.")
-    b.element("p", [("class", "bds-lead")], "Switch profiles with a click or arrow keys. Every target runs locally against plain HTTP or static files with zero framework plugin required.")
+    b.element("p", [("class", "bds-eyebrow")], "Code-intelligence inspector")
+    b.element("h2", [("id", "profiles-heading")], "Read exact symbols and contracts, never bloated file dumps.")
+    b.element("p", [("class", "bds-lead")], "Switch capabilities with a click or arrow keys. Every pass runs offline against local syntax trees with zero language plugin server required.")
     b.open("div", [("class", "bds-sl-panel")])
-    b.open("div", [("class", "bds-sl-tabs"), ("role", "tablist"), ("aria-label", "Sightline inspection profiles")])
+    b.open("div", [("class", "bds-sl-tabs"), ("role", "tablist"), ("aria-label", "Sightline capabilities")])
     let profiles = sightline_profiles()
     let i: u64 = 0u64
     for p in profiles.clone() {
@@ -258,13 +258,13 @@ fn render_workflow_section() -> html.Html {
     b.open("section", [("id", "workflow"), ("class", "bds-section"), ("aria-labelledby", "sl-workflow-heading")])
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "Zero runtime lock-in")
-    b.element("h2", [("id", "sl-workflow-heading")], "Point it at any site you already serve.")
-    b.element("p", [("class", "bds-lead")], "Sightline stays independent of your application language. Keep your existing test runner, framework, and deploy host.")
+    b.element("h2", [("id", "sl-workflow-heading")], "Point it at any polyglot repository.")
+    b.element("p", [("class", "bds-lead")], "Sightline stays independent of your application language. Keep your existing compiler, test runner, and CI host.")
     b.open("div", [("class", "bds-sl-flow")])
     for (kicker, title, body) in [
-        ("01 Serve", "Any HTTP target", "Inspect static HTML builds, local dev servers, or staging URLs across Go, Rust, Python, Node, or plain HTML."),
-        ("02 Compare", "Deterministic diffs", "Compare rendered viewports against checked-in baselines so layout regressions appear before merge."),
-        ("03 Gate", "Plain CI verdicts", "Read concise pass or fail output with file paths to diff images and clear exit codes."),
+        ("01 Index", "Polyglot AST graph", "Parse mixed-language source trees into one deterministic symbol-graph without running untrusted build scripts."),
+        ("02 Slice", "Compact change scope", "Compute tight change-scope closures and emit signature capsules under 2 KiB for focused agent or reviewer context."),
+        ("03 Verify", "AST ChangeContracts", "Gate pull requests and automated edits against structural syntax contracts with plain exit codes."),
     ] {
         b.open("article", [("class", "bds-card")])
         b.element("p", [("class", "bds-eyebrow")], kicker.clone())
@@ -291,21 +291,21 @@ fn render_benchmarks_section() -> html.Html {
     b.close("div")
     b.open("div", [("id", "sl-caveat-local"), ("class", "bds-sl-caveat")])
     b.element("p", [("class", "bds-sl-caveat-title")], "Workstation measurements")
-    b.element("p", [("class", "bds-sl-caveat-body")], "Local runs reflect dedicated CPU cores, warm filesystem cache, and fast loopback HTTP. Never extrapolate laptop timings directly to shared CI runners.")
+    b.element("p", [("class", "bds-sl-caveat-body")], "Local runs reflect dedicated CPU cores, warm filesystem cache, and fast NVMe reads. Never extrapolate laptop timings directly to shared CI runners.")
     b.close("div")
     b.open("div", [("id", "sl-caveat-ci"), ("class", "bds-sl-caveat"), ("hidden", "hidden")])
     b.element("p", [("class", "bds-sl-caveat-title")], "Shared CI runner measurements")
-    b.element("p", [("class", "bds-sl-caveat-body")], "Virtualised CI runners introduce noisy neighbours, cold browser start-up overhead, and disk throttling. Report median and p95 together with core count.")
+    b.element("p", [("class", "bds-sl-caveat-body")], "Virtualised CI runners add noisy neighbours, cold repository clones, and disk throttling. Report median and p95 together with core count.")
     b.close("div")
     b.open("div", [("class", "bds-table-wrap")])
     b.open("table", [("class", "bds-table"), ("aria-label", "Sightline planned benchmark suite")])
     b.raw_trusted("<thead><tr><th scope=\"col\">Workload</th><th scope=\"col\">Scope</th><th scope=\"col\">Status</th></tr></thead>")
     b.open("tbody", [])
     for (workload, scope, status) in [
-        ("Cold single-page capture", "Browser launch, initial paint wait, single desktop frame", "Pending run"),
-        ("Five-profile viewport sweep", "Desktop, laptop, mobile, contrast, and reduced-motion pass", "Pending run"),
-        ("Baseline pixel diff pass", "Full-frame comparison against stored PNG baseline", "Pending run"),
-        ("Peak resident memory ceiling", "Maximum RSS recorded across a 20-page static audit", "Pending run"),
+        ("Cold polyglot AST index", "Full parse, symbol resolution, and edge graph write across mixed languages", "Pending run"),
+        ("Incremental change-scope closure", "Transitive caller and callee lookup after a single-file diff", "Pending run"),
+        ("Signature capsule packing", "Canonical serialisation enforcing the 2 KiB payload ceiling", "Pending run"),
+        ("AST ChangeContract verification", "Pre- and post-edit syntax check against declared contract rules", "Pending run"),
     ] {
         b.open("tr", [])
         b.element("th", [("scope", "row")], workload.clone())
@@ -360,7 +360,7 @@ fn render_sightline_trust_section() -> html.Html {
     b.close("tbody")
     b.close("table")
     b.close("div")
-    b.element("p", [("class", "bds-sl-note")], "Honest caveat: automated layout and contrast checks catch measurable defects quickly. They do not replace human review of copy clarity, task flows, or screen-reader ergonomics.")
+    b.element("p", [("class", "bds-sl-note")], "Honest caveat: AST symbol-graphs and ChangeContracts catch structural scope breaks quickly. They do not replace runtime tests, fuzzing, or human review of business logic.")
     b.close("div")
     b.close("section")
     b.finish()
@@ -368,10 +368,10 @@ fn render_sightline_trust_section() -> html.Html {
 
 fn sightline_seo_head() -> str {
     let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Sightline: Visual Verification | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source visual and layout verification for any web framework or static site. Zero language lock-in.\">\n")
+    out.push("<meta property=\"og:title\" content=\"Sightline: Polyglot AST Symbol-Graph &amp; ChangeContract Verifier | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier. Zero language lock-in.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://sightline.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://sightline.bordersquirrel.io/assets/hero/sightline_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Sightline: Visual Verification\"><meta name=\"twitter:description\" content=\"Catch broken layouts and visual drift before you ship, with zero stack lock-in.\"><meta name=\"twitter:image\" content=\"https://sightline.bordersquirrel.io/assets/hero/sightline_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Sightline\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/sightline\",\"url\":\"https://sightline.bordersquirrel.io/\",\"description\":\"MIT open-source visual verification and layout diff tool with zero runtime or framework lock-in.\"}</script>\n")
+    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Sightline: Polyglot AST Symbol-Graph\"><meta name=\"twitter:description\" content=\"Give coding agents exact code scope, compact signature capsules, and AST ChangeContract checks with zero language lock-in.\"><meta name=\"twitter:image\" content=\"https://sightline.bordersquirrel.io/assets/hero/sightline_poster.jpg\">\n")
+    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Sightline\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/sightline\",\"url\":\"https://sightline.bordersquirrel.io/\",\"description\":\"MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.\"}</script>\n")
     out
 }
 
@@ -395,9 +395,9 @@ pub fn render_sightline_page() -> html.Html {
     b.void_element("meta", [("charset", "utf-8")])
     b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
     b.void_element("meta", [("name", "color-scheme"), ("content", "dark light")])
-    b.void_element("meta", [("name", "description"), ("content", "MIT open-source visual and layout verification for any web stack or static site, with zero language lock-in.")])
+    b.void_element("meta", [("name", "description"), ("content", "MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.")])
     b.void_element("link", [("rel", "canonical"), ("href", sightline_url())])
-    b.element("title", [], "Sightline: Visual Verification | BorderSquirrel")
+    b.element("title", [], "Sightline: Polyglot AST Symbol-Graph | BorderSquirrel")
     b.style(html.Css.raw_trusted(sightline_css()))
     b.raw_trusted(sightline_seo_head())
     b.close("head")
@@ -407,7 +407,7 @@ pub fn render_sightline_page() -> html.Html {
     b.open("main", [("id", "main-content"), ("tabindex", "-1")])
     b.html(render_sightline_body())
     b.close("main")
-    b.html(bds.sites.trust.render_bds_footer("Sightline by BorderSquirrel", "MIT open-source visual verification engineered in Australia with Ironbark and Obsidian BDS.", [("MIT Source", sightline_repo_url()), ("Benchmarks", "#benchmarks"), ("Hub", "https://bordersquirrel.io/")]))
+    b.html(bds.sites.trust.render_bds_footer("Sightline by BorderSquirrel", "MIT open-source polyglot AST symbol-graph and ChangeContract verifier engineered in Australia with Ironbark and Obsidian BDS.", [("MIT Source", sightline_repo_url()), ("Benchmarks", "#benchmarks"), ("Hub", "https://bordersquirrel.io/")]))
     b.script(sightline_island_script())
     b.close("body")
     b.close("html")

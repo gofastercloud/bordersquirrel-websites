@@ -37,8 +37,14 @@ test "hub page links all v2 subdomains with explicit licence boundaries and zero
     assert(html.contains("https://github.com/gofastercloud/cutaway"))
     assert(html.contains("https://sightline.bordersquirrel.io/"))
     assert(html.contains("https://github.com/gofastercloud/sightline"))
+    assert(html.contains("Polyglot AST symbol-graph"))
+    assert(html.contains("AST ChangeContracts"))
+    assert(!html.contains("Visual verification"))
     assert(html.contains("https://bloodpool.bordersquirrel.io/"))
     assert(html.contains("https://github.com/gofastercloud/bloodpool"))
+    assert(html.contains("Agent and LLM multiplexer"))
+    assert(html.contains("Layer-1 DLP, SSRF, and residency guards"))
+    assert(!html.contains("Bounded connection pooling"))
     assert(html.contains("https://github.com/gofastercloud/worldbuilder"))
     assert(html.contains("https://davebarton.cc"))
     assert(!html.contains("github.com/gofastercloud/jugular"))
@@ -73,6 +79,16 @@ test "hub interactive workbench and standalone Ironbark trust dossiers render cl
         assert(!trust.contains("Pacemaker"))
         assert(!trust.contains("Wave 1"))
         assert(!trust.contains("Wave 2"))
+        if slug == "sightline" {
+            assert(trust.contains("Polyglot AST symbol-graph"))
+            assert(trust.contains("ChangeContract"))
+            assert(!trust.contains("visual verification"))
+        }
+        if slug == "bloodpool" {
+            assert(trust.contains("Layer-1 DLP, SSRF, and residency"))
+            assert(trust.contains("Optional Telltale"))
+            assert(!trust.contains("bounded pooling"))
+        }
     }
     let page = render_hub_page().into_str()
     let switcher_parts = page.split("class=\"bds-switcher\"")
