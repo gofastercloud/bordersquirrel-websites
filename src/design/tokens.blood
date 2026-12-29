@@ -77,8 +77,6 @@ pub struct MotionToken {
 
 /// Subtle industrial-noir squirrel brand motif specifications (never cartoony).
 pub struct BrandMotif {
-    pub monogram_viewbox: str
-    pub monogram_path: str
     pub tail_divider_viewbox: str
     pub tail_divider_path: str
     pub watermark_opacity: f64
@@ -306,16 +304,6 @@ pub fn all_colors() -> Vec<ColorToken> {
     out
 }
 
-/// Editorial grotesque + precision monospace font stacks.
-pub fn font_sans_stack() -> str {
-    "\"Space Grotesk\", \"Inter\", \"Helvetica Neue\", system-ui, -apple-system, sans-serif"
-}
-
-/// Monospace telemetry & code stack.
-pub fn font_mono_stack() -> str {
-    "\"JetBrains Mono\", \"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace"
-}
-
 /// Fluid editorial grotesque + mono type scale.
 pub fn type_scale() -> Vec<TypeScaleToken> {
     [
@@ -363,8 +351,6 @@ pub fn motion_scale() -> Vec<MotionToken> {
 /// Subtle geometric squirrel brand motif tokens (industrial-noir, 4% watermark opacity).
 pub fn brand_motif() -> BrandMotif {
     BrandMotif {
-        monogram_viewbox: "0 0 24 24",
-        monogram_path: "M5 19c0-5 2.2-9.5 6.8-11.2 1.8-.7 3.7-.3 4.8.9l1.4-2.1 1.2.9-.8 2.4c.9 1 1.2 2.4.7 3.7-.5 1.2-1.7 2-3 2h-1.8c-1.1 0-2 .9-2 2v1.4H5zm5.2-6.8c-2 1.2-3 3-3.2 4.8h3.4c.5-1.5 1.6-2.7 3.2-3.2-1-.6-2.2-1-3.4-1.6z",
         tail_divider_viewbox: "0 0 240 16",
         tail_divider_path: "M0 12h104c10 0 12-9 20-9s10 9 20 9h96",
         watermark_opacity: 0.04,
