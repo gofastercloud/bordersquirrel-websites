@@ -39,6 +39,17 @@ pub fn bds_base_css() -> str {
     out
 }
 
+/// Shared lazy video hydration, toolbar click, and keyboard shortcut island script.
+pub fn bds_video_stage_js() -> str {
+    let js = "document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v)return;var s=st.querySelector('[data-video-status]');"
+    js.push("var hy=function(){v.querySelectorAll('source[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};")
+    js.push("if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}")
+    js.push("var act=function(a){hy();var b=st.querySelector('[data-video-action=\"'+a+'\"]');if(a==='toggle-play'){if(v.paused){v.play();if(b)b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();if(b)b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;if(b){b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}if(s)s.textContent=v.muted?'Audio muted':'Audio unmuted';}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';if(b){b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}if(s)s.textContent=on?'Captions on':'Captions off';}}};")
+    js.push("st.addEventListener('keydown',function(ev){if(ev.metaKey||ev.ctrlKey||ev.altKey)return;var t=ev.target&&ev.target.tagName;if(t==='BUTTON'||t==='A'||t==='INPUT'||t==='VIDEO')return;if(ev.key===' '||ev.key==='k'){ev.preventDefault();act('toggle-play');}else if(ev.key==='m'||ev.key==='M'){act('toggle-mute');}else if(ev.key==='c'||ev.key==='C'){act('toggle-captions');}});")
+    js.push("st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){act(b.getAttribute('data-video-action'));});});});")
+    js
+}
+
 /// Shared sticky header with Border-Spiral monogram, navigation, ecosystem switcher, and optional theme toggle.
 pub fn render_bds_header(active_slug: str, nav_links: Vec<(str, str)>, brand_label: str, toggle_id: str) -> html.Html {
     let b = html.Buffer.new()

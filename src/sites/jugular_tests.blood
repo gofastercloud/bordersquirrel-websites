@@ -47,6 +47,7 @@ test "jugular workflow explorer covers five black-box stages and zero IP leaks" 
     assert(html.contains("data-jug-step=\"c2-author\""))
     assert(html.contains("data-jug-step=\"c2-review\""))
     assert(html.contains("data-jug-step=\"escalation\""))
+    assert(html.contains("st.addEventListener('keydown',function(ev){if(ev.metaKey||ev.ctrlKey||ev.altKey)return;var t=ev.target&&ev.target.tagName;if(t==='BUTTON'||t==='A'||t==='INPUT'||t==='VIDEO')return;if(ev.key===' '||ev.key==='k'){ev.preventDefault();act('toggle-play');}else if(ev.key==='m'||ev.key==='M'){act('toggle-mute');}else if(ev.key==='c'||ev.key==='C'){act('toggle-captions');}});"))
     assert(html.contains("aria-live=\"polite\""))
     assert(html.contains("behaviour"))
     assert(html.contains("judgement"))
