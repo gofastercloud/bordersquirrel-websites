@@ -90,6 +90,23 @@ fn hub_css() -> str {
     out.push(".bds-hub-code{margin:0;width:100%;max-width:100%;padding:1rem;border-radius:var(--bds-radius-sm);border:1px solid var(--bds-border-subtle);background:var(--bds-surface-canvas);color:var(--bds-text-primary);font-family:var(--bds-font-mono);font-size:.8125rem;line-height:1.5;max-height:17rem;overflow:auto;white-space:pre}\n")
     out.push(".bds-hub-wb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.5rem}@media(max-width:60rem){.bds-hub-wb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:34rem){.bds-hub-wb-grid{grid-template-columns:minmax(0,1fr)}}\n")
     out.push(".bds-hub-dave{padding:clamp(1.25rem,3vw,2rem);border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem}\n")
+    out.push(".bds-hub-obsidian-frame{position:relative;border-color:color-mix(in oklch,var(--bds-border-ui) 65%,transparent);background:var(--bds-surface-canvas);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.55)}\n")
+    out.push(".bds-hub-obsidian-frame img{filter:brightness(.62) contrast(1.16) saturate(.88)}\n")
+    out.push(".bds-hub-obsidian-frame::after{content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 76% 70% at 48% 44%,transparent 26%,color-mix(in oklch,var(--bds-ob-void) 78%,transparent) 100%),linear-gradient(180deg,color-mix(in oklch,var(--bds-ob-void) 24%,transparent) 0%,color-mix(in oklch,var(--bds-ob-void) 56%,transparent) 100%)}\n")
+    out.push("[data-bds-theme=\"ironbark\"] .bds-hub-obsidian-frame{border-color:var(--bds-border-ui);box-shadow:none}\n")
+    out.push("[data-bds-theme=\"ironbark\"] .bds-hub-obsidian-frame img{filter:none}\n")
+    out.push("[data-bds-theme=\"ironbark\"] .bds-hub-obsidian-frame::after{background:none}\n")
+    out
+}
+
+fn bds_css_token_block(selector: str, entries: Vec<(str, str)>) -> str {
+    let pfx = "--"
+    pfx.push("bds-")
+    let out = "<pre class=\"bds-hub-code\"><code>${selector} {\n"
+    for (name, val) in entries {
+        out.push("  ${pfx}${name}: ${val};\n")
+    }
+    out.push("}</code></pre>")
     out
 }
 
@@ -122,10 +139,10 @@ fn render_hub_hero() -> html.Html {
     b.element("a", [("href", "https://davebarton.cc"), ("rel", "noopener noreferrer")], "Visit davebarton.cc")
     b.close("div")
     b.close("div")
-    b.open("figure", [("class", "bds-media-frame")])
+    b.open("figure", [("class", "bds-media-frame bds-hub-obsidian-frame")])
     b.void_element("img", [
         ("src", "./assets/hero/hub_hero.jpg"),
-        ("alt", "Workshop hero illustration with high-contrast crimson and cyan accents."),
+        ("alt", "Machined aluminium hardware controls, a red-brass dial, and a cloth-bound notebook framed in a dark-studio obsidian plate."),
         ("width", "1920"), ("height", "1080"), ("fetchpriority", "high"), ("decoding", "async"),
     ])
     b.close("figure")
@@ -197,10 +214,10 @@ fn render_design_system_section() -> html.Html {
     b.element("span", [("id", "ds-live-status"), ("class", "bds-sr-only"), ("aria-live", "polite")], "")
     b.open("div", [("class", "bds-hub-ds-grid")])
     b.open("div", [])
-    b.open("figure", [("class", "bds-media-frame")])
+    b.open("figure", [("class", "bds-media-frame bds-hub-obsidian-frame")])
     b.void_element("img", [
         ("src", "./assets/hero/design_system_specimen.jpg"),
-        ("alt", "BorderSquirrel Design System hardware specimen showing crimson and cyan accent controls on matte obsidian."),
+        ("alt", "Ceramic colour swatches, a brass rule, and a walnut drafting curve framed in a dark-studio obsidian specimen plate."),
         ("width", "1920"), ("height", "1080"), ("loading", "lazy"), ("decoding", "async"),
     ])
     b.close("figure")
@@ -220,10 +237,22 @@ fn render_design_system_section() -> html.Html {
     b.element("button", [("id", "tab-json"), ("type", "button"), ("class", "bds-chip-btn"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-json"), ("data-ds-tab", "json"), ("tabindex", "-1")], "JSON Bundle")
     b.close("div")
     b.open("div", [("id", "panel-css"), ("role", "tabpanel"), ("aria-labelledby", "tab-css")])
-    b.raw_trusted("<pre class=\"bds-hub-code\"><code>:root {\n  --bds-ob-void: oklch(.135 .007 269);\n  --bds-ob-ink: oklch(.973 .006 264.5);\n  --bds-crimson: oklch(.514 .198 16.9);\n  --bds-cyan: oklch(.797 .134 211.5);\n  --bds-pacing: oklch(.773 .153 163.2);\n}</code></pre>")
+    b.raw_trusted(bds_css_token_block(":root", [
+        ("ob-void", "oklch(.135 .007 269)"),
+        ("ob-ink", "oklch(.973 .006 264.5)"),
+        ("crimson", "oklch(.514 .198 16.9)"),
+        ("cyan", "oklch(.797 .134 211.5)"),
+        ("pacing", "oklch(.773 .153 163.2)"),
+    ]))
     b.close("div")
     b.open("div", [("id", "panel-ironbark"), ("role", "tabpanel"), ("aria-labelledby", "tab-ironbark"), ("hidden", "hidden")])
-    b.raw_trusted("<pre class=\"bds-hub-code\"><code>[data-bds-theme=\"ironbark\"] {\n  --bds-surface-canvas: oklch(.959 .013 86.8);\n  --bds-text-primary: oklch(.195 .01 67.2);\n  --bds-accent-primary: oklch(.401 .127 31.6);\n  --bds-accent-secondary: oklch(.368 .063 224.6);\n  --bds-accent-ok: oklch(.369 .07 164.8);\n}</code></pre>")
+    b.raw_trusted(bds_css_token_block("[data-bds-theme=\"ironbark\"]", [
+        ("surface-canvas", "oklch(.959 .013 86.8)"),
+        ("text-primary", "oklch(.195 .01 67.2)"),
+        ("accent-primary", "oklch(.401 .127 31.6)"),
+        ("accent-secondary", "oklch(.368 .063 224.6)"),
+        ("accent-ok", "oklch(.369 .07 164.8)"),
+    ]))
     b.close("div")
     b.open("div", [("id", "panel-json"), ("role", "tabpanel"), ("aria-labelledby", "tab-json"), ("hidden", "hidden")])
     b.raw_trusted("<pre class=\"bds-hub-code\"><code>{\n  \"id\": \"bordersquirrel-obsidian-aaa\",\n  \"licence\": \"MIT\",\n  \"themes\": [\"ironbark\", \"obsidian\"],\n  \"wcagAaaBodyMin\": 7.0,\n  \"wcagUiMin\": 4.5\n}</code></pre>")

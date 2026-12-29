@@ -61,6 +61,16 @@ fn jugular_css() -> str {
     out.push(".bds-jug-card{padding:1.25rem;border:1px solid var(--bds-border-ui);border-top:3px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card)}\n")
     out.push(".bds-jug-card--primary{border-top-color:var(--bds-accent-primary)}.bds-jug-card--secondary{border-top-color:var(--bds-accent-secondary)}.bds-jug-card--ok{border-top-color:var(--bds-accent-ok)}\n")
     out.push(".bds-jug-access{padding:clamp(1.25rem,3vw,2rem);border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem}\n")
+    out.push("#jugular-hero-stage{position:relative;border-color:color-mix(in oklch,var(--bds-border-ui) 65%,transparent);background:var(--bds-surface-canvas);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.55)}\n")
+    out.push("#jugular-hero-stage .bds-media-viewport{position:relative;background:var(--bds-surface-canvas)}\n")
+    out.push("#jugular-hero-stage .bds-media-viewport::after{content:\"\";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 76% 70% at 54% 48%,transparent 24%,color-mix(in oklch,var(--bds-ob-void) 78%,transparent) 100%),linear-gradient(180deg,color-mix(in oklch,var(--bds-ob-void) 24%,transparent) 0%,color-mix(in oklch,var(--bds-ob-void) 56%,transparent) 78%,transparent 100%)}\n")
+    out.push("#jugular-hero-stage .bds-media-el{filter:brightness(.62) contrast(1.16) saturate(.86)}\n")
+    out.push("#jugular-hero-stage[data-playing=\"true\"] .bds-media-el,[data-bds-theme=\"ironbark\"] #jugular-hero-stage .bds-media-el{filter:none}\n")
+    out.push("#jugular-hero-stage[data-playing=\"true\"] .bds-media-viewport::after,[data-bds-theme=\"ironbark\"] #jugular-hero-stage .bds-media-viewport::after{background:none}\n")
+    out.push("[data-bds-theme=\"ironbark\"] #jugular-hero-stage{border-color:var(--bds-border-ui);box-shadow:none}\n")
+    out.push("#jugular-hero-stage .bds-media-controls{padding:.75rem .95rem 1.05rem;row-gap:.65rem}\n")
+    out.push("#jugular-hero-stage .bds-media-hints{line-height:1.45}\n")
+    out.push("@media(max-width:40rem){.bds-hero{padding-bottom:3.5rem}#jugular-hero-stage{margin-bottom:.75rem}#jugular-hero-stage .bds-media-controls{padding:.85rem .95rem 1.35rem;gap:.65rem}}\n")
     out
 }
 
@@ -68,6 +78,7 @@ fn jugular_island_script() -> html.Js {
     let js = "(function(){"
     js.push("var tb=document.getElementById('bds-jug-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
     js.push(bds.sites.trust.bds_video_stage_js())
+    js.push("var jst=document.getElementById('jugular-hero-stage'),jv=document.getElementById('jugular-hero-video');if(jst&&jv){jv.addEventListener('play',function(){jst.setAttribute('data-playing','true');});jv.addEventListener('ended',function(){jst.removeAttribute('data-playing');});}")
     js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-jug-step]')),status=document.getElementById('jug-flow-status');")
     js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var panel=document.getElementById(t.getAttribute('aria-controls'));if(panel)panel.hidden=!on;});if(status)status.textContent='Selected stage: '+tab.textContent;};")
     js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var next=null;if(ev.key==='ArrowRight')next=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft')next=tabs[(i-1+tabs.length)%tabs.length];else if(ev.key==='Home')next=tabs[0];else if(ev.key==='End')next=tabs[tabs.length-1];if(next){ev.preventDefault();next.focus();activate(next);}});});")
