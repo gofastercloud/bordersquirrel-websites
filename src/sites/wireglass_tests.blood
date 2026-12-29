@@ -1,0 +1,75 @@
+/// Deterministic unit tests for the `wireglass.bordersquirrel.io` product site.
+namespace bds.sites.wireglass
+
+test "wireglass page includes AAA landmarks, en-AU lang, SEO tags, MIT JSON-LD, and Ironbark/Obsidian BDS" {
+    let html = render_wireglass_page().into_str()
+    assert(html.contains("<!DOCTYPE html>"))
+    assert(html.contains("<html lang=\"en-AU\">"))
+    assert(html.contains("Skip to main content"))
+    assert(html.contains("role=\"banner\""))
+    assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(html.contains("role=\"contentinfo\""))
+    assert(html.contains("rel=\"canonical\" href=\"https://wireglass.bordersquirrel.io/\""))
+    assert(html.contains("property=\"og:locale\" content=\"en_AU\""))
+    assert(html.contains("property=\"og:image\" content=\"https://wireglass.bordersquirrel.io/assets/hero/wireglass_poster.jpg\""))
+    assert(html.contains("name=\"twitter:card\" content=\"summary_large_image\""))
+    assert(html.contains("application/ld+json"))
+    assert(html.contains("https://github.com/gofastercloud/wireglass"))
+    assert(html.contains("https://opensource.org/license/mit"))
+    assert(html.contains("--bds-surface-canvas"))
+    assert(html.contains("data-bds-theme=\"obsidian\""))
+    assert(html.contains("data-bds-theme=\"ironbark\""))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
+}
+
+test "wireglass hero uses renamed studio plate, lazy Cutaway 24s video, and unboxed proof ledger" {
+    let body = render_wireglass_body().into_str()
+    assert(body.contains("data-zone=\"hero\""))
+    assert(body.contains("data-zone=\"proof\""))
+    assert(body.contains("Private packet forensics"))
+    assert(body.contains("Inspect private captures without uploading a byte."))
+    assert(body.contains("poster=\"./assets/hero/wireglass_poster.jpg\""))
+    assert(body.contains("https://cutaway.bordersquirrel.io/wireglass/launch-24s.webm"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/wireglass/launch-24s.mp4"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/wireglass/launch-24s.en-AU.vtt"))
+    assert(body.contains("preload=\"none\""))
+    assert(body.contains("srclang=\"en-AU\""))
+    assert(body.contains("0 bytes"))
+    assert(body.contains("Tab RAM"))
+    assert(!body.contains("//launch-s."))
+}
+
+test "wireglass includes interactive JA4 playground, docs flow, and Ironbark trust receipts" {
+    let html = render_wireglass_page().into_str()
+    assert(html.contains("id=\"filter-playground\""))
+    assert(html.contains("id=\"wg-filter-input\""))
+    assert(html.contains("id=\"wg-ja4-decode\""))
+    assert(html.contains("t13d1516h2_8daaf6152771_e5627efa2ab1"))
+    assert(html.contains("q13d0311h3_55b375c5d22e_4117e2a0290d"))
+    assert(html.contains("id=\"docs\""))
+    assert(html.contains("SSLKEYLOGFILE"))
+    assert(html.contains("127.0.0.1:11434"))
+    assert(html.contains("OLLAMA_ORIGINS"))
+    assert(html.contains("id=\"trust\""))
+    assert(html.contains("MIT open source"))
+    assert(html.contains("COEP: require-corp"))
+    assert(html.contains("Planned"))
+    assert(html.contains("Launch ready"))
+    assert(html.contains("summarise"))
+}
+
+test "wireglass omits legacy branding and helper counts match expectations" {
+    let html = render_wireglass_page().into_str()
+    assert(!html.contains("WASMShark"))
+    assert(!html.contains("wasmshark"))
+    assert(!html.contains("blood.demo"))
+    assert(!html.contains("demo.bordersquirrel.io"))
+    assert(!html.contains("bsq"))
+    assert(!html.contains("revolutionar"))
+    assert(!html.contains("seamless"))
+    assert(wireglass_url() == "https://wireglass.bordersquirrel.io/")
+    assert(wireglass_repo_url() == "https://github.com/gofastercloud/wireglass")
+    assert(wireglass_nav_links().len() == 4u64)
+    assert(wireglass_trust_receipts().len() == 7u64)
+    assert(wireglass_status_rows().len() == 6u64)
+}

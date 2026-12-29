@@ -1,0 +1,77 @@
+/// Deterministic unit tests for the `cutaway.bordersquirrel.io` studio site.
+namespace bds.sites.cutaway
+
+test "cutaway page includes AAA landmarks, en-AU lang, SEO tags, MIT JSON-LD, and Ironbark/Obsidian BDS" {
+    let html = render_cutaway_page().into_str()
+    assert(html.contains("<!DOCTYPE html>"))
+    assert(html.contains("<html lang=\"en-AU\">"))
+    assert(html.contains("Skip to main content"))
+    assert(html.contains("role=\"banner\""))
+    assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(html.contains("role=\"contentinfo\""))
+    assert(html.contains("rel=\"canonical\" href=\"https://cutaway.bordersquirrel.io/\""))
+    assert(html.contains("property=\"og:locale\" content=\"en_AU\""))
+    assert(html.contains("property=\"og:image\" content=\"https://cutaway.bordersquirrel.io/assets/hero/cutaway_hero.jpg\""))
+    assert(html.contains("name=\"twitter:card\" content=\"summary_large_image\""))
+    assert(html.contains("application/ld+json"))
+    assert(html.contains("https://github.com/gofastercloud/cutaway"))
+    assert(html.contains("https://opensource.org/license/mit"))
+    assert(html.contains("--bds-surface-canvas"))
+    assert(html.contains("data-bds-theme=\"obsidian\""))
+    assert(html.contains("data-bds-theme=\"ironbark\""))
+    assert(html.contains("@media (prefers-reduced-motion: reduce)"))
+}
+
+test "cutaway hero uses renamed studio plate and mounts all three captioned launch films without BUG-07" {
+    let body = render_cutaway_body().into_str()
+    assert(body.contains("data-zone=\"hero\""))
+    assert(body.contains("data-zone=\"proof\""))
+    assert(body.contains("Scripted demo studio"))
+    assert(body.contains("Script product demos that verify cleanly before launch."))
+    assert(body.contains("src=\"./assets/hero/cutaway_hero.jpg\""))
+    assert(body.contains("loading=\"eager\""))
+    assert(body.contains("fetchpriority=\"high\""))
+    assert(body.contains("https://cutaway.bordersquirrel.io/jugular/launch-30s.webm"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/telltale/launch-20s.webm"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/wireglass/launch-24s.webm"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/jugular/launch-30s.en-AU.vtt"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/telltale/launch-20s.en-AU.vtt"))
+    assert(body.contains("https://cutaway.bordersquirrel.io/wireglass/launch-24s.en-AU.vtt"))
+    assert(body.contains("./assets/hero/jugular_poster.jpg"))
+    assert(body.contains("./assets/hero/telltale_poster.jpg"))
+    assert(body.contains("./assets/hero/wireglass_poster.jpg"))
+    assert(body.contains("Proprietary early access"))
+    assert(!body.contains("//launch-s."))
+}
+
+test "cutaway includes docs workflow and Ironbark trust receipts with planned desktop capture" {
+    let html = render_cutaway_page().into_str()
+    assert(html.contains("id=\"docs\""))
+    assert(html.contains("Two-stage fast authoring and visual QA"))
+    assert(html.contains("Shared asset contract"))
+    assert(html.contains("id=\"trust\""))
+    assert(html.contains("CORP: cross-origin"))
+    assert(html.contains("MIT open source"))
+    assert(html.contains("Launch ready"))
+    assert(html.contains("Planned"))
+    assert(html.contains("Native desktop live-session capture engine"))
+}
+
+test "cutaway omits legacy branding and helper counts match expectations" {
+    let html = render_cutaway_page().into_str()
+    assert(!html.contains("WASMShark"))
+    assert(!html.contains("wasmshark"))
+    assert(!html.contains("Pacemaker"))
+    assert(!html.contains("pacemaker"))
+    assert(!html.contains("blood.demo"))
+    assert(!html.contains("demo.bordersquirrel.io"))
+    assert(!html.contains("bsq"))
+    assert(!html.contains("revolutionar"))
+    assert(!html.contains("seamless"))
+    assert(cutaway_url() == "https://cutaway.bordersquirrel.io/")
+    assert(cutaway_repo_url() == "https://github.com/gofastercloud/cutaway")
+    assert(cutaway_nav_links().len() == 4u64)
+    assert(cutaway_launch_films().len() == 3u64)
+    assert(cutaway_trust_receipts().len() == 7u64)
+    assert(cutaway_status_rows().len() == 6u64)
+}
