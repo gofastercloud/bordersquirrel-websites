@@ -265,7 +265,13 @@ pub fn render_jugular_page() -> html.Html {
         og_description: "Jugular by Bordersquirrel is a proprietary private-beta autonomous software factory with scoped task boundaries, independent review, and fail-closed checks.",
         twitter_title: "Jugular by Bordersquirrel: Autonomous Software Factory",
         twitter_description: "Delegate coding tasks through independent review, capped retries, and fail-closed quality gates.",
-        json_ld: "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Jugular by Bordersquirrel\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://jugular.bordersquirrel.io/\",\"description\":\"Proprietary private-beta autonomous software factory with scoped task boundaries, two-cycle independent review, and fail-closed checks.\"}",
+        json_ld: bds.sites.trust.build_software_app_json_ld(bds.sites.trust.JsonLdApp {
+            app_name: "Jugular by Bordersquirrel",
+            app_category: "DeveloperApplication",
+            repo_url: "",
+            url: "https://jugular.bordersquirrel.io/",
+            app_description: "Proprietary private-beta autonomous software factory with scoped task boundaries, two-cycle independent review, and fail-closed checks.",
+        }),
     }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])

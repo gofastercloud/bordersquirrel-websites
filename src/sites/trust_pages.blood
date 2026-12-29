@@ -22,10 +22,13 @@ pub fn bds_base_css() -> str {
     out.push("[data-bds-theme=\"ironbark\"]{color-scheme:light;--bds-surface-canvas:var(--bds-ib-paper);--bds-surface-card:var(--bds-ib-card);--bds-surface-elevated:var(--bds-ib-elev);--bds-border-subtle:var(--bds-ib-line);--bds-border-ui:var(--bds-ib-ui);--bds-text-primary:var(--bds-ib-ink);--bds-text-secondary:var(--bds-ib-ink2);--bds-text-muted:var(--bds-ib-muted);--bds-accent-primary:var(--bds-ib-rust);--bds-accent-text:var(--bds-ib-rust-t);--bds-accent-secondary:var(--bds-ib-harbour);--bds-accent-ok:var(--bds-ib-euc);--bds-focus-color:var(--bds-ib-harbour)}\n")
     out.push("*,*::before,*::after{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;overflow-x:clip;background:var(--bds-surface-canvas);color:var(--bds-text-primary);font-family:var(--bds-font-sans);line-height:1.6}img,video,svg{max-width:100%;height:auto}:focus-visible{outline:none;box-shadow:var(--bds-focus-ring)}\n")
     out.push(".bds-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.bds-skip{position:fixed;top:.75rem;left:.75rem;z-index:90;transform:translateY(-200%);padding:.6rem 1rem;border-radius:var(--bds-radius-sm);background:var(--bds-surface-elevated);color:var(--bds-text-primary);border:2px solid var(--bds-focus-color);font-family:var(--bds-font-mono);font-size:.8125rem;text-decoration:none}.bds-skip:focus-visible{transform:translateY(0);box-shadow:var(--bds-focus-ring)}\n")
-    out.push(".bds-container{width:100%;max-width:var(--bds-container-max);min-width:0;margin-inline:auto;padding-inline:var(--bds-gutter)}.bds-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--bds-border-subtle);background:color-mix(in oklch,var(--bds-surface-canvas) 92%,transparent);backdrop-filter:blur(12px)}.bds-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:3.75rem;flex-wrap:wrap;padding-block:.35rem}\n")
-    out.push(".bds-brand{display:inline-flex;align-items:center;gap:.5rem;color:var(--bds-text-primary);text-decoration:none;font-family:var(--bds-font-display);font-weight:700;white-space:nowrap}.bds-monogram{width:1.5rem;height:1.5rem;color:var(--bds-accent-text);flex-shrink:0}.bds-nav-list,.bds-switcher{display:flex;align-items:center;gap:.35rem;list-style:none;margin:0;padding:0;flex-wrap:wrap}\n")
-    out.push(".bds-nav-link,.bds-pill{color:var(--bds-text-secondary);text-decoration:none;font-size:.875rem;padding:.3rem .55rem;border-radius:var(--bds-radius-xs);white-space:nowrap;transition:color var(--bds-motion-snappy),background-color var(--bds-motion-snappy)}.bds-pill{font-family:var(--bds-font-mono);font-size:.75rem;border:1px solid var(--bds-border-subtle);border-radius:var(--bds-radius-pill);background:var(--bds-surface-card)}.bds-nav-link:hover,.bds-pill:hover,.bds-pill[aria-current=\"page\"]{color:var(--bds-text-primary);background:var(--bds-surface-elevated);border-color:var(--bds-accent-secondary)}\n")
-    out.push(".bds-theme-btn,.bds-chip-btn{padding:.3rem .7rem;border-radius:var(--bds-radius-pill);border:1px solid var(--bds-border-ui);background:var(--bds-surface-card);color:var(--bds-text-primary);font-family:var(--bds-font-mono);font-size:.75rem;cursor:pointer}.bds-chip-btn[aria-pressed=\"true\"],.bds-chip-btn[aria-selected=\"true\"]{background:var(--bds-accent-primary);border-color:var(--bds-accent-primary);color:#FAF7F0}\n")
+    out.push(".bds-container{width:100%;max-width:var(--bds-container-max);min-width:0;margin-inline:auto;padding-inline:var(--bds-gutter)}.bds-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--bds-border-subtle);background:color-mix(in oklch,var(--bds-surface-canvas) 92%,transparent);backdrop-filter:blur(12px)}.bds-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:.45rem .55rem;min-height:3.75rem;flex-wrap:wrap;padding-block:.35rem;min-width:0;max-width:100%}.bds-nav-bar>*{min-width:0;max-width:100%}\n")
+    out.push(".bds-brand{display:inline-flex;align-items:center;gap:.45rem;min-width:0;color:var(--bds-text-primary);text-decoration:none;font-family:var(--bds-font-display);font-size:.95rem;font-weight:700;white-space:nowrap}.bds-monogram{width:1.5rem;height:1.5rem;color:var(--bds-accent-text);flex-shrink:0}.bds-nav-list,.bds-switcher{display:flex;align-items:center;gap:.25rem;min-width:0;max-width:100%;list-style:none;margin:0;padding:0;flex-wrap:wrap}\n")
+    out.push(".bds-nav-link,.bds-pill{color:var(--bds-text-secondary);text-decoration:none;font-size:.84rem;padding:.26rem .42rem;border-radius:var(--bds-radius-xs);white-space:nowrap;transition:color var(--bds-motion-snappy),background-color var(--bds-motion-snappy)}.bds-pill{font-family:var(--bds-font-mono);font-size:.72rem;padding:.24rem .46rem;border:1px solid var(--bds-border-subtle);border-radius:var(--bds-radius-pill);background:var(--bds-surface-card)}.bds-nav-link:hover,.bds-pill:hover,.bds-pill[aria-current=\"page\"]{color:var(--bds-text-primary);background:var(--bds-surface-elevated);border-color:var(--bds-accent-secondary)}\n")
+    out.push(".bds-theme-btn,.bds-chip-btn{padding:.26rem .58rem;border-radius:var(--bds-radius-pill);border:1px solid var(--bds-border-ui);background:var(--bds-surface-card);color:var(--bds-text-primary);font-family:var(--bds-font-mono);font-size:.72rem;white-space:nowrap;flex-shrink:0;cursor:pointer}.bds-chip-btn[aria-pressed=\"true\"],.bds-chip-btn[aria-selected=\"true\"]{background:var(--bds-accent-primary);border-color:var(--bds-accent-primary);color:#FAF7F0}\n")
+    out.push("@media(min-width:72rem){.bds-header .bds-nav-bar{flex-wrap:nowrap;gap:.55rem}.bds-header .bds-nav-list,.bds-header .bds-switcher{flex-wrap:nowrap;flex-shrink:0}}\n")
+    out.push("@media(max-width:71.99rem) and (min-width:48.01rem){.bds-header .bds-nav-bar{row-gap:.45rem;padding-block:.5rem}.bds-header .bds-switcher{flex:1 1 100%;justify-content:flex-start}}\n")
+    out.push("@media(max-width:48rem){.bds-header .bds-nav-bar{row-gap:.45rem;padding-block:.5rem}.bds-header .bds-brand{flex:1 1 auto;white-space:normal;overflow-wrap:break-word}.bds-header .bds-theme-btn{order:0}.bds-header #primary-nav{order:1;width:100%}.bds-header .bds-switcher{order:2;width:100%;overflow:visible}.bds-header .bds-nav-list,.bds-header .bds-switcher{width:100%;flex-wrap:wrap;gap:.25rem .3rem}.bds-header .bds-nav-link{font-size:.8125rem;padding:.26rem .42rem}.bds-header .bds-pill{font-size:.7rem;padding:.22rem .44rem;max-width:100%}}\n")
     out.push(".bds-eyebrow{margin:0 0 .65rem;font-family:var(--bds-font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--bds-accent-secondary)}.bds-display{margin:0;font-family:var(--bds-font-display);font-size:clamp(1.85rem,3.6vw,3.05rem);line-height:1.08;letter-spacing:-.03em;max-width:19ch;text-wrap:balance}.bds-subtitle{margin:1rem 0 1.4rem;color:var(--bds-text-secondary);font-size:clamp(1rem,1.25vw,1.15rem);max-width:56ch}\n")
     out.push(".bds-cta-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.bds-btn{display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.15rem;border-radius:var(--bds-radius-sm);border:1px solid var(--bds-border-ui);background:var(--bds-surface-elevated);color:var(--bds-text-primary);font-weight:600;font-size:.9375rem;text-decoration:none;cursor:pointer}.bds-btn--primary{background:var(--bds-accent-primary);border-color:var(--bds-accent-primary);color:#FAF7F0}\n")
     out.push(".bds-quiet-links{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;font-family:var(--bds-font-mono);font-size:.8125rem}.bds-quiet-links a{color:var(--bds-accent-secondary);text-decoration:underline;text-underline-offset:.2rem}.bds-hero{padding-block:var(--bds-section-y) 2.25rem;border-bottom:1px solid var(--bds-border-subtle);background:radial-gradient(ellipse 68% 54% at 78% 18%,color-mix(in oklch,var(--bds-accent-secondary) 14%,transparent),transparent 68%),radial-gradient(ellipse 52% 46% at 16% 18%,color-mix(in oklch,var(--bds-accent-primary) 14%,transparent),transparent 72%),var(--bds-surface-canvas)}\n")
@@ -177,6 +180,48 @@ pub fn render_trust_tables(
     b.finish()
 }
 
+/// Input fields for a Schema.org `SoftwareApplication` JSON-LD payload.
+pub struct JsonLdApp {
+    pub app_name: str
+    pub app_category: str
+    pub repo_url: str
+    pub url: str
+    pub app_description: str
+}
+
+/// Encodes a JSON string literal safe for embedding inside a `<script type="application/ld+json">` tag.
+pub fn encode_json_ld_string(value: str) -> str {
+    std.json.encode(value)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u{2028}", "\\u2028")
+        .replace("\u{2029}", "\\u2029")
+}
+
+/// Neutralises script-tag breakout sequences inside a pre-encoded JSON-LD payload.
+pub fn escape_json_ld_script(raw_json: str) -> str {
+    raw_json
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u{2028}", "\\u2028")
+        .replace("\u{2029}", "\\u2029")
+}
+
+/// Builds a script-safe Schema.org `SoftwareApplication` JSON-LD payload with every string field escaped.
+pub fn build_software_app_json_ld(app: JsonLdApp) -> str {
+    let out = "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\""
+    out.push(",\"name\":${encode_json_ld_string(app.app_name)}")
+    out.push(",\"applicationCategory\":${encode_json_ld_string(app.app_category)}")
+    out.push(",\"operatingSystem\":\"macOS, Linux\"")
+    if !app.repo_url.is_empty() {
+        out.push(",\"codeRepository\":${encode_json_ld_string(app.repo_url)}")
+    }
+    out.push(",\"url\":${encode_json_ld_string(app.url)}")
+    out.push(",\"description\":${encode_json_ld_string(app.app_description)}}")
+    out
+}
+
 /// Shared Open Graph, Twitter Card, analytics opt-out, and optional JSON-LD metadata.
 pub struct SeoHead {
     pub url: str
@@ -204,7 +249,7 @@ pub fn render_bds_seo_head(meta: SeoHead) -> html.Html {
     b.void_element("meta", [("name", "twitter:description"), ("content", meta.twitter_description.clone())])
     b.void_element("meta", [("name", "twitter:image"), ("content", meta.image_url.clone())])
     if !meta.json_ld.is_empty() {
-        b.raw_trusted("<script type=\"application/ld+json\">${meta.json_ld}</script>\n")
+        b.raw_trusted("<script type=\"application/ld+json\">${escape_json_ld_script(meta.json_ld)}</script>\n")
     }
     b.finish()
 }

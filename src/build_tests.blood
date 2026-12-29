@@ -388,3 +388,66 @@ test "build_all_sites fails closed when an expected WOFF2 font is missing" {
         }
     }
 }
+
+test "render_bds_seo_head escapes hostile JSON-LD fields and prevents script breakout" {
+    let payload = bds.sites.trust.build_software_app_json_ld(bds.sites.trust.JsonLdApp {
+        app_name: "App</script><script>alert(1)</script>\"\\",
+        app_category: "Dev</SCRIPT>\n&Cat",
+        repo_url: "https://example.com/?a=1&b=2\"><script>",
+        url: "https://example.com/<tag>\u{2028}\u{2029}",
+        app_description: "Line1\nLine2\t\"quoted\"</script><!--xss-->",
+    })
+    let head = bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: "https://example.com/",
+        image_url: "https://example.com/poster.jpg",
+        og_title: "Safe Title",
+        og_description: "Safe Desc",
+        twitter_title: "Safe Title",
+        twitter_description: "Safe Desc",
+        json_ld: payload,
+    }).into_str()
+    assert(head.contains("<script type=\"application/ld+json\">"))
+    assert(!head.contains("</script><script>"))
+    assert(!head.contains("</SCRIPT>"))
+    assert(!head.contains("<!--xss-->"))
+    assert(head.contains("\\u003c/script\\u003e"))
+    assert(head.contains("\\u003c/SCRIPT\\u003e"))
+    assert(head.contains("\\u0026"))
+    assert(head.contains("\\u2028"))
+    assert(head.contains("\\u2029"))
+
+    // Raw pre-built JSON-LD passed straight into render_bds_seo_head must also be neutralised.
+    let raw_head = bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: "https://example.com/",
+        image_url: "https://example.com/poster.jpg",
+        og_title: "T",
+        og_description: "D",
+        twitter_title: "T",
+        twitter_description: "D",
+        json_ld: "{\"name\":\"boom</script><script>alert(2)</script>\"}",
+    }).into_str()
+    assert(!raw_head.contains("</script><script>alert(2)"))
+    assert(raw_head.contains("\\u003c/script\\u003e\\u003cscript\\u003ealert(2)\\u003c/script\\u003e"))
+}
+
+test "mobile 390px nav wrapping, desktop jugular single-row layout, and neutral site isolation" {
+    let base_css = bds.sites.trust.bds_base_css()
+    assert(base_css.contains("@media(min-width:72rem){.bds-header .bds-nav-bar{flex-wrap:nowrap;gap:.55rem}"))
+    assert(base_css.contains("@media(max-width:48rem){.bds-header .bds-nav-bar{row-gap:.45rem;padding-block:.5rem}"))
+    assert(base_css.contains(".bds-header .bds-switcher{order:2;width:100%;overflow:visible}"))
+
+    let polish_css = bsq.design.render_polish_css()
+    assert(polish_css.contains("flex-wrap: wrap; overflow-x: visible; row-gap: 0.35rem; padding-right: 0; mask-image: none; -webkit-mask-image: none;"))
+    assert(polish_css.contains(".bds-header .bds-switcher-sep { display: none; }"))
+
+    let full_css = bsq.design.render_stylesheet()
+    assert(full_css.contains("--bds-surface-canvas: var(--bds-surface-void);"))
+    assert(full_css.contains("--bds-surface-canvas: var(--bds-ib-surface-paper);"))
+
+    let sl = bds.sites.sightline.render_sightline_page().into_str()
+    let bp = bds.sites.bloodpool.render_bloodpool_page().into_str()
+    assert(!sl.contains("jugular"))
+    assert(!sl.contains("Jugular"))
+    assert(!bp.contains("jugular"))
+    assert(!bp.contains("Jugular"))
+}
