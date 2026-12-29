@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for bloodpool.bordersquirrel.io
+{
+  "name": "bordersquirrel-bloodpool",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/bloodpool",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "bloodpool.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}

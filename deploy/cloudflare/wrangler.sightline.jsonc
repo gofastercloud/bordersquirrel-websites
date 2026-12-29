@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration (Free Tier) for sightline.bordersquirrel.io
+{
+  "name": "bordersquirrel-sightline",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/sightline",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "sightline.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}
