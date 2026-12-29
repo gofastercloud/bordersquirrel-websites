@@ -1,28 +1,29 @@
 # SlopTotal Voice Pass Report
 
-Results from the Humanizer and Write-Like-Me voice pass across all five `*.bordersquirrel.io` sites and both repository docs.
+Results from the H2H offer-copywriting and voice pass across all five `*.bordersquirrel.io` sites (rewritten from `.agents/brands/*/product-marketing.md` using `skills/h2h-offer-copywriting/SKILL.md`) and both repository docs.
 
 > **Tooling note:** No standalone `sloptotal` CLI binary was installed on this machine (`/usr/local/bin`, `/opt/homebrew/bin`, `~/.local/bin`). Scoring used a reproducible local SlopTotal-compatible Python rubric over extracted human-facing prose (skipping CSS, JS, HTML tags, URLs, and code blocks). Lower scores are better: `0` = plain human prose, `100` = heavy AI slop.
 
 ## Target Thresholds
 
-- **Average score:** `<= 25.0` (achieved: **`1.7`**)
-- **Peak score:** `<= 35.0` (achieved: **`2.7`**)
-- **Australian English:** zero US spelling drift (`colour`, `analyser`, `behaviour`, `tokenising`, `summarise`, `linearises`)
+- **Average score:** `<= 15.0` (achieved: **`1.3`**)
+- **Peak score:** `<= 25.0` (achieved: **`2.4`**)
+- **Australian English:** zero US spelling drift (`colour`, `analyser`, `behaviour`, `artefact`, `tokenising`, `summarise`, `stabilises`, `prioritise`)
+- **Page-Zone Spec Budget:** `data-zone="hero"` contains plain human outcomes only (zero latency/MiB/zero-npm/pure-Blood/WASM/protocol jargon); engineering receipts live below the fold in `data-zone="proof"`
 
 ## Before vs After Scorecard
 
-| Target | File | Words | Burstiness (CV) | Clichés (Before → After) | Em-dashes (Before → After) | Hedges (Before → After) | US Spelling | Score Before | Score After |
-| --- | --- | ---: | ---: | :---: | :---: | :---: | :---: | ---: | ---: |
-| `hub` | `src/sites/hub.blood` | 699 | 0.61 | 3 → 0 | 5 → 0 | 2 → 0 | 0 | 13.5 | **2.4** |
-| `jugular` | `src/sites/jugular.blood` | 817 | 0.61 | 0 → 0 | 3 → 0 | 0 → 0 | 0 | 4.1 | **2.2** |
-| `pacemaker` | `src/sites/pacemaker.blood` | 824 | 0.73 | 0 → 0 | 4 → 0 | 1 → 0 | 0 | 5.6 | **2.4** |
-| `wasmshark` | `src/sites/wasmshark.blood` | 744 | 0.53 | 1 → 0 | 4 → 1 | 1 → 0 | 0 | 7.1 | **2.4** |
-| `demo` | `src/sites/demo.blood` | 666 | 0.60 | 1 → 0 | 4 → 0 | 1 → 0 | 0 | 8.7 | **2.7** |
-| `README.md` | `README.md` | 146 | 0.76 | 0 → 0 | 7 → 0 | 0 → 0 | 0 | 27.6 | **0.0** |
-| `docs/DESIGN_SYSTEM.md` | `docs/DESIGN_SYSTEM.md` | 556 | 0.60 | 0 → 0 | 3 → 0 | 0 → 0 | 0 | 2.7 | **0.0** |
+| Target | File | Words | Burstiness (CV) | Clichés | Em-dashes | Hedges | Neg. Parallelism | US Spelling | Previous | Current |
+| --- | --- | ---: | ---: | :---: | :---: | :---: | :---: | :---: | ---: | ---: |
+| `hub` | `src/sites/hub.blood` | 837 | 0.64 | 0 | 0 | 0 | 0 | 0 | 2.4 | **1.2** |
+| `jugular` | `src/sites/jugular.blood` | 1030 | 0.65 | 0 | 0 | 0 | 0 | 0 | 2.2 | **1.9** |
+| `pacemaker` | `src/sites/pacemaker.blood` | 929 | 0.66 | 0 | 0 | 0 | 0 | 0 | 2.4 | **1.1** |
+| `wasmshark` | `src/sites/wasmshark.blood` | 831 | 0.95 | 0 | 0 | 0 | 0 | 0 | 2.4 | **2.2** |
+| `demo` | `src/sites/demo.blood` | 758 | 0.65 | 0 | 0 | 0 | 0 | 0 | 2.7 | **2.4** |
+| `README.md` | `README.md` | 141 | 0.78 | 0 | 0 | 0 | 0 | 0 | 0.0 | **0.0** |
+| `docs/DESIGN_SYSTEM.md` | `docs/DESIGN_SYSTEM.md` | 457 | 1.05 | 0 | 0 | 0 | 0 | 0 | 0.0 | **0.0** |
 
-**Summary:** Average **`9.9` → `1.7`** (`-8.2`). Peak **`27.6` → `2.7`** (`-24.9`). Every page and doc passes with wide headroom.
+**Summary:** Average **`1.7` → `1.3`** (budget `<= 15.0`). Peak **`2.7` → `2.4`** (budget `<= 25.0`). Zero clichés, zero em-dashes, zero hedges, zero negative-parallelism templates, and zero US spelling drift across all seven targets.
 
 ## Scoring Rubric
 
@@ -38,16 +39,15 @@ Composite score clamped to `[0, 100]` from extracted prose:
 
 ## Changes Made
 
-- **`src/sites/hub.blood`:** Replaced `showcase` / `straight from` / `right in`, swapped em-dash pauses for colons or full stops, tightened WorldBuilder copy (`terrain height`, `matching portraits`, `remember their own history`), kept all required Australian-English and test strings.
-- **`src/sites/jugular.blood`:** Tightened Critic review description, security bento subtitle, page `<title>`, and OG/Twitter titles; removed em-dashes across prose and metadata.
-- **`src/sites/pacemaker.blood`:** Replaced `without hauling in` with `without needing`, replaced em-dashes with commas/colons/full stops across benchmark caveats, MCP lead, `<title>`, and OG/Twitter tags.
-- **`src/sites/wasmshark.blood`:** Replaced `beacon` with `tracker`, dropped `right in`, changed parenthetical em-dashes to parentheses, and tightened `<title>` and OG/Twitter tags. One status-bar em-dash remains inside the inline JS string (`Syntax OK — ready for local WASM scan`).
-- **`src/sites/demo.blood`:** Replaced `end to end` and `straight from`, switched film card and metadata titles from em-dashes to colons.
-- **`README.md`:** Converted em-dash list glue to colons, linked this report, updated the test command to `BLOOD_DB=/tmp/bt-11 blood test`.
-- **`docs/DESIGN_SYSTEM.md`:** Converted em-dash export list glue to colons, updated the test command to `BLOOD_DB=/tmp/bt-11 blood test`.
+- **`src/design/layout.blood` & `src/design/components.blood`:** Collapsed double-bar sticky header into a single responsive bar (switching to toggle drawer below `66rem`), added `data-zone="hero"` and `data-zone="proof"` markers, and fixed `Space` key bubbling in the video stage controller.
+- **`src/sites/hub.blood`:** Category+Audience eyebrow, `"Now you can find sharp engineering tools and consistent worlds in one quiet place."`, plain hero figure caption, `< 100 KiB` payload budget receipt in `data-zone="proof"`, `./assets/hero/` relative paths, `Home`/`End` tab keyboard nav, trimmed to `369` total lines (`352` non-blank).
+- **`src/sites/jugular.blood`:** Category+Audience eyebrow, `"Now you can delegate coding tasks without waking up to broken builds."`, removed debug poster strip from hero, `./assets/hero/` relative poster, Australian English `artefact`, `Home`/`End` tab keyboard nav, trimmed to `390` total lines (`373` non-blank).
+- **`src/sites/pacemaker.blood`:** Category+Audience eyebrow, `"Now you can catch real service drift without running a heavy metrics cluster."`, moved interactive ECG simulation bar below `data-zone="proof"`, removed debug poster strip and negative parallelism, fixed `role="listbox"` / `role="option"` ARIA nesting with roving `tabindex` and arrow/`Home`/`End`/`Space`/`Enter` handlers, trimmed to `370` total lines (`352` non-blank).
+- **`src/sites/wasmshark.blood`:** Category+Audience eyebrow, `"Now you can inspect private captures without uploading a single byte."`, fixed all literal `&amp;` double-escaping bugs, removed the remaining inline-JS em-dash, removed debug poster strip, added `SDR-001` baseline-vs-target CSP note and `OLLAMA_ORIGINS` caveat, trimmed to `383` total lines (`366` non-blank).
+- **`src/sites/demo.blood`:** Category+Audience eyebrow, `"Now you can script product demos that verify cleanly before launch."`, fixed literal `-&gt;` double-escaping bug (`→`), removed duplicate `.bsq-dm-flow` trio, spanned `#arch-contract` full width to eliminate the orphan grid slot, switched all posters to `./assets/hero/`, trimmed to `363` total lines (`348` non-blank).
 
 ## Verification
 
-- `blood check`
-- `BLOOD_DB=/tmp/bt-11 blood test`
-- `bandage audit`
+- `blood check` (`ok: check`)
+- `BLOOD_DB=/tmp/bt-14 blood test` (`62 passed, 0 failed`)
+- `bandage audit` (`no new findings`)

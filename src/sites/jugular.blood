@@ -1,11 +1,4 @@
-/// `jugular.bordersquirrel.io` product site in pure Blood 0.0.25.
-///
-/// Pre-renders semantic, WCAG AAA HTML/CSS using the shared BorderSquirrel Design System
-/// (`bsq.design`), film-noir arterial-vein hero with a lazy `blood.demo`/`bloodshot` 30-second
-/// launch video stage, an interactive 2-Cycle Builder <-> Critic -> CTO Tie-Breaker flow
-/// explorer, Security/SoD/Isolation deep-dive (Seatbelt/Landlock, Ed25519 warrants,
-/// `MediaAssetWarrant`, zero hand-cranking), a FactoryOps vs PMOps envelope visual, and
-/// complete SEO/Open Graph/JSON-LD metadata.
+/// `jugular.bordersquirrel.io` product site in Blood 0.0.25.
 namespace bsq.sites.jugular
 
 /// Canonical URL for the Jugular product site.
@@ -17,14 +10,13 @@ pub fn jugular_url() -> str {
 pub fn jugular_nav_links() -> Vec<bsq.design.NavLink> {
     [
         bsq.design.NavLink { label: "Review Loop", href: "#review-loop", is_current: false },
-        bsq.design.NavLink { label: "Security & SoD", href: "#security-isolation", is_current: false },
+        bsq.design.NavLink { label: "Security", href: "#security-isolation", is_current: false },
         bsq.design.NavLink { label: "Envelopes", href: "#ops-envelopes", is_current: false },
         bsq.design.NavLink { label: "Get Started", href: "#get-started", is_current: false },
-        bsq.design.NavLink { label: "bordersquirrel.io", href: "https://bordersquirrel.io/", is_current: false },
     ]
 }
 
-/// Returns the quantitative gates shown beneath the Jugular hero.
+/// Returns Zone B quantitative gates shown beneath the Jugular hero.
 pub fn jugular_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
     [
         bsq.design.BenchmarkMetric {
@@ -33,7 +25,7 @@ pub fn jugular_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "cycles",
             percent: 100u64,
             accent: .Crimson,
-            note: "Builder <-> Critic rounds before CTO Tie-Breaker",
+            note: "Builder and Critic rounds before CTO Tie-Breaker",
         },
         bsq.design.BenchmarkMetric {
             label: "OS isolation",
@@ -41,7 +33,7 @@ pub fn jugular_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "enforced",
             percent: 98u64,
             accent: .Cyan,
-            note: "Seatbelt on macOS, Landlock on Linux",
+            note: "Seatbelt on macOS and Landlock on Linux; writes pinned to worktree",
         },
         bsq.design.BenchmarkMetric {
             label: "Warrant signing",
@@ -49,7 +41,7 @@ pub fn jugular_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "scoped",
             percent: 96u64,
             accent: .Pacing,
-            note: "Signed capability grants, including MediaAssetWarrant",
+            note: "Short-lived grants plus MediaAssetWarrant provenance checks",
         },
         bsq.design.BenchmarkMetric {
             label: "Hand-cranking",
@@ -57,12 +49,12 @@ pub fn jugular_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "overrides",
             percent: 100u64,
             accent: .Neutral,
-            note: "Red gates stay closed until code passes",
+            note: "Red gates stay shut until blood check, blood test, and bandage audit pass",
         },
     ]
 }
 
-/// Returns the Security, SoD, and Isolation bento cards.
+/// Returns the Security, Separation of Duties, and Isolation bento cards.
 pub fn jugular_security_cards() -> Vec<bsq.design.BentoCardSpec> {
     [
         bsq.design.BentoCardSpec {
@@ -74,7 +66,7 @@ pub fn jugular_security_cards() -> Vec<bsq.design.BentoCardSpec> {
             accent: .Cyan,
             href: "#sod-matrix",
             cta_label: "Inspect SoD matrix",
-            metric_label: "No ambient host writes · Per-task worktree",
+            metric_label: "Per-task worktree · Kernel enforced",
         },
         bsq.design.BentoCardSpec {
             id: "sec-ed25519",
@@ -102,21 +94,18 @@ pub fn jugular_security_cards() -> Vec<bsq.design.BentoCardSpec> {
             id: "sec-no-crank",
             kicker: "Separation of Duties",
             title: "Zero hand-cranking",
-            description: "The worker that writes a patch cannot approve it, waive a failing test, or bump its own complexity budget. No shell aliases that silence lint errors and no midnight force-push to dodge a red gate.",
+            description: "The worker that writes a patch cannot approve it, waive a failing test, or bump its own complexity budget. Red gates stay closed until code clears pure Blood 0.0.25 checks (<= 600 non-blank LOC, <= 25 cognitive complexity).",
             span: .Wide,
             accent: .Crimson,
             href: "#review-loop",
             cta_label: "Walk the 2-cycle loop",
-            metric_label: "Author != Critic != Tie-Breaker",
+            metric_label: "Separate author, critic, and tie-breaker",
         },
     ]
 }
 
 fn render_jugular_css() -> str {
     let out = ".bsq-jug-hero-shell { position: relative; isolation: isolate; overflow: clip; background: radial-gradient(ellipse 68% 55% at 18% 12%, color-mix(in oklch, var(--bsq-crimson-core) 18%, transparent), transparent 68%), radial-gradient(ellipse 52% 45% at 88% 22%, color-mix(in oklch, var(--bsq-cyan-core) 10%, transparent), transparent 72%), linear-gradient(180deg, var(--bsq-surface-void) 0%, var(--bsq-surface-base) 100%); border-bottom: 1px solid var(--bsq-border-subtle); }\n"
-    out.push(".bsq-jug-hero-shell::before { content: \"\"; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(112deg, transparent 0%, transparent 46%, color-mix(in oklch, var(--bsq-crimson-ui) 20%, transparent) 46.5%, transparent 47.4%), linear-gradient(64deg, transparent 0%, transparent 62%, color-mix(in oklch, var(--bsq-crimson-core) 14%, transparent) 62.5%, transparent 63.3%); opacity: 0.72; }\n")
-    out.push(".bsq-jug-demo-note { width: 100%; max-width: var(--bsq-container-max); margin-inline: auto; padding: 0 var(--bsq-gutter) var(--bsq-space-6); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bsq-space-3); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); color: var(--bsq-text-secondary); }\n")
-    out.push(".bsq-jug-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem; border-radius: var(--bsq-radius-pill); border: 1px solid var(--bsq-crimson-ui); background: var(--bsq-surface-card); color: var(--bsq-text-primary); }\n")
     out.push(".bsq-jug-section { padding-block: var(--bsq-space-12); border-top: 1px solid var(--bsq-border-subtle); }\n")
     out.push(".bsq-jug-lead { margin: 0 0 var(--bsq-space-6); color: var(--bsq-text-secondary); max-width: 66ch; }\n")
     out.push(".bsq-jug-flow-box { border: 1px solid var(--bsq-border-ui); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); padding: clamp(1.25rem, 3vw, 2rem); }\n")
@@ -149,10 +138,9 @@ fn render_jugular_css() -> str {
 
 fn render_jugular_script() -> html.Js {
     let js = "(function(){"
-    js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-jug-step]'));")
-    js.push("var status=document.getElementById('jug-flow-status');")
+    js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-jug-step]'));var status=document.getElementById('jug-flow-status');")
     js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var panel=document.getElementById(t.getAttribute('aria-controls'));if(panel)panel.hidden=!on;});if(status)status.textContent='Selected stage: '+tab.textContent;};")
-    js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var next=null;if(ev.key==='ArrowRight')next=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft')next=tabs[(i-1+tabs.length)%tabs.length];if(next){ev.preventDefault();next.focus();activate(next);}});});")
+    js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var next=null;if(ev.key==='ArrowRight')next=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft')next=tabs[(i-1+tabs.length)%tabs.length];else if(ev.key==='Home')next=tabs[0];else if(ev.key==='End')next=tabs[tabs.length-1];if(next){ev.preventDefault();next.focus();activate(next);}});});")
     js.push("})();")
     html.Js.raw_trusted(js)
 }
@@ -162,40 +150,35 @@ fn render_jugular_hero() -> html.Html {
     b.open("div", [("class", "bsq-jug-hero-shell")])
     b.html(bsq.design.render_video_hero_stage(bsq.design.VideoHeroSpec {
         id: "jugular-hero",
-        eyebrow: "Jugular · Autonomous Software Factory · Pure Blood 0.0.25",
-        title: "Ship code through hard gates, not guesswork.",
-        subtitle: "Jugular runs bounded coding workers inside Seatbelt and Landlock sandboxes. Every task gets an Ed25519 warrant, two Builder-Critic review cycles, and a CTO Tie-Breaker when they disagree. No hand-cranking, no quiet waivers, no busted builds on main.",
-        poster_url: "/assets/hero/jugular_poster.jpg",
+        eyebrow: "Autonomous software factory for engineering teams",
+        title: "Now you can delegate coding tasks without waking up to broken builds.",
+        subtitle: "Give your coding workers a clear goal, an exact set of files, and hard checks they cannot waive. Each patch faces independent review, caps retries so loops never spin forever, and halts cleanly when human judgement is needed.",
+        poster_url: "./assets/hero/jugular_poster.jpg",
         webm_url: "https://demo.bordersquirrel.io/jugular/launch-30s.webm",
         mp4_url: "https://demo.bordersquirrel.io/jugular/launch-30s.mp4",
         captions_url: "https://demo.bordersquirrel.io/jugular/launch-30s.en-AU.vtt",
         captions_label: "English (Australia)",
         captions_lang: "en-AU",
-        video_label: "Jugular 30-second launch video captured with blood.demo and bloodshot",
-        primary_cta_label: "Explore the 2-cycle loop",
+        video_label: "Jugular thirty-second product walkthrough video",
+        primary_cta_label: "Walk the review loop",
         primary_cta_href: "#review-loop",
-        secondary_cta_label: "Read security & SoD",
+        secondary_cta_label: "Read the safety rules",
         secondary_cta_href: "#security-isolation",
     }))
-    b.open("div", [("class", "bsq-jug-demo-note")])
-    b.element("span", [("class", "bsq-jug-pill")], "30s launch capture · blood.demo + bloodshot")
-    b.element("span", [], "Poster: /assets/hero/jugular_poster.jpg · Lazy WebM/MP4 · Captioned en-AU")
-    b.close("div")
     b.close("div")
     b.finish()
 }
 
-fn render_flow_step(
-    id: str,
-    is_hidden: bool,
-    kicker: str,
-    title: str,
-    summary: str,
-    role_name: str,
-    artifact: str,
-    gate: str,
-    on_fail: str,
-) -> html.Html {
+fn render_meta_cell(label: str, value: str) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [("class", "bsq-jug-meta-cell")])
+    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.72rem; color: var(--bsq-text-muted);")], label)
+    b.element("div", [("style", "margin-top: 0.25rem; font-weight: 600;")], value)
+    b.close("div")
+    b.finish()
+}
+
+fn render_flow_step(id: str, is_hidden: bool, kicker: str, title: str, summary: str, role_name: str, artefact: str, gate: str, on_fail: str) -> html.Html {
     let b = html.Buffer.new()
     if is_hidden {
         b.open("div", [("id", "panel-${id}"), ("class", "bsq-jug-step-panel"), ("role", "tabpanel"), ("aria-labelledby", "tab-${id}"), ("hidden", "hidden")])
@@ -208,22 +191,10 @@ fn render_flow_step(
     b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary); max-width: 60ch;")], summary)
     b.close("div")
     b.open("div", [("class", "bsq-jug-meta-grid")])
-    b.open("div", [("class", "bsq-jug-meta-cell")])
-    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.72rem; color: var(--bsq-text-muted);")], "Authority")
-    b.element("div", [("style", "margin-top: 0.25rem; font-weight: 600;")], role_name)
-    b.close("div")
-    b.open("div", [("class", "bsq-jug-meta-cell")])
-    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.72rem; color: var(--bsq-text-muted);")], "Output artifact")
-    b.element("div", [("style", "margin-top: 0.25rem; font-weight: 600;")], artifact)
-    b.close("div")
-    b.open("div", [("class", "bsq-jug-meta-cell")])
-    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.72rem; color: var(--bsq-text-muted);")], "Exit gate")
-    b.element("div", [("style", "margin-top: 0.25rem; font-weight: 600;")], gate)
-    b.close("div")
-    b.open("div", [("class", "bsq-jug-meta-cell")])
-    b.element("div", [("class", "bsq-mono"), ("style", "font-size: 0.72rem; color: var(--bsq-text-muted);")], "If blocked")
-    b.element("div", [("style", "margin-top: 0.25rem; font-weight: 600;")], on_fail)
-    b.close("div")
+    b.html(render_meta_cell("Authority", role_name))
+    b.html(render_meta_cell("Output artefact", artefact))
+    b.html(render_meta_cell("Exit gate", gate))
+    b.html(render_meta_cell("If blocked", on_fail))
     b.close("div")
     b.close("div")
     b.finish()
@@ -234,12 +205,8 @@ fn render_review_loop_section() -> html.Html {
     b.open("section", [("id", "review-loop"), ("class", "bsq-jug-section"), ("aria-labelledby", "review-loop-heading")])
     b.open("div", [("class", "bsq-container")])
     b.element("p", [("class", "bsq-eyebrow")], "Interactive flow explorer · Bounded convergence")
-    b.element("h2", [("id", "review-loop-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "2-Cycle Builder <-> Critic -> CTO Tie-Breaker.")
-    b.element(
-        "p",
-        [("class", "bsq-jug-lead")],
-        "Unbounded agent loops burn tokens and drift off spec. Jugular caps every task at two Builder-Critic review cycles. If the patch still splits opinion after cycle two, it escalates straight to the CTO Tie-Breaker for a binding ruling.",
-    )
+    b.element("h2", [("id", "review-loop-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "Two-cycle Builder to Critic review loop.")
+    b.element("p", [("class", "bsq-jug-lead")], "Unbounded agent loops burn tokens and drift off spec. Jugular caps every task at two Builder and Critic review cycles. If the patch still splits opinion after cycle two, it escalates to the CTO Tie-Breaker for a binding ruling.")
     b.open("div", [("class", "bsq-jug-flow-box")])
     b.open("div", [("class", "bsq-jug-tablist"), ("role", "tablist"), ("aria-label", "Jugular review loop stages")])
     b.element("button", [("id", "tab-c1-build"), ("type", "button"), ("class", "bsq-jug-tab"), ("role", "tab"), ("aria-selected", "true"), ("aria-controls", "panel-c1-build"), ("data-jug-step", "c1-build"), ("tabindex", "0")], "1. Cycle 1 · Builder")
@@ -249,64 +216,26 @@ fn render_review_loop_section() -> html.Html {
     b.element("button", [("id", "tab-cto"), ("type", "button"), ("class", "bsq-jug-tab"), ("role", "tab"), ("aria-selected", "false"), ("aria-controls", "panel-cto"), ("data-jug-step", "cto"), ("tabindex", "-1")], "5. CTO Tie-Breaker")
     b.close("div")
     b.element("span", [("id", "jug-flow-status"), ("class", "bsq-sr-only"), ("aria-live", "polite")], "")
-    b.html(render_flow_step(
-        "c1-build",
-        false,
-        "Cycle 1 · Implementation",
-        "Builder writes inside the task worktree.",
-        "Working under a signed Ed25519 warrant, the Builder edits only owned files, keeps every file under the LOC ceiling, and attaches focused tests. Out-of-scope edits are rejected by the OS sandbox before a diff exists.",
-        "Builder worker",
-        "Scoped diff + unit tests",
-        "blood check & blood test green",
-        "Repair inside worktree",
-    ))
-    b.html(render_flow_step(
-        "c1-critic",
-        true,
-        "Cycle 1 · Adversarial review",
-        "Independent Critic checks risk and clarity.",
-        "A separate Critic agent reads the diff, runs mechanical audits, and looks for missing edge cases, complexity drift, or sloppy prose. The Critic cannot patch files directly. It can only pass or issue numbered findings.",
-        "Critic worker (read-only)",
-        "Verdict + numbered findings",
-        "Zero blocking findings",
-        "Advance to Cycle 2 Builder",
-    ))
-    b.html(render_flow_step(
-        "c2-build",
-        true,
-        "Cycle 2 · Targeted revision",
-        "Builder answers Cycle 1 findings only.",
-        "Instead of starting over, the Builder responds point-by-point to Cycle 1 blockers, adds regression tests where behaviour changed, and re-runs the full mechanical gate suite in the same isolated worktree.",
-        "Builder worker",
-        "Updated diff + responses",
-        "All checks & audits green",
-        "Escalate with gate log",
-    ))
-    b.html(render_flow_step(
-        "c2-critic",
-        true,
-        "Cycle 2 · Final peer check",
-        "Critic verifies fixes without moving goalposts.",
-        "The second review checks that Cycle 1 findings are closed and no new regressions slipped in. Clean diffs move to merge. Any remaining disagreement goes straight to the tie-breaker instead of spinning forever.",
-        "Critic worker (read-only)",
-        "Pass or deadlock packet",
-        "Signed approval",
-        "Hand off to CTO Tie-Breaker",
-    ))
-    b.html(render_flow_step(
-        "cto",
-        true,
-        "Escalation · Binding decision",
-        "CTO Tie-Breaker breaks deadlocks cleanly.",
-        "When two cycles cannot agree, the CTO Tie-Breaker inspects the frozen diff, both review logs, and the task envelope. It records one concrete ruling: accept, reject and re-slice, or stop for operator sign-off.",
-        "CTO Tie-Breaker",
-        "Signed decision record",
-        "Merge, re-slice, or halt",
-        "Hold branch untouched",
-    ))
+    b.html(render_flow_step("c1-build", false, "Cycle 1 · Implementation", "Builder writes inside the task worktree.", "Working under a signed Ed25519 warrant, the Builder edits only owned files, keeps every file under the LOC ceiling, and attaches focused tests. Out-of-scope edits are rejected by the OS sandbox before a diff exists.", "Builder worker", "Scoped diff + unit tests", "blood check & blood test green", "Repair inside worktree"))
+    b.html(render_flow_step("c1-critic", true, "Cycle 1 · Adversarial review", "Independent Critic checks risk and clarity.", "A separate Critic agent reads the diff, runs mechanical audits, and looks for missing edge cases, complexity drift, or sloppy prose. The Critic cannot patch files directly. It can only pass or issue numbered findings.", "Critic worker (read-only)", "Verdict + numbered findings", "Zero blocking findings", "Advance to Cycle 2 Builder"))
+    b.html(render_flow_step("c2-build", true, "Cycle 2 · Targeted revision", "Builder answers Cycle 1 findings only.", "Instead of starting over, the Builder responds point-by-point to Cycle 1 blockers, adds regression tests where behaviour changed, and re-runs the full mechanical gate suite in the same isolated worktree.", "Builder worker", "Updated diff + responses", "All checks & audits green", "Escalate with gate log"))
+    b.html(render_flow_step("c2-critic", true, "Cycle 2 · Final peer check", "Critic verifies fixes without moving goalposts.", "The second review checks that Cycle 1 findings are closed and no new regressions slipped in. Clean diffs move to merge. Any remaining disagreement goes to the tie-breaker instead of spinning forever.", "Critic worker (read-only)", "Pass or deadlock packet", "Signed approval", "Hand off to CTO Tie-Breaker"))
+    b.html(render_flow_step("cto", true, "Escalation · Binding decision", "CTO Tie-Breaker breaks deadlocks cleanly.", "When two cycles cannot agree, the CTO Tie-Breaker inspects the frozen diff, both review logs, and the task envelope. It records one concrete ruling: accept, reject and re-slice, or stop for operator sign-off.", "CTO Tie-Breaker", "Signed decision record", "Merge, re-slice, or halt", "Hold branch untouched"))
     b.close("div")
     b.close("div")
     b.close("section")
+    b.finish()
+}
+
+fn render_sod_row(role: str, write: str, approve: str, mint: str, break_lock: str) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("tr", [])
+    b.element("th", [("scope", "row")], role)
+    b.element("td", [], write)
+    b.element("td", [], approve)
+    b.element("td", [], mint)
+    b.element("td", [], break_lock)
+    b.close("tr")
     b.finish()
 }
 
@@ -314,7 +243,7 @@ fn render_sod_matrix() -> html.Html {
     let b = html.Buffer.new()
     b.open("div", [("id", "sod-matrix"), ("class", "bsq-container"), ("style", "margin-top: var(--bsq-space-6);")])
     b.element("h3", [("style", "margin: 0 0 0.35rem; font-size: var(--bsq-type-heading);")], "Separation of Duties matrix")
-    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary);")], "No single role holds both the pen and the stamp.")
+    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary);")], "No single role holds both the pen and the merge stamp.")
     b.open("div", [("class", "bsq-jug-table-wrap")])
     b.open("table", [("class", "bsq-jug-table"), ("aria-label", "Jugular separation of duties permissions")])
     b.open("thead", [])
@@ -327,34 +256,10 @@ fn render_sod_matrix() -> html.Html {
     b.close("tr")
     b.close("thead")
     b.open("tbody", [])
-    b.open("tr", [])
-    b.element("th", [("scope", "row")], "Builder")
-    b.element("td", [], "Yes (sandboxed)")
-    b.element("td", [], "No")
-    b.element("td", [], "No")
-    b.element("td", [], "No")
-    b.close("tr")
-    b.open("tr", [])
-    b.element("th", [("scope", "row")], "Critic")
-    b.element("td", [], "No (read-only)")
-    b.element("td", [], "Yes (with green gates)")
-    b.element("td", [], "No")
-    b.element("td", [], "No")
-    b.close("tr")
-    b.open("tr", [])
-    b.element("th", [("scope", "row")], "CTO Tie-Breaker")
-    b.element("td", [], "No")
-    b.element("td", [], "Yes (final ruling)")
-    b.element("td", [], "No")
-    b.element("td", [], "Yes")
-    b.close("tr")
-    b.open("tr", [])
-    b.element("th", [("scope", "row")], "Control Plane")
-    b.element("td", [], "No")
-    b.element("td", [], "Gate enforcement only")
-    b.element("td", [], "Yes (Ed25519)")
-    b.element("td", [], "No")
-    b.close("tr")
+    b.html(render_sod_row("Builder", "Yes (sandboxed)", "No", "No", "No"))
+    b.html(render_sod_row("Critic", "No (read-only)", "Yes (with green gates)", "No", "No"))
+    b.html(render_sod_row("CTO Tie-Breaker", "No", "Yes (final ruling)", "No", "Yes"))
+    b.html(render_sod_row("Control Plane", "No", "Gate enforcement only", "Yes (Ed25519)", "No"))
     b.close("tbody")
     b.close("table")
     b.close("div")
@@ -367,13 +272,9 @@ fn render_envelopes_section() -> html.Html {
     b.open("section", [("id", "ops-envelopes"), ("class", "bsq-jug-section"), ("aria-labelledby", "envelopes-heading")])
     b.open("div", [("class", "bsq-container")])
     b.raw_trusted(bsq.design.render_tail_divider_svg())
-    b.element("p", [("class", "bsq-eyebrow")], "Clear boundaries · Zero blurred responsibility")
+    b.element("p", [("class", "bsq-eyebrow")], "Clear boundaries between planning and execution")
     b.element("h2", [("id", "envelopes-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "FactoryOps vs PMOps envelopes.")
-    b.element(
-        "p",
-        [("class", "bsq-jug-lead")],
-        "Mixing product planning into the build runner creates noisy prompts and sloppy diffs. Jugular splits the house in two: PMOps decides what should ship; FactoryOps executes, verifies, and enforces the gates.",
-    )
+    b.element("p", [("class", "bsq-jug-lead")], "Mixing product planning into the build runner creates noisy prompts and sloppy diffs. Jugular splits the house in two: PMOps decides what should ship; FactoryOps executes, verifies, and enforces the gates.")
     b.open("div", [("class", "bsq-jug-envelopes")])
     b.open("article", [("class", "bsq-jug-env-card bsq-jug-env-card--factory bsq-tail-flick")])
     b.element("p", [("class", "bsq-eyebrow"), ("style", "margin: 0; color: var(--bsq-crimson-text);")], "Execution envelope")
@@ -383,7 +284,7 @@ fn render_envelopes_section() -> html.Html {
     b.raw_trusted("<li><strong>Worktree isolation:</strong> pinned Seatbelt/Landlock mounts per task.</li>")
     b.raw_trusted("<li><strong>Gate runners:</strong> compiler checks, tests, complexity &amp; LOC limits.</li>")
     b.raw_trusted("<li><strong>Warrant enforcement:</strong> Ed25519 scopes and MediaAssetWarrant hashes.</li>")
-    b.raw_trusted("<li><strong>Review cadence:</strong> 2-cycle Builder &lt;-&gt; Critic plus CTO Tie-Breaker.</li>")
+    b.raw_trusted("<li><strong>Review cadence:</strong> 2-cycle Builder &amp; Critic plus CTO Tie-Breaker.</li>")
     b.close("ul")
     b.close("article")
     b.open("div", [("class", "bsq-jug-env-seam"), ("aria-label", "Narrow handoff contract between PMOps and FactoryOps")])
@@ -416,7 +317,7 @@ fn render_get_started_section() -> html.Html {
     b.open("div", [("class", "bsq-container")])
     b.element("p", [("class", "bsq-eyebrow")], "Local verification")
     b.element("h2", [("id", "get-started-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "Run the same gates locally.")
-    b.element("p", [("class", "bsq-jug-lead")], "Check types, execute deterministic tests, and verify complexity limits before handing a branch to the factory.")
+    b.element("p", [("class", "bsq-jug-lead")], "Check types, execute deterministic tests, and verify complexity limits before handing a branch to the factory. Vague tasks without clear acceptance criteria or disjoint owned files get held or re-sliced rather than pushed through blindly.")
     b.html(bsq.design.render_terminal_card(bsq.design.TerminalCardSpec {
         id: "jugular-verify",
         title: "Jugular local gate check",
@@ -444,7 +345,7 @@ fn render_seo_head_tags() -> str {
     out.push("<meta property=\"og:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
     out.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
     out.push("<meta name=\"twitter:title\" content=\"Jugular: Autonomous Software Factory\">\n")
-    out.push("<meta name=\"twitter:description\" content=\"Ship code through hard gates: 2-cycle Builder-Critic loop, Ed25519 warrants, and OS-enforced isolation.\">\n")
+    out.push("<meta name=\"twitter:description\" content=\"Delegate coding tasks through hard gates: 2-cycle Builder-Critic loop, Ed25519 warrants, and OS-enforced isolation.\">\n")
     out.push("<meta name=\"twitter:image\" content=\"https://jugular.bordersquirrel.io/assets/hero/jugular_poster.jpg\">\n")
     out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Jugular\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://jugular.bordersquirrel.io/\",\"description\":\"Pure-Blood autonomous software factory with Seatbelt/Landlock sandboxing, Ed25519 warrants, MediaAssetWarrant verification, and a 2-cycle Builder-Critic review loop.\"}</script>\n")
     out
@@ -456,8 +357,8 @@ pub fn render_jugular_body() -> html.Html {
     b.style(html.Css.raw_trusted(render_jugular_css()))
     b.html(render_jugular_hero())
     b.html(bsq.design.render_benchmark_strip(
-        "Hard mechanical boundaries",
-        "Deterministic gates enforced before a patch ever touches main.",
+        "Engineering receipts",
+        "Hard gates enforced before a patch touches main. The 30s launch capture streams lazy WebM/MP4 with en-AU captions from demo.bordersquirrel.io.",
         jugular_benchmarks(),
     ))
     b.html(render_review_loop_section())
@@ -478,7 +379,7 @@ pub fn render_jugular_body() -> html.Html {
 pub fn render_jugular_page() -> html.Html {
     let spec = bsq.design.default_layout_spec(
         "Jugular: Autonomous Software Factory | BorderSquirrel",
-        "Pure Blood 0.0.25 autonomous software factory: 2-cycle Builder-Critic loop, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, MediaAssetWarrant, and FactoryOps vs PMOps envelopes.",
+        "Autonomous software factory with 2-cycle Builder-Critic review, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and FactoryOps vs PMOps envelopes.",
         jugular_url(),
         .Jugular,
         jugular_nav_links(),

@@ -1,11 +1,4 @@
-/// `pacemaker.bordersquirrel.io` product site in pure Blood 0.0.25.
-///
-/// Pre-renders semantic, WCAG AAA HTML/CSS using the shared BorderSquirrel Design System
-/// (`bsq.design`), an interactive live ECG pulse header, a beating-heart-to-mechanical-chip
-/// hero with a lazy `blood.demo`/`bloodshot` 20-second launch video stage, an honest
-/// 1.1B-record benchmark visualiser (with in-process vs UDS caveats), a one-click agent
-/// setup prompt card, Learning Mode, an interactive 11-tool MCP server explorer, and
-/// complete SEO/Open Graph/JSON-LD metadata.
+/// `pacemaker.bordersquirrel.io` product site in Blood 0.0.25.
 namespace bsq.sites.pacemaker
 
 /// Descriptor for a single tool exposed by the Pacemaker MCP server.
@@ -30,11 +23,10 @@ pub fn pacemaker_nav_links() -> Vec<bsq.design.NavLink> {
         bsq.design.NavLink { label: "Agent Setup", href: "#agent-setup", is_current: false },
         bsq.design.NavLink { label: "Learning Mode", href: "#learning-mode", is_current: false },
         bsq.design.NavLink { label: "MCP Explorer", href: "#mcp-explorer", is_current: false },
-        bsq.design.NavLink { label: "bordersquirrel.io", href: "https://bordersquirrel.io/", is_current: false },
     ]
 }
 
-/// Headline quantitative results from the 1.1B-record benchmark run.
+/// Headline Zone B receipts from the 1.1B-record replay run.
 pub fn pacemaker_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
     [
         bsq.design.BenchmarkMetric {
@@ -43,7 +35,7 @@ pub fn pacemaker_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "/s",
             percent: 100u64,
             accent: .Pacing,
-            note: "In-process hot path, no socket hop",
+            note: "Embedded in-process hot path; zero parsing or socket hops",
         },
         bsq.design.BenchmarkMetric {
             label: "Full anomaly ingest",
@@ -51,15 +43,15 @@ pub fn pacemaker_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "/s",
             percent: 78u64,
             accent: .Cyan,
-            note: "Rolling stats, drift check, and scoring",
+            note: "Rolling mean, variance, drift check, and scoring per record",
         },
         bsq.design.BenchmarkMetric {
-            label: "Peak RAM",
+            label: "Peak resident RAM",
             value_text: "1.45",
             unit: "MiB",
             percent: 96u64,
             accent: .Crimson,
-            note: "Bounded ring, fixed memory ceiling",
+            note: "Fixed ring ceiling; older slots overwrite in place",
         },
         bsq.design.BenchmarkMetric {
             label: "Records replayed",
@@ -67,7 +59,7 @@ pub fn pacemaker_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
             unit: "total",
             percent: 92u64,
             accent: .Neutral,
-            note: "Sustained replay with zero allocations lost",
+            note: "Sustained replay confirming stable bounded memory",
         },
     ]
 }
@@ -75,117 +67,37 @@ pub fn pacemaker_benchmarks() -> Vec<bsq.design.BenchmarkMetric> {
 /// Returns the 11 tools served by the Pacemaker MCP server.
 pub fn pacemaker_mcp_tools() -> Vec<McpToolSpec> {
     [
-        McpToolSpec {
-            id: "pm-ingest",
-            name: "pm_ingest",
-            group: "ingest",
-            summary: "Append a single sample or batch into the ring buffer and anomaly scorer.",
-            input_hint: "metric, value, ts_ns, tags?",
-            returns_hint: "accepted, dropped, anomaly_flag",
-        },
-        McpToolSpec {
-            id: "pm-ring-status",
-            name: "pm_ring_status",
-            group: "ingest",
-            summary: "Inspect ring occupancy, wrap count, overwritten slots, and active capacity.",
-            input_hint: "ring_id?",
-            returns_hint: "capacity, used, wraps, drops",
-        },
-        McpToolSpec {
-            id: "pm-query-series",
-            name: "pm_query_series",
-            group: "query",
-            summary: "Read raw time-window samples for a metric key and optional tag filter.",
-            input_hint: "metric, since_ns, limit",
-            returns_hint: "samples[], truncated",
-        },
-        McpToolSpec {
-            id: "pm-summary",
-            name: "pm_summary",
-            group: "query",
-            summary: "Compute min, max, mean, p50, p95, and p99 across a rolling window.",
-            input_hint: "metric, window_ms",
-            returns_hint: "count, min, max, p50, p95, p99",
-        },
-        McpToolSpec {
-            id: "pm-list-metrics",
-            name: "pm_list_metrics",
-            group: "query",
-            summary: "List tracked metric names with sample counts and last-seen timestamps.",
-            input_hint: "prefix?",
-            returns_hint: "metrics[{name, count, last_ns}]",
-        },
-        McpToolSpec {
-            id: "pm-anomalies",
-            name: "pm_anomalies",
-            group: "anomaly",
-            summary: "Return flagged deviations ordered by severity and recency.",
-            input_hint: "since_ns?, min_zscore?",
-            returns_hint: "events[{metric, zscore, band}]",
-        },
-        McpToolSpec {
-            id: "pm-explain-anomaly",
-            name: "pm_explain_anomaly",
-            group: "anomaly",
-            summary: "Show expected baseline band, observed reading, and drift delta for an event.",
-            input_hint: "event_id",
-            returns_hint: "expected, observed, delta, cause",
-        },
-        McpToolSpec {
-            id: "pm-learning-status",
-            name: "pm_learning_status",
-            group: "anomaly",
-            summary: "Check Learning Mode warm-up progress, sample count, and baseline lock state.",
-            input_hint: "metric?",
-            returns_hint: "phase, samples, required, locked",
-        },
-        McpToolSpec {
-            id: "pm-baseline-reset",
-            name: "pm_baseline_reset",
-            group: "anomaly",
-            summary: "Reset learned baseline statistics after a known deploy or hardware swap.",
-            input_hint: "metric, reason",
-            returns_hint: "reset_ok, new_phase",
-        },
-        McpToolSpec {
-            id: "pm-set-policy",
-            name: "pm_set_policy",
-            group: "ops",
-            summary: "Set alert thresholds, quiet cooldowns, and escalation rules for a metric.",
-            input_hint: "metric, z_thresh, cooldown_s",
-            returns_hint: "policy_version, active",
-        },
-        McpToolSpec {
-            id: "pm-health",
-            name: "pm_health",
-            group: "ops",
-            summary: "Report process uptime, UDS socket readiness, peak RSS, and ingest lag.",
-            input_hint: "none",
-            returns_hint: "ok, rss_bytes, uds_ready, lag_ms",
-        },
+        McpToolSpec { id: "pm-ingest", name: "pm_ingest", group: "ingest", summary: "Append a single sample or batch into the ring buffer and anomaly scorer.", input_hint: "metric, value, ts_ns, tags?", returns_hint: "accepted, dropped, anomaly_flag" },
+        McpToolSpec { id: "pm-ring-status", name: "pm_ring_status", group: "ingest", summary: "Inspect ring occupancy, wrap count, overwritten slots, and active capacity.", input_hint: "ring_id?", returns_hint: "capacity, used, wraps, drops" },
+        McpToolSpec { id: "pm-query-series", name: "pm_query_series", group: "query", summary: "Read raw time-window samples for a metric key and optional tag filter.", input_hint: "metric, since_ns, limit", returns_hint: "samples[], truncated" },
+        McpToolSpec { id: "pm-summary", name: "pm_summary", group: "query", summary: "Compute min, max, mean, p50, p95, and p99 across a rolling window.", input_hint: "metric, window_ms", returns_hint: "count, min, max, p50, p95, p99" },
+        McpToolSpec { id: "pm-list-metrics", name: "pm_list_metrics", group: "query", summary: "List tracked metric names with sample counts and last-seen timestamps.", input_hint: "prefix?", returns_hint: "metrics[{name, count, last_ns}]" },
+        McpToolSpec { id: "pm-anomalies", name: "pm_anomalies", group: "anomaly", summary: "Return flagged deviations ordered by severity and recency.", input_hint: "since_ns?, min_zscore?", returns_hint: "events[{metric, zscore, band}]" },
+        McpToolSpec { id: "pm-explain-anomaly", name: "pm_explain_anomaly", group: "anomaly", summary: "Show expected baseline band, observed reading, and drift delta for an event.", input_hint: "event_id", returns_hint: "expected, observed, delta, cause" },
+        McpToolSpec { id: "pm-learning-status", name: "pm_learning_status", group: "anomaly", summary: "Check Learning Mode warm-up progress, sample count, and baseline lock state.", input_hint: "metric?", returns_hint: "phase, samples, required, locked" },
+        McpToolSpec { id: "pm-baseline-reset", name: "pm_baseline_reset", group: "anomaly", summary: "Reset learned baseline statistics after a known deploy or hardware swap.", input_hint: "metric, reason", returns_hint: "reset_ok, new_phase" },
+        McpToolSpec { id: "pm-set-policy", name: "pm_set_policy", group: "ops", summary: "Set alert thresholds, quiet cooldowns, and escalation rules for a metric.", input_hint: "metric, z_thresh, cooldown_s", returns_hint: "policy_version, active" },
+        McpToolSpec { id: "pm-health", name: "pm_health", group: "ops", summary: "Report process uptime, UDS socket readiness, peak RSS, and ingest lag.", input_hint: "none", returns_hint: "ok, rss_bytes, uds_ready, lag_ms" },
     ]
 }
 
 fn render_pacemaker_css() -> str {
-    let out = ".bsq-pm-ecg-bar { border-bottom: 1px solid var(--bsq-border-subtle); background: var(--bsq-surface-void); padding-block: 0.55rem; }\n"
+    let out = ".bsq-pm-hero-shell { position: relative; isolation: isolate; overflow: clip; background: radial-gradient(ellipse 64% 55% at 22% 18%, color-mix(in oklch, var(--bsq-crimson-core) 20%, transparent), transparent 68%), radial-gradient(ellipse 48% 44% at 86% 24%, color-mix(in oklch, var(--bsq-tel-pacing) 12%, transparent), transparent 72%), linear-gradient(180deg, var(--bsq-surface-void) 0%, var(--bsq-surface-base) 100%); border-bottom: 1px solid var(--bsq-border-subtle); }\n"
+    out.push(".bsq-pm-ecg-bar { border-top: 1px solid var(--bsq-border-subtle); border-bottom: 1px solid var(--bsq-border-subtle); background: var(--bsq-surface-void); padding-block: 0.6rem; }\n")
     out.push(".bsq-pm-ecg-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }\n")
     out.push(".bsq-pm-ecg-meta { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); color: var(--bsq-text-primary); white-space: nowrap; }\n")
-    out.push(".bsq-pm-pulse-dot { width: 0.55rem; height: 0.55rem; border-radius: 9999px; background: var(--bsq-tel-pacing); box-shadow: 0 0 8px color-mix(in oklch, var(--bsq-tel-pacing) 70%, transparent); }\n")
-    out.push(".bsq-pm-ecg-bar[data-pm-rate=\"burst\"] .bsq-pm-pulse-dot { background: var(--bsq-cyan-core); }\n")
-    out.push(".bsq-pm-ecg-bar[data-pm-rate=\"spike\"] .bsq-pm-pulse-dot { background: var(--bsq-crimson-ui); }\n")
+    out.push(".bsq-pm-pulse-dot { width: 0.55rem; height: 0.55rem; border-radius: 9999px; background: var(--bsq-tel-pacing); }\n")
+    out.push(".bsq-pm-ecg-bar[data-pm-rate=\"burst\"] .bsq-pm-pulse-dot, .bsq-pm-ecg-bar[data-pm-rate=\"burst\"] .bsq-ecg-line { background: var(--bsq-cyan-core); color: var(--bsq-cyan-core); }\n")
+    out.push(".bsq-pm-ecg-bar[data-pm-rate=\"spike\"] .bsq-pm-pulse-dot, .bsq-pm-ecg-bar[data-pm-rate=\"spike\"] .bsq-ecg-line { background: var(--bsq-crimson-ui); color: var(--bsq-crimson-ui); }\n")
+    out.push(".bsq-pm-ecg-bar[data-pm-rate=\"burst\"] .bsq-ecg-line, .bsq-pm-ecg-bar[data-pm-rate=\"spike\"] .bsq-ecg-line { background: transparent; }\n")
     out.push(".bsq-pm-ecg-bar[data-pm-paused=\"true\"] .bsq-ecg-path { animation-play-state: paused !important; }\n")
     out.push(".bsq-pm-ecg-bar[data-pm-rate=\"burst\"] .bsq-ecg-path { animation-duration: 1.4s; }\n")
     out.push(".bsq-pm-ecg-bar[data-pm-rate=\"spike\"] .bsq-ecg-path { animation-duration: 0.9s; }\n")
-    out.push(".bsq-pm-ecg-bar[data-pm-rate=\"burst\"] .bsq-ecg-line { color: var(--bsq-cyan-core); }\n")
-    out.push(".bsq-pm-ecg-bar[data-pm-rate=\"spike\"] .bsq-ecg-line { color: var(--bsq-crimson-ui); }\n")
     out.push(".bsq-pm-ecg-track { flex: 1 1 14rem; min-width: 10rem; }\n")
     out.push(".bsq-pm-ecg-controls { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }\n")
     out.push(".bsq-pm-chip-btn { padding: 0.25rem 0.6rem; border-radius: var(--bsq-radius-pill); border: 1px solid var(--bsq-border-ui); background: var(--bsq-surface-card); color: var(--bsq-text-secondary); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); cursor: pointer; }\n")
     out.push(".bsq-pm-chip-btn:hover, .bsq-pm-chip-btn:focus-visible { border-color: var(--bsq-cyan-core); color: var(--bsq-text-primary); }\n")
     out.push(".bsq-pm-chip-btn[aria-pressed=\"true\"] { background: var(--bsq-crimson-action); border-color: var(--bsq-crimson-ui); color: var(--bsq-text-primary); }\n")
-    out.push(".bsq-pm-hero-shell { position: relative; isolation: isolate; overflow: clip; background: radial-gradient(ellipse 64% 55% at 22% 18%, color-mix(in oklch, var(--bsq-crimson-core) 20%, transparent), transparent 68%), radial-gradient(ellipse 48% 44% at 86% 24%, color-mix(in oklch, var(--bsq-tel-pacing) 12%, transparent), transparent 72%), linear-gradient(180deg, var(--bsq-surface-void) 0%, var(--bsq-surface-base) 100%); border-bottom: 1px solid var(--bsq-border-subtle); }\n")
-    out.push(".bsq-pm-hero-note { width: 100%; max-width: var(--bsq-container-max); margin-inline: auto; padding: 0 var(--bsq-gutter) var(--bsq-space-6); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bsq-space-3); font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); color: var(--bsq-text-secondary); }\n")
-    out.push(".bsq-pm-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.65rem; border-radius: var(--bsq-radius-pill); border: 1px solid var(--bsq-tel-pacing); background: var(--bsq-surface-card); color: var(--bsq-text-primary); }\n")
     out.push(".bsq-pm-section { padding-block: var(--bsq-space-12); border-top: 1px solid var(--bsq-border-subtle); }\n")
     out.push(".bsq-pm-lead { margin: 0 0 var(--bsq-space-6); color: var(--bsq-text-secondary); max-width: 68ch; }\n")
     out.push(".bsq-pm-bench-card { border: 1px solid var(--bsq-border-ui); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); padding: clamp(1.25rem, 3vw, 2rem); }\n")
@@ -199,7 +111,8 @@ fn render_pacemaker_css() -> str {
     out.push(".bsq-pm-caveat-panel { margin-top: var(--bsq-space-6); padding: var(--bsq-space-4) var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-left: 3px solid var(--bsq-tel-arrhythmia); border-radius: var(--bsq-radius-sm); background: var(--bsq-surface-base); }\n")
     out.push(".bsq-pm-caveat-panel[hidden] { display: none; }\n")
     out.push(".bsq-pm-learn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--bsq-space-4); margin-top: var(--bsq-space-6); }\n")
-    out.push(".bsq-pm-learn-card { padding: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
+    out.push(".bsq-pm-learn-card, .bsq-pm-tool-detail { padding: var(--bsq-space-6); border: 1px solid var(--bsq-border-subtle); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
+    out.push(".bsq-pm-tool-detail { border-color: var(--bsq-border-ui); }\n")
     out.push(".bsq-pm-mcp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: var(--bsq-space-6); align-items: start; margin-top: var(--bsq-space-4); }\n")
     out.push("@media (max-width: 58rem) { .bsq-pm-mcp-grid { grid-template-columns: minmax(0, 1fr); } }\n")
     out.push(".bsq-pm-tool-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 0.5rem; }\n")
@@ -207,40 +120,53 @@ fn render_pacemaker_css() -> str {
     out.push(".bsq-pm-tool-btn:hover, .bsq-pm-tool-btn:focus-visible { border-color: var(--bsq-cyan-core); }\n")
     out.push(".bsq-pm-tool-btn[aria-selected=\"true\"] { border-color: var(--bsq-crimson-ui); background: var(--bsq-surface-elevated); box-shadow: var(--bsq-glow-crimson); }\n")
     out.push(".bsq-pm-tool-btn[hidden] { display: none; }\n")
-    out.push(".bsq-pm-tool-detail { padding: var(--bsq-space-6); border: 1px solid var(--bsq-border-ui); border-radius: var(--bsq-radius-md); background: var(--bsq-surface-card); }\n")
     out.push("@media (prefers-reduced-motion: reduce) { .bsq-ecg-path { animation: none !important; stroke-dashoffset: 0 !important; } }\n")
     out
 }
 
 fn render_pacemaker_script() -> html.Js {
     let js = "(function(){"
-    js.push("var bar=document.getElementById('pm-ecg-bar');")
-    js.push("var readout=document.getElementById('pm-ecg-readout');")
-    js.push("var live=document.getElementById('pm-ecg-live');")
+    js.push("var bar=document.getElementById('pm-ecg-bar');var readout=document.getElementById('pm-ecg-readout');var live=document.getElementById('pm-ecg-live');")
     js.push("var labels={sinus:'Sinus · 72 BPM',burst:'Load Burst · 128 BPM',spike:'Anomaly Spike · 164 BPM'};")
     js.push("document.querySelectorAll('[data-pm-rate-btn]').forEach(function(btn){btn.addEventListener('click',function(){var r=btn.getAttribute('data-pm-rate-btn');if(bar)bar.setAttribute('data-pm-rate',r);document.querySelectorAll('[data-pm-rate-btn]').forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var txt=labels[r]||r;if(readout)readout.textContent=txt;if(live)live.textContent='ECG monitor set to '+txt;});});")
-    js.push("var pauseBtn=document.getElementById('pm-ecg-pause');")
-    js.push("if(pauseBtn&&bar){pauseBtn.addEventListener('click',function(){var p=bar.getAttribute('data-pm-paused')==='true';bar.setAttribute('data-pm-paused',String(!p));pauseBtn.setAttribute('aria-pressed',String(!p));pauseBtn.textContent=!p?'Resume pulse':'Pause pulse';if(live)live.textContent=!p?'ECG pulse paused':'ECG pulse resumed';});}")
-    js.push("var benchBtns=Array.prototype.slice.call(document.querySelectorAll('[data-pm-transport]'));")
-    js.push("benchBtns.forEach(function(btn){btn.addEventListener('click',function(){var m=btn.getAttribute('data-pm-transport');benchBtns.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var inP=document.getElementById('pm-caveat-inproc');var udsP=document.getElementById('pm-caveat-uds');if(inP)inP.hidden=(m!=='inproc');if(udsP)udsP.hidden=(m!=='uds');});});")
-    js.push("var toolBtns=Array.prototype.slice.call(document.querySelectorAll('[data-pm-tool]'));")
-    js.push("var dName=document.getElementById('pm-detail-name');")
-    js.push("var dGroup=document.getElementById('pm-detail-group');")
-    js.push("var dSum=document.getElementById('pm-detail-summary');")
-    js.push("var dIn=document.getElementById('pm-detail-input');")
-    js.push("var dOut=document.getElementById('pm-detail-returns');")
-    js.push("var dLive=document.getElementById('pm-mcp-live');")
-    js.push("var selectTool=function(btn){toolBtns.forEach(function(o){o.setAttribute('aria-selected',String(o===btn));});if(dName)dName.textContent=btn.getAttribute('data-tool-name')||'';if(dGroup)dGroup.textContent=btn.getAttribute('data-tool-group')||'';if(dSum)dSum.textContent=btn.getAttribute('data-tool-summary')||'';if(dIn)dIn.textContent=btn.getAttribute('data-tool-input')||'';if(dOut)dOut.textContent=btn.getAttribute('data-tool-returns')||'';if(dLive)dLive.textContent='Inspecting MCP tool '+(btn.getAttribute('data-tool-name')||'');};")
-    js.push("toolBtns.forEach(function(btn){btn.addEventListener('click',function(){selectTool(btn);});});")
-    js.push("var filterBtns=Array.prototype.slice.call(document.querySelectorAll('[data-pm-filter]'));")
-    js.push("filterBtns.forEach(function(fb){fb.addEventListener('click',function(){var f=fb.getAttribute('data-pm-filter');filterBtns.forEach(function(o){o.setAttribute('aria-pressed',String(o===fb));});var first=null;toolBtns.forEach(function(tb){var show=(f==='all'||tb.getAttribute('data-tool-group')===f);tb.hidden=!show;if(show&&!first)first=tb;});if(first)selectTool(first);});});")
+    js.push("var pauseBtn=document.getElementById('pm-ecg-pause');if(pauseBtn&&bar){pauseBtn.addEventListener('click',function(){var p=bar.getAttribute('data-pm-paused')==='true';bar.setAttribute('data-pm-paused',String(!p));pauseBtn.setAttribute('aria-pressed',String(!p));pauseBtn.textContent=!p?'Resume pulse':'Pause pulse';if(live)live.textContent=!p?'ECG pulse paused':'ECG pulse resumed';});}")
+    js.push("var benchBtns=Array.prototype.slice.call(document.querySelectorAll('[data-pm-transport]'));benchBtns.forEach(function(btn){btn.addEventListener('click',function(){var m=btn.getAttribute('data-pm-transport');benchBtns.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var inP=document.getElementById('pm-caveat-inproc');var udsP=document.getElementById('pm-caveat-uds');if(inP)inP.hidden=(m!=='inproc');if(udsP)udsP.hidden=(m!=='uds');});});")
+    js.push("var toolOpts=Array.prototype.slice.call(document.querySelectorAll('[data-pm-tool]'));")
+    js.push("var selectTool=function(opt){toolOpts.forEach(function(o){var on=o===opt;o.setAttribute('aria-selected',String(on));o.setAttribute('tabindex',on?'0':'-1');});var set=function(id,val){var el=document.getElementById(id);if(el)el.textContent=val||'';};set('pm-detail-name',opt.getAttribute('data-tool-name'));set('pm-detail-group',opt.getAttribute('data-tool-group'));set('pm-detail-summary',opt.getAttribute('data-tool-summary'));set('pm-detail-input',opt.getAttribute('data-tool-input'));set('pm-detail-returns',opt.getAttribute('data-tool-returns'));set('pm-mcp-live','Inspecting MCP tool '+(opt.getAttribute('data-tool-name')||''));};")
+    js.push("var visibleOpts=function(){return toolOpts.filter(function(o){return !o.hidden;});};")
+    js.push("toolOpts.forEach(function(opt){opt.addEventListener('click',function(){selectTool(opt);});opt.addEventListener('keydown',function(ev){var vis=visibleOpts();var idx=vis.indexOf(opt);if(idx<0)return;var next=null;if(ev.key==='ArrowDown'||ev.key==='ArrowRight')next=vis[(idx+1)%vis.length];else if(ev.key==='ArrowUp'||ev.key==='ArrowLeft')next=vis[(idx-1+vis.length)%vis.length];else if(ev.key==='Home')next=vis[0];else if(ev.key==='End')next=vis[vis.length-1];else if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();selectTool(opt);return;}if(next){ev.preventDefault();next.focus();selectTool(next);}});});")
+    js.push("var filterBtns=Array.prototype.slice.call(document.querySelectorAll('[data-pm-filter]'));filterBtns.forEach(function(fb){fb.addEventListener('click',function(){var f=fb.getAttribute('data-pm-filter');filterBtns.forEach(function(o){o.setAttribute('aria-pressed',String(o===fb));});var first=null;toolOpts.forEach(function(tb){var show=(f==='all'||tb.getAttribute('data-tool-group')===f);tb.hidden=!show;if(show&&!first)first=tb;});if(first)selectTool(first);});});")
     js.push("})();")
     html.Js.raw_trusted(js)
 }
 
+fn render_pacemaker_hero() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [("class", "bsq-pm-hero-shell")])
+    b.html(bsq.design.render_video_hero_stage(bsq.design.VideoHeroSpec {
+        id: "pacemaker-hero",
+        eyebrow: "Metrics engine for backend and agent teams",
+        title: "Now you can catch real service drift without running a heavy metrics cluster.",
+        subtitle: "Watch service health inside a steady footprint that refuses to grow out of control. Warm-up stays quiet until normal traffic settles, and your coding agent gets clear answers whenever live behaviour pulls away from baseline.",
+        poster_url: "./assets/hero/pacemaker_poster.jpg",
+        webm_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.webm",
+        mp4_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.mp4",
+        captions_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.en-AU.vtt",
+        captions_label: "English (Australia)",
+        captions_lang: "en-AU",
+        video_label: "Pacemaker twenty-second product walkthrough video",
+        primary_cta_label: "See the benchmark receipts",
+        primary_cta_href: "#benchmarks",
+        secondary_cta_label: "Copy agent setup prompt",
+        secondary_cta_href: "#agent-setup",
+    }))
+    b.close("div")
+    b.finish()
+}
+
 fn render_ecg_header() -> html.Html {
     let b = html.Buffer.new()
-    b.open("div", [("id", "pm-ecg-bar"), ("class", "bsq-pm-ecg-bar"), ("data-pm-rate", "sinus"), ("data-pm-paused", "false"), ("role", "region"), ("aria-label", "Interactive live ECG pulse header")])
+    b.open("div", [("id", "pm-ecg-bar"), ("class", "bsq-pm-ecg-bar"), ("data-pm-rate", "sinus"), ("data-pm-paused", "false"), ("role", "region"), ("aria-label", "Interactive live ECG pulse simulation")])
     b.open("div", [("class", "bsq-container bsq-pm-ecg-inner")])
     b.open("div", [("class", "bsq-pm-ecg-meta")])
     b.element("span", [("class", "bsq-pm-pulse-dot"), ("aria-hidden", "true")], "")
@@ -256,34 +182,6 @@ fn render_ecg_header() -> html.Html {
     b.element("button", [("id", "pm-ecg-pause"), ("type", "button"), ("class", "bsq-pm-chip-btn"), ("aria-pressed", "false")], "Pause pulse")
     b.close("div")
     b.element("span", [("id", "pm-ecg-live"), ("class", "bsq-sr-only"), ("aria-live", "polite")], "")
-    b.close("div")
-    b.close("div")
-    b.finish()
-}
-
-fn render_pacemaker_hero() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("div", [("class", "bsq-pm-hero-shell")])
-    b.html(bsq.design.render_video_hero_stage(bsq.design.VideoHeroSpec {
-        id: "pacemaker-hero",
-        eyebrow: "Pacemaker · AI-First Metrics Engine · Pure Blood 0.0.25",
-        title: "Keep your metrics beating inside 1.45 MiB.",
-        subtitle: "Pacemaker takes the pulse of your services without needing a database cluster. Built in pure Blood 0.0.25, it replays 1.1B records inside a fixed ring buffer, spots real drift once Learning Mode settles, and answers your agent directly over an 11-tool MCP server.",
-        poster_url: "/assets/hero/pacemaker_poster.jpg",
-        webm_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.webm",
-        mp4_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.mp4",
-        captions_url: "https://demo.bordersquirrel.io/pacemaker/launch-20s.en-AU.vtt",
-        captions_label: "English (Australia)",
-        captions_lang: "en-AU",
-        video_label: "Pacemaker 20-second launch video captured with blood.demo and bloodshot",
-        primary_cta_label: "Inspect 1.1B benchmarks",
-        primary_cta_href: "#benchmarks",
-        secondary_cta_label: "Set up with your agent",
-        secondary_cta_href: "#agent-setup",
-    }))
-    b.open("div", [("class", "bsq-pm-hero-note")])
-    b.element("span", [("class", "bsq-pm-pill")], "Beating heart -> mechanical chip · 20s blood.demo + bloodshot capture")
-    b.element("span", [], "Poster: /assets/hero/pacemaker_poster.jpg · Lazy WebM/MP4 · Captioned en-AU")
     b.close("div")
     b.close("div")
     b.finish()
@@ -307,14 +205,10 @@ fn render_benchmark_visualiser() -> html.Html {
     b.open("div", [("class", "bsq-container")])
     b.element("p", [("class", "bsq-eyebrow")], "Honest 1.1B-record benchmark visualiser")
     b.element("h2", [("id", "bench-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "What the numbers actually measure.")
-    b.element(
-        "p",
-        [("class", "bsq-pm-lead")],
-        "Every throughput figure depends on where you stand. Below are the exact numbers from our 1.1B-record replay, separated into the raw ring buffer, the full anomaly pipeline, and peak resident memory, with the transport caveat right beside them.",
-    )
+    b.element("p", [("class", "bsq-pm-lead")], "Every throughput figure depends on where you stand. Below are exact numbers from the 1.1B-record replay, separated into the raw ring buffer, full anomaly pipeline, and peak resident memory, with transport caveats beside them.")
     b.open("div", [("class", "bsq-pm-bench-card")])
     b.open("div", [("style", "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: var(--bsq-space-4);")])
-    b.element("strong", [("class", "bsq-mono"), ("style", "font-size: var(--bsq-type-label); color: var(--bsq-text-primary);")], "Replay scope: 1.1B records · Peak RAM 1.45 MiB")
+    b.element("strong", [("class", "bsq-mono"), ("style", "font-size: var(--bsq-type-label); color: var(--bsq-text-primary);")], "Replay scope: 1.1B records · Peak RAM 1.45 MiB · Pure Blood 0.0.25")
     b.open("div", [("role", "group"), ("aria-label", "Benchmark transport caveat selector"), ("style", "display: flex; gap: 0.4rem; flex-wrap: wrap;")])
     b.element("button", [("type", "button"), ("class", "bsq-pm-chip-btn"), ("data-pm-transport", "inproc"), ("aria-pressed", "true")], "In-process caveats")
     b.element("button", [("type", "button"), ("class", "bsq-pm-chip-btn"), ("data-pm-transport", "uds"), ("aria-pressed", "false")], "UDS caveats")
@@ -325,19 +219,11 @@ fn render_benchmark_visualiser() -> html.Html {
     b.html(render_benchmark_row("Peak resident memory ceiling", "12", "bsq-pm-bar-fill--crimson", "1.45 MiB"))
     b.open("div", [("id", "pm-caveat-inproc"), ("class", "bsq-pm-caveat-panel")])
     b.element("strong", [("style", "color: var(--bsq-text-primary);")], "In-process numbers (library embedded in your binary)")
-    b.element(
-        "p",
-        [("style", "margin: 0.35rem 0 0; color: var(--bsq-text-secondary);")],
-        "348M/s is a tight, pre-warmed ring write inside the same process: no parsing, no socket hop, and no kernel context switch. 1.68M/s includes rolling mean, variance, drift checks, and anomaly scoring on every record. Peak RAM stays capped at 1.45 MiB because older slots overwrite in place.",
-    )
+    b.element("p", [("style", "margin: 0.35rem 0 0; color: var(--bsq-text-secondary);")], "348M/s is a tight, pre-warmed ring write inside the same process without parsing, socket hops, or kernel context switches. 1.68M/s includes rolling mean, variance, drift checks, and anomaly scoring per record. Peak RAM stays capped at 1.45 MiB because older slots overwrite in place.")
     b.close("div")
     b.open("div", [("id", "pm-caveat-uds"), ("class", "bsq-pm-caveat-panel"), ("hidden", "hidden")])
     b.element("strong", [("style", "color: var(--bsq-text-primary);")], "UDS numbers (separate daemon over Unix Domain Socket)")
-    b.element(
-        "p",
-        [("style", "margin: 0.35rem 0 0; color: var(--bsq-text-secondary);")],
-        "Crossing a Unix Domain Socket adds framing, syscalls, and OS scheduler jitter. Expect lower single-stream ingest than in-process calls, especially for unbatched tiny payloads. Batch writes when sending over UDS, and never quote the 348M/s in-process ring figure as a networked daemon rate.",
-    )
+    b.element("p", [("style", "margin: 0.35rem 0 0; color: var(--bsq-text-secondary);")], "Crossing a Unix Domain Socket adds framing, syscalls, and OS scheduler jitter. Expect lower single-stream ingest than in-process calls, especially for unbatched tiny payloads. Batch writes over UDS, and never quote the 348M/s in-process ring figure as a networked daemon rate.")
     b.close("div")
     b.close("div")
     b.close("div")
@@ -351,11 +237,7 @@ fn render_agent_prompt_section() -> html.Html {
     b.open("div", [("class", "bsq-container")])
     b.element("p", [("class", "bsq-eyebrow")], "One-click agent prompt")
     b.element("h2", [("id", "agent-setup-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "Tell your agent to set up pacemaker.")
-    b.element(
-        "p",
-        [("class", "bsq-pm-lead")],
-        "Copy the prompt below into your coding agent. It wires up the bounded daemon, starts Learning Mode cleanly, connects the 11-tool MCP server, and verifies health before turning alerts on.",
-    )
+    b.element("p", [("class", "bsq-pm-lead")], "Copy the prompt below into your coding agent. It wires up the bounded daemon, starts Learning Mode cleanly, connects the 11-tool MCP server over UDS, and verifies pm_health before arming alerts. Not suited for multi-year cold storage or petabyte SQL joins.")
     b.html(bsq.design.render_copy_prompt_card(
         "pm-agent-prompt",
         "Tell your agent to set up pacemaker",
@@ -383,11 +265,7 @@ fn render_learning_mode_section() -> html.Html {
     b.raw_trusted(bsq.design.render_tail_divider_svg())
     b.element("p", [("class", "bsq-eyebrow")], "Learning Mode · Quiet first, strict later")
     b.element("h2", [("id", "learning-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "No 2 am alerts until the baseline is earned.")
-    b.element(
-        "p",
-        [("class", "bsq-pm-lead")],
-        "Fresh services have noisy startups and shifting traffic. Learning Mode watches real behaviour inside the fixed ring buffer, records rolling variance, and holds alerts back until enough steady samples arrive.",
-    )
+    b.element("p", [("class", "bsq-pm-lead")], "Fresh services have noisy startups and shifting traffic. Learning Mode watches real behaviour inside the fixed ring buffer, records rolling variance, and holds alerts back until enough steady samples arrive.")
     b.open("div", [("class", "bsq-pm-learn-grid")])
     b.html(render_learning_card("Phase 1 · Observe", "Collect steady samples", "Pacemaker records latency, error rate, and queue depth quietly. Nothing pages anyone during warm-up while pm_learning_status counts down to the baseline target."))
     b.html(render_learning_card("Phase 2 · Lock", "Freeze the normal band", "Once variance stabilises, the expected band locks in. Your agent can inspect the learned window and adjust cooldowns via pm_set_policy before arming notifications."))
@@ -405,7 +283,7 @@ fn render_mcp_explorer_section() -> html.Html {
     b.open("div", [("class", "bsq-container")])
     b.element("p", [("class", "bsq-eyebrow")], "11-tool MCP server explorer")
     b.element("h2", [("id", "mcp-heading"), ("style", "margin: 0 0 0.4rem; font-size: var(--bsq-type-section);")], "Inspect every tool your agent can call.")
-    b.element("p", [("class", "bsq-pm-lead")], "Filter by group or select any tool to check its inputs and return shape. Eleven small, focused calls instead of a vague catch-all query language.")
+    b.element("p", [("class", "bsq-pm-lead")], "Filter by group or move through the list with arrow keys, Home, End, Space, or Enter. Eleven focused calls instead of a vague catch-all query language.")
     b.open("div", [("role", "group"), ("aria-label", "Filter MCP tools by category"), ("style", "display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--bsq-space-4);")])
     b.element("button", [("type", "button"), ("class", "bsq-pm-chip-btn"), ("data-pm-filter", "all"), ("aria-pressed", "true")], "All (11)")
     b.element("button", [("type", "button"), ("class", "bsq-pm-chip-btn"), ("data-pm-filter", "ingest"), ("aria-pressed", "false")], "Ingest & Ring (2)")
@@ -418,22 +296,11 @@ fn render_mcp_explorer_section() -> html.Html {
     let idx: u64 = 0u64
     for t in tools {
         let sel = if idx == 0u64 { "true" } else { "false" }
-        b.open("button", [
-            ("id", t.id.clone()),
-            ("type", "button"),
-            ("class", "bsq-pm-tool-btn"),
-            ("role", "option"),
-            ("aria-selected", sel),
-            ("data-pm-tool", t.name.clone()),
-            ("data-tool-name", t.name.clone()),
-            ("data-tool-group", t.group.clone()),
-            ("data-tool-summary", t.summary.clone()),
-            ("data-tool-input", t.input_hint.clone()),
-            ("data-tool-returns", t.returns_hint.clone()),
-        ])
+        let ti = if idx == 0u64 { "0" } else { "-1" }
+        b.open("div", [("id", t.id.clone()), ("class", "bsq-pm-tool-btn"), ("role", "option"), ("tabindex", ti), ("aria-selected", sel), ("data-pm-tool", t.name.clone()), ("data-tool-name", t.name.clone()), ("data-tool-group", t.group.clone()), ("data-tool-summary", t.summary.clone()), ("data-tool-input", t.input_hint.clone()), ("data-tool-returns", t.returns_hint.clone())])
         b.element("strong", [("class", "bsq-mono"), ("style", "font-size: 0.8125rem;")], t.name.clone())
         b.element("span", [("class", "bsq-mono"), ("style", "font-size: 0.68rem; color: var(--bsq-text-muted); text-transform: uppercase;")], t.group.clone())
-        b.close("button")
+        b.close("div")
         idx = idx + 1u64
     }
     b.close("div")
@@ -457,15 +324,15 @@ fn render_seo_head_tags() -> str {
     let out = "<meta property=\"og:type\" content=\"website\">\n"
     out.push("<meta property=\"og:site_name\" content=\"BorderSquirrel\">\n")
     out.push("<meta property=\"og:locale\" content=\"en_AU\">\n")
-    out.push("<meta property=\"og:title\" content=\"Pacemaker: AI-First Metrics Engine in Pure Blood\">\n")
+    out.push("<meta property=\"og:title\" content=\"Pacemaker: Lightweight Metrics Engine | BorderSquirrel\">\n")
     out.push("<meta property=\"og:description\" content=\"348M/s in-process ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://pacemaker.bordersquirrel.io/\">\n")
     out.push("<meta property=\"og:image\" content=\"https://pacemaker.bordersquirrel.io/assets/hero/pacemaker_poster.jpg\">\n")
     out.push("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-    out.push("<meta name=\"twitter:title\" content=\"Pacemaker: Pure-Blood Metrics Engine\">\n")
+    out.push("<meta name=\"twitter:title\" content=\"Pacemaker: Lightweight Metrics Engine\">\n")
     out.push("<meta name=\"twitter:description\" content=\"Honest 1.1B-record benchmarks, Learning Mode, and an 11-tool MCP server inside 1.45 MiB peak RAM.\">\n")
     out.push("<meta name=\"twitter:image\" content=\"https://pacemaker.bordersquirrel.io/assets/hero/pacemaker_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Pacemaker\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://pacemaker.bordersquirrel.io/\",\"description\":\"Pure Blood 0.0.25 AI-first metrics engine with 348M/s in-process ring buffer, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM, Learning Mode, and 11-tool MCP server.\"}</script>\n")
+    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Pacemaker\",\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"macOS, Linux\",\"url\":\"https://pacemaker.bordersquirrel.io/\",\"description\":\"Pure Blood 0.0.25 metrics engine with 348M/s in-process ring buffer, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM, Learning Mode, and 11-tool MCP server.\"}</script>\n")
     out
 }
 
@@ -473,13 +340,13 @@ fn render_seo_head_tags() -> str {
 pub fn render_pacemaker_body() -> html.Html {
     let b = html.Buffer.new()
     b.style(html.Css.raw_trusted(render_pacemaker_css()))
-    b.html(render_ecg_header())
     b.html(render_pacemaker_hero())
     b.html(bsq.design.render_benchmark_strip(
-        "1.1B-record headline metrics",
-        "Measured on a bounded 1.45 MiB ring buffer with honest in-process vs UDS boundaries below.",
+        "Engineering receipts",
+        "1.1B-record replay inside a fixed 1.45 MiB ceiling, 11 MCP tools, and a 20s captioned WebM/MP4 capture from demo.bordersquirrel.io.",
         pacemaker_benchmarks(),
     ))
+    b.html(render_ecg_header())
     b.html(render_benchmark_visualiser())
     b.html(render_agent_prompt_section())
     b.html(render_learning_mode_section())
@@ -491,8 +358,8 @@ pub fn render_pacemaker_body() -> html.Html {
 /// Renders the complete static-first `pacemaker.bordersquirrel.io` HTML5 document.
 pub fn render_pacemaker_page() -> html.Html {
     let spec = bsq.design.default_layout_spec(
-        "Pacemaker: AI-First Metrics Engine | BorderSquirrel",
-        "Pure Blood 0.0.25 metrics engine: 348M/s ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and 11-tool MCP server.",
+        "Pacemaker: Lightweight Metrics Engine | BorderSquirrel",
+        "Agent-ready metrics engine: 348M/s ring, 1.68M/s anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and 11-tool MCP server.",
         pacemaker_url(),
         .Pacemaker,
         pacemaker_nav_links(),

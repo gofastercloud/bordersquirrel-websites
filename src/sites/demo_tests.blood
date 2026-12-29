@@ -18,20 +18,28 @@ test "demo page includes AAA landmarks, en-AU lang, SEO tags, and JSON-LD" {
     assert(html.contains("@media (prefers-reduced-motion: reduce)"))
 }
 
-test "demo hero displays optical prism cinema artwork eagerly" {
+test "demo hero displays optical prism artwork in data-zone hero with relative path" {
     let body = render_demo_body().into_str()
     assert(body.contains("bsq-dm-hero-shell"))
-    assert(body.contains("optical prism"))
-    assert(body.contains("/assets/hero/demo_studio_hero.jpg"))
+    assert(body.contains("data-zone=\"hero\""))
+    assert(body.contains("data-zone=\"proof\""))
+    assert(body.contains("Scripted demo studio for product engineers"))
+    assert(body.contains("Now you can script product demos that verify cleanly before launch."))
+    assert(body.contains("Optical prism"))
+    assert(body.contains("./assets/hero/demo_studio_hero.jpg"))
     assert(body.contains("loading=\"eager\""))
     assert(body.contains("fetchpriority=\"high\""))
     assert(body.contains("width=\"1920\""))
     assert(body.contains("height=\"1080\""))
 }
 
-test "demo showcases bloodcap + bloodwright -> bloodshot architecture" {
+test "demo showcases bloodcap + bloodwright → bloodshot without orphan or duplicate cards" {
     let body = render_demo_body().into_str()
     assert(body.contains("id=\"architecture\""))
+    assert(body.contains("bloodcap + bloodwright → bloodshot"))
+    assert(!body.contains("-&amp;gt;"))
+    assert(!body.contains("bsq-dm-flow"))
+    assert(body.contains("#architecture #arch-contract { grid-column: 1 / -1;"))
     assert(body.contains("bloodcap"))
     assert(body.contains("bloodwright"))
     assert(body.contains("bloodshot"))
@@ -53,17 +61,17 @@ test "demo launch films gallery mounts all 3 rendered cuts with lazy video and e
     let body = render_demo_body().into_str()
     assert(body.contains("id=\"launch-films\""))
     assert(body.contains("id=\"film-jugular\""))
-    assert(body.contains("/assets/hero/jugular_poster.jpg"))
+    assert(body.contains("./assets/hero/jugular_poster.jpg"))
     assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.webm"))
     assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.mp4"))
     assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.en-AU.vtt"))
     assert(body.contains("id=\"film-pacemaker\""))
-    assert(body.contains("/assets/hero/pacemaker_poster.jpg"))
+    assert(body.contains("./assets/hero/pacemaker_poster.jpg"))
     assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.webm"))
     assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.mp4"))
     assert(body.contains("https://demo.bordersquirrel.io/pacemaker/launch-20s.en-AU.vtt"))
     assert(body.contains("id=\"film-wasmshark\""))
-    assert(body.contains("/assets/hero/wasmshark_poster.jpg"))
+    assert(body.contains("./assets/hero/wasmshark_poster.jpg"))
     assert(body.contains("https://demo.bordersquirrel.io/wasmshark/launch-24s.webm"))
     assert(body.contains("https://demo.bordersquirrel.io/wasmshark/launch-24s.mp4"))
     assert(body.contains("https://demo.bordersquirrel.io/wasmshark/launch-24s.en-AU.vtt"))
@@ -91,7 +99,7 @@ test "demo prose avoids common AI-slop clichés" {
 
 test "demo helpers return expected URL, nav, benchmark, card, and film counts" {
     assert(demo_url() == "https://demo.bordersquirrel.io/")
-    assert(demo_nav_links().len() == 5)
+    assert(demo_nav_links().len() == 4)
     assert(demo_benchmarks().len() == 4)
     assert(demo_architecture_cards().len() == 4)
     assert(demo_launch_films().len() == 3)

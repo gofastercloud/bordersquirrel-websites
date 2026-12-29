@@ -64,13 +64,13 @@ test "footer includes subtle squirrel watermark mark and tail divider" {
     assert(footer.contains("colours"))
 }
 
-test "lazy video hero stage renders poster, mp4, webm, track captions, and keyboard controls" {
+test "lazy video hero stage renders data-zone hero, poster, mp4, webm, track captions, and keyboard controls" {
     let hero = render_video_hero_stage(VideoHeroSpec {
         id: "demo-hero",
-        eyebrow: "blood.demo / bloodshot",
-        title: "Zero-bloat launch video",
-        subtitle: "Pre-rendered poster with lazy WebM and MP4 streaming.",
-        poster_url: "/assets/hero/demo_studio_hero.jpg",
+        eyebrow: "Scripted demo studio for product engineers",
+        title: "Now you can ship captioned launch videos",
+        subtitle: "Pre-rendered poster with lazy video streaming.",
+        poster_url: "./assets/hero/demo_studio_hero.jpg",
         webm_url: "/media/launch.webm",
         mp4_url: "/media/launch.mp4",
         captions_url: "/media/launch.en-AU.vtt",
@@ -82,16 +82,21 @@ test "lazy video hero stage renders poster, mp4, webm, track captions, and keybo
         secondary_cta_label: "Read docs",
         secondary_cta_href: "#docs",
     }).into_str()
+    assert(hero.contains("data-zone=\"hero\""))
     assert(hero.contains("preload=\"none\""))
-    assert(hero.contains("poster=\"/assets/hero/demo_studio_hero.jpg\""))
+    assert(hero.contains("poster=\"./assets/hero/demo_studio_hero.jpg\""))
     assert(hero.contains("data-src=\"/media/launch.webm\""))
     assert(hero.contains("data-src=\"/media/launch.mp4\""))
     assert(hero.contains("<track kind=\"captions\""))
     assert(hero.contains("srclang=\"en-AU\""))
     assert(hero.contains("role=\"toolbar\""))
     assert(hero.contains("data-video-action=\"toggle-play\""))
+    assert(hero.contains("aria-pressed=\"false\""))
     assert(hero.contains("<kbd class=\"bsq-kbd\">Space</kbd>"))
     assert(hero.contains("bsq-ecg-line"))
+    let js = render_island_script().into_str()
+    assert(js.contains("tag==='BUTTON'"))
+    assert(js.contains("navBtn.closest('.bsq-header')"))
 }
 
 test "terminal and copy-prompt cards escape html via pkg/html and include aria-live feedback" {
@@ -109,6 +114,7 @@ test "benchmark bar strip clamps percents and renders accessible meter roles" {
         BenchmarkMetric { label: "Over-cap", value_text: "120", unit: "%", percent: 140u64, accent: .Crimson, note: "Clamped safely" },
     ]
     let s = render_benchmark_strip("Performance", "Measured with zero CLS.", metrics).into_str()
+    assert(s.contains("data-zone=\"proof\""))
     assert(s.contains("role=\"meter\""))
     assert(s.contains("aria-valuenow=\"94\""))
     assert(s.contains("aria-valuenow=\"100\""))

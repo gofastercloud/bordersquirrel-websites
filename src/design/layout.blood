@@ -48,7 +48,7 @@ pub struct LayoutSpec {
 /// Returns the canonical live ecosystem switcher links across `*.bordersquirrel.io`.
 pub fn default_ecosystem_links() -> Vec<EcosystemLink> {
     [
-        EcosystemLink { site: .Hub, label: "bordersquirrel.io", href: "https://bordersquirrel.io/", status_label: "Online", is_crimson: false },
+        EcosystemLink { site: .Hub, label: "hub", href: "https://bordersquirrel.io/", status_label: "Online", is_crimson: false },
         EcosystemLink { site: .Jugular, label: "jugular", href: "https://jugular.bordersquirrel.io/", status_label: "Online", is_crimson: true },
         EcosystemLink { site: .WasmShark, label: "wasmshark", href: "https://wasmshark.bordersquirrel.io/", status_label: "Online", is_crimson: false },
         EcosystemLink { site: .Pacemaker, label: "pacemaker", href: "https://pacemaker.bordersquirrel.io/", status_label: "Online", is_crimson: false },
@@ -73,7 +73,7 @@ pub fn default_layout_spec(
         active_site: active_site,
         nav_links: nav_links.clone(),
         ecosystem_links: default_ecosystem_links(),
-        footer_tagline: "Engineered in Australia with pure Blood 0.0.25, Obsidian Noir contrast, and zero JavaScript bloat.",
+        footer_tagline: "Engineered in Australia with Blood 0.0.25, high-contrast dark surfaces, and small progressive scripts.",
         copyright_line: "© 2026 BorderSquirrel. All colours verified against WCAG AAA contrast.",
     }
 }
@@ -89,10 +89,10 @@ pub fn render_skip_links() -> html.Html {
     b.finish()
 }
 
-/// Renders the live ecosystem switcher bar connecting all `*.bordersquirrel.io` properties.
+/// Renders the ecosystem switcher pills connecting all `*.bordersquirrel.io` properties.
 pub fn render_ecosystem_switcher(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
     let b = html.Buffer.new()
-    b.open("nav", [("class", "bsq-container bsq-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
+    b.open("nav", [("class", "bsq-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
     for link in links {
         let dot_cls = if link.is_crimson { "bsq-live-dot bsq-live-dot--crimson" } else { "bsq-live-dot" }
         if link.site == active {
@@ -109,10 +109,10 @@ pub fn render_ecosystem_switcher(active: EcosystemSite, links: Vec<EcosystemLink
     b.finish()
 }
 
-/// Renders the responsive semantic header with subtle geometric squirrel monogram and switcher.
+/// Renders a single-bar responsive semantic header with geometric monogram and switcher.
 pub fn render_navbar(spec: LayoutSpec) -> html.Html {
     let b = html.Buffer.new()
-    b.open("header", [("class", "bsq-header"), ("role", "banner")])
+    b.open("header", [("class", "bsq-header"), ("role", "banner"), ("data-open", "false")])
     b.open("div", [("class", "bsq-container bsq-nav-inner")])
     b.open("a", [("class", "bsq-brand"), ("href", spec.brand_href.clone())])
     b.raw_trusted(render_monogram_svg("bsq-monogram", spec.brand_name))
@@ -132,8 +132,8 @@ pub fn render_navbar(spec: LayoutSpec) -> html.Html {
     }
     b.close("ul")
     b.close("nav")
-    b.close("div")
     b.html(render_ecosystem_switcher(spec.active_site, spec.ecosystem_links))
+    b.close("div")
     b.close("header")
     b.finish()
 }

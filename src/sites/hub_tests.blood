@@ -9,12 +9,18 @@ test "hub page includes AAA landmarks, en-AU lang, hero artwork, and LCP hints" 
     assert(html.contains("role=\"banner\""))
     assert(html.contains("<main id=\"main-content\" tabindex=\"-1\">"))
     assert(html.contains("role=\"contentinfo\""))
-    assert(html.contains("/assets/hero/hub_hero.jpg"))
+    assert(html.contains("./assets/hero/hub_hero.jpg"))
     assert(html.contains("fetchpriority=\"high\""))
     assert(html.contains("width=\"1920\""))
     assert(html.contains("height=\"1080\""))
-    assert(html.contains("/assets/hero/design_system_specimen.jpg"))
+    assert(html.contains("./assets/hero/design_system_specimen.jpg"))
     assert(html.contains("loading=\"lazy\""))
+    assert(html.contains("data-zone=\"hero\""))
+    assert(html.contains("data-zone=\"proof\""))
+    assert(html.contains("Now you can find sharp engineering tools and consistent worlds in one quiet place."))
+    assert(html.contains("BorderSquirrel workshop for engineers and worldbuilders"))
+    assert(html.contains("&lt; 100 KiB") || html.contains("< 100"))
+    assert(!html.contains("Obsidian Void #07080B · Arterial Crimson #E11D48"))
 }
 
 test "hub page links all four Blood ecosystem subdomains and davebarton.cc" {

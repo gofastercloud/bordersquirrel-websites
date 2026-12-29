@@ -18,16 +18,20 @@ test "jugular page includes AAA landmarks, en-AU lang, SEO tags, and JSON-LD" {
     assert(html.contains("@media (prefers-reduced-motion: reduce)"))
 }
 
-test "jugular hero mounts lazy blood.demo/bloodshot 30s video stage with poster and captions" {
+test "jugular hero mounts data-zone hero, lazy 30s video stage, relative poster, and captions" {
     let body = render_jugular_body().into_str()
     assert(body.contains("bsq-jug-hero-shell"))
-    assert(body.contains("/assets/hero/jugular_poster.jpg"))
+    assert(body.contains("data-zone=\"hero\""))
+    assert(body.contains("data-zone=\"proof\""))
+    assert(body.contains("Autonomous software factory for engineering teams"))
+    assert(body.contains("Now you can delegate coding tasks without waking up to broken builds."))
+    assert(body.contains("poster=\"./assets/hero/jugular_poster.jpg\""))
     assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.webm"))
     assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.mp4"))
     assert(body.contains("https://demo.bordersquirrel.io/jugular/launch-30s.en-AU.vtt"))
     assert(body.contains("preload=\"none\""))
-    assert(body.contains("blood.demo + bloodshot"))
     assert(body.contains("srclang=\"en-AU\""))
+    assert(!body.contains("Poster: /assets/hero/"))
 }
 
 test "jugular includes interactive 2-cycle Builder-Critic -> CTO Tie-Breaker explorer" {
@@ -53,6 +57,7 @@ test "jugular covers security, SoD, warrants, zero hand-cranking, and ops envelo
     assert(body.contains("FactoryOps"))
     assert(body.contains("PMOps"))
     assert(body.contains("Contract seam"))
+    assert(body.contains("Output artefact"))
     assert(body.contains("behaviour"))
 }
 
@@ -70,7 +75,7 @@ test "jugular prose avoids common AI-slop clichés" {
 
 test "jugular helpers return expected URL, nav, benchmark, and card counts" {
     assert(jugular_url() == "https://jugular.bordersquirrel.io/")
-    assert(jugular_nav_links().len() == 5)
+    assert(jugular_nav_links().len() == 4)
     assert(jugular_benchmarks().len() == 4)
     assert(jugular_security_cards().len() == 4)
 }
