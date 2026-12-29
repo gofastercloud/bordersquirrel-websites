@@ -1,9 +1,9 @@
 /// Deterministic tests for the pure-Blood multi-site static generator (`bsq.web`).
 namespace bsq.web
 
-test "deploy_sites lists all five v2 wrangler targets with unique slugs and studio hero plates" {
+test "deploy_sites lists all seven v2 wrangler targets with unique slugs and studio hero plates" {
     let sites = deploy_sites()
-    assert(sites.len() == 5u64)
+    assert(sites.len() == 7u64)
     let seen = Set.new<str>()
     let posters = Set.new<str>()
     for spec in sites {
@@ -20,15 +20,19 @@ test "deploy_sites lists all five v2 wrangler targets with unique slugs and stud
     assert(seen.contains("telltale"))
     assert(seen.contains("wireglass"))
     assert(seen.contains("cutaway"))
-    assert(posters.len() == 6u64)
+    assert(seen.contains("sightline"))
+    assert(seen.contains("bloodpool"))
+    assert(posters.len() == 8u64)
     assert(posters.contains("telltale_poster.jpg"))
     assert(posters.contains("wireglass_poster.jpg"))
     assert(posters.contains("cutaway_hero.jpg"))
+    assert(posters.contains("sightline_poster.jpg"))
+    assert(posters.contains("bloodpool_poster.jpg"))
 }
 
-test "all_sites lists all five bordersquirrel properties with unique slugs and all 6 hero posters" {
+test "all_sites lists all seven bordersquirrel properties with unique slugs and all 8 hero posters" {
     let sites = all_sites()
-    assert(sites.len() == 5u64)
+    assert(sites.len() == 7u64)
     assert(site_count() == sites.len())
     let seen = Set.new<str>()
     let posters = Set.new<str>()
@@ -41,10 +45,12 @@ test "all_sites lists all five bordersquirrel properties with unique slugs and a
             posters.insert(asset.clone())
         }
     }
-    assert(posters.len() == 6u64)
+    assert(posters.len() == 8u64)
     assert(posters.contains("telltale_poster.jpg"))
     assert(posters.contains("wireglass_poster.jpg"))
     assert(posters.contains("cutaway_hero.jpg"))
+    assert(posters.contains("sightline_poster.jpg"))
+    assert(posters.contains("bloodpool_poster.jpg"))
 }
 
 test "robots.txt and sitemap.xml include canonical hostnames" {
@@ -161,6 +167,8 @@ test "404.html and favicon.svg render accessible Border-Spiral assets with zero 
     assert(page_404.contains("https://wireglass.bordersquirrel.io/"))
     assert(page_404.contains("https://telltale.bordersquirrel.io/"))
     assert(page_404.contains("https://cutaway.bordersquirrel.io/"))
+    assert(page_404.contains("https://sightline.bordersquirrel.io/"))
+    assert(page_404.contains("https://bloodpool.bordersquirrel.io/"))
     assert(!page_404.contains("<script"))
     assert(!page_404.contains("bsq"))
     assert(page_404.contains("@media (prefers-reduced-motion: reduce)"))
@@ -247,12 +255,12 @@ test "build_all_sites writes hashed hero posters, WOFF2 fonts, external CSS/JS b
         }
 
         let summary = build_all_sites("dist", "assets", "", "")?
-        assert(summary.sites_built == 5u64)
-        assert(summary.headers_written == 5u64)
-        assert(summary.styles_written == 5u64)
-        assert(summary.scripts_written == 5u64)
-        assert(summary.assets_copied == 9u64)
-        assert(summary.fonts_copied == 25u64)
+        assert(summary.sites_built == 7u64)
+        assert(summary.headers_written == 7u64)
+        assert(summary.styles_written == 7u64)
+        assert(summary.scripts_written == 7u64)
+        assert(summary.assets_copied == 11u64)
+        assert(summary.fonts_copied == 35u64)
 
         assert(!std.sys.Fs.exists("dist/pacemaker/index.html")?)
         assert(!std.sys.Fs.exists("dist/wasmshark/index.html")?)

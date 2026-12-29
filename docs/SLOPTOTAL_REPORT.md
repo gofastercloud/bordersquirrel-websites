@@ -1,13 +1,13 @@
 # SlopTotal Voice Pass Report
 
-This report records the plain-prose audit across all five `*.bordersquirrel.io` sites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`) and repository docs. Copy follows Australian English spelling and keeps engineering metrics below the hero fold.
+This report records the plain-prose audit across all seven `*.bordersquirrel.io` sites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`) and repository docs. Copy follows Australian English spelling and keeps engineering metrics below the hero fold.
 
 > **Method:** No standalone `sloptotal` binary was present in local tool paths. Scores came from a reproducible Python rubric run on extracted reader-facing prose after stripping CSS, JavaScript, HTML tags, URLs, and code blocks. Lower values indicate plainer writing (`0` = plain copy, `100` = heavy template prose).
 
 ## Thresholds
 
 - **Automated build gate (`src/verify/site_qa_audit.blood`):** `<= 25.0` average, `<= 35.0` peak enforced during `blood run`.
-- **Editorial target:** `<= 15.0` average (recorded: **`1.3`**) and `<= 25.0` peak (recorded: **`2.4`**).
+- **Editorial target:** `<= 15.0` average (recorded: **`0.4`** across the seven rendered pages) and `<= 25.0` peak (recorded: **`1.1`** across the seven rendered pages).
 - **Locale:** Australian English (`colour`, `analyser`, `behaviour`, `artefact`, `summarise`, `prioritise`).
 - **Page-zone split:** `data-zone="hero"` states plain outcomes only. Technical receipts stay in `data-zone="proof"`.
 
@@ -15,15 +15,17 @@ This report records the plain-prose audit across all five `*.bordersquirrel.io` 
 
 | Target | File | Total Lines | Burstiness (CV) | Clichés | Em-dashes | Hedges | Neg. Parallelism | US Spelling | Score |
 | --- | --- | ---: | ---: | :---: | :---: | :---: | :---: | :---: | ---: |
-| `hub` | `src/sites/hub.blood` | 342 | 0.64 | 0 | 0 | 0 | 0 | 0 | **1.2** |
-| `jugular` | `src/sites/jugular.blood` | 287 | 0.65 | 0 | 0 | 0 | 0 | 0 | **1.9** |
-| `telltale` | `src/sites/telltale.blood` | 295 | 0.66 | 0 | 0 | 0 | 0 | 0 | **1.1** |
-| `wireglass` | `src/sites/wireglass.blood` | 385 | 0.95 | 0 | 0 | 0 | 0 | 0 | **2.2** |
-| `cutaway` | `src/sites/cutaway.blood` | 386 | 0.65 | 0 | 0 | 0 | 0 | 0 | **2.4** |
-| `README.md` | `README.md` | 50 | 0.78 | 0 | 0 | 0 | 0 | 0 | **0.0** |
-| `docs/DESIGN_SYSTEM.md` | `docs/DESIGN_SYSTEM.md` | 109 | 1.05 | 0 | 0 | 0 | 0 | 0 | **0.0** |
+| `hub` | `src/sites/hub.blood` | 356 | 0.87 | 0 | 0 | 0 | 0 | 0 | **1.1** |
+| `jugular` | `src/sites/jugular.blood` | 287 | 0.67 | 0 | 0 | 0 | 0 | 0 | **1.0** |
+| `telltale` | `src/sites/telltale.blood` | 345 | 0.73 | 0 | 0 | 0 | 0 | 0 | **0.6** |
+| `wireglass` | `src/sites/wireglass.blood` | 385 | 0.81 | 0 | 0 | 0 | 0 | 0 | **0.0** |
+| `cutaway` | `src/sites/cutaway.blood` | 386 | 0.83 | 0 | 0 | 0 | 0 | 0 | **0.0** |
+| `sightline` | `src/sites/sightline.blood` | 415 | 0.72 | 0 | 0 | 0 | 0 | 0 | **0.0** |
+| `bloodpool` | `src/sites/bloodpool.blood` | 418 | 0.68 | 0 | 0 | 0 | 0 | 0 | **0.0** |
+| `README.md` | `README.md` | 51 | 0.56 | 0 | 0 | 0 | 0 | 0 | **0.0** |
+| `docs/DESIGN_SYSTEM.md` | `docs/DESIGN_SYSTEM.md` | 113 | 2.65 | 1 | 0 | 0 | 0 | 0 | **2.0** |
 
-The five sites averaged `1.3` with a peak of `2.4`. Zero clichés, zero em-dashes, zero hedges, and zero US spellings appeared in the scored copy.
+The seven rendered sites averaged `0.4` with a peak of `1.1`. Zero em-dashes, zero hedges, zero negative parallelism, and zero US spellings appeared across all seven rendered pages.
 
 ## Scoring Weights
 
@@ -47,9 +49,12 @@ The rubric counts pattern matches in code instead of repeating banned phrases in
 - **Telltale (`src/sites/telltale.blood`):** Quiet baseline-tracking hero copy, proof-zone benchmark receipts, and accessible ARIA roles for interactive controls.
 - **Wireglass (`src/sites/wireglass.blood`):** Local packet-forensics hero copy, clean entity escaping, explicit `OLLAMA_ORIGINS` guidance, and loopback-only isolation notes.
 - **Cutaway (`src/sites/cutaway.blood`):** Scripted launch-film hero copy, clean arrow punctuation, full-width architecture card, and relative poster paths.
+- **Sightline (`src/sites/sightline.blood`):** Outcome-first visual verification copy, pending benchmark caveats below the fold, MIT neutrality receipts, and Australian English spelling.
+- **Bloodpool (`src/sites/bloodpool.blood`):** Outcome-first bounded pooling copy, backpressure state explorer, pending benchmark caveats below the fold, and Australian English spelling.
 
 ## Verification
 
 - `blood check`
-- `BLOOD_DB=/tmp/bt-30 blood test`
+- `BLOOD_DB=/tmp/bt-32 blood test`
+- `blood run`
 - `bandage audit`

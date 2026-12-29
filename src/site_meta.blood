@@ -1,6 +1,6 @@
 /// Pure-Blood emitters for `llms.txt` (`llmstxt.org`) and RFC 9116 `.well-known/security.txt`.
 ///
-/// Generates public, static metadata for all five `*.bordersquirrel.io` properties
+/// Generates public, static metadata for all seven `*.bordersquirrel.io` properties
 /// with Australian English copy and zero private-repository details.
 namespace bsq.web
 
@@ -44,6 +44,8 @@ fn render_hub_llms(hostname: str) -> str {
         md_link("Telltale", "https://telltale.bordersquirrel.io/", "AI-first metrics engine with Learning Mode and an 11-tool MCP server."),
         md_link("Wireglass", "https://wireglass.bordersquirrel.io/", "Local browser packet analyser built in pure Blood WebAssembly."),
         md_link("Cutaway", "https://cutaway.bordersquirrel.io/", "Scripted product demo studio with captioned launch films."),
+        md_link("Sightline", "https://sightline.bordersquirrel.io/", "Visual and layout verification for any web stack with zero language lock-in."),
+        md_link("Bloodpool", "https://bloodpool.bordersquirrel.io/", "Bounded connection pooling with explicit backpressure and zero Blood lock-in."),
     ])
     let opt = optional_links(hostname)
     opt.push(md_link("WorldBuilder repository", "https://github.com/gofastercloud/worldbuilder", "Public WorldBuilder source repository."))
@@ -134,6 +136,46 @@ fn render_cutaway_llms(hostname: str) -> str {
     out
 }
 
+fn render_sightline_llms(hostname: str) -> str {
+    let out = llms_header(
+        "Sightline",
+        "MIT open-source visual and layout verification for any web framework or static site, with zero language lock-in.",
+        "Checks rendered pages across desktop, laptop, mobile, contrast, and reduced-motion profiles to catch broken layouts and visual drift before release.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", "https://${hostname}/", "Overview of Sightline visual verification and layout diffing."),
+        md_link("Inspector", "https://${hostname}/#profiles", "Interactive viewport, contrast, and reduced-motion inspection profiles."),
+        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with workstation and CI runner caveats."),
+        md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero lock-in neutrality receipts, and launch readiness."),
+    ])
+    push_section(mut out, "Ecosystem", [
+        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+        md_link("Sightline repository", "https://github.com/gofastercloud/sightline", "Public MIT open-source repository."),
+    ])
+    push_section(mut out, "Optional", optional_links(hostname))
+    out
+}
+
+fn render_bloodpool_llms(hostname: str) -> str {
+    let out = llms_header(
+        "Bloodpool",
+        "MIT open-source bounded connection pooling with explicit backpressure, graceful draining, and zero Blood lock-in.",
+        "Keeps backend connection pools steady under traffic spikes with strict ceilings, bounded queues, and plain operational diagnostics.",
+    )
+    push_section(mut out, "Pages", [
+        md_link("Home", "https://${hostname}/", "Overview of Bloodpool bounded connection pooling and backpressure."),
+        md_link("Pool Model", "https://${hostname}/#pool-model", "Interactive explorer for steady, burst, saturation, and drain modes."),
+        md_link("Benchmarks", "https://${hostname}/#benchmarks", "Pending benchmark methodology with loopback and routed network caveats."),
+        md_link("Trust", "https://${hostname}/#trust", "MIT licence, zero Blood lock-in receipts, and launch readiness."),
+    ])
+    push_section(mut out, "Ecosystem", [
+        md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),
+        md_link("Bloodpool repository", "https://github.com/gofastercloud/bloodpool", "Public MIT open-source repository."),
+    ])
+    push_section(mut out, "Optional", optional_links(hostname))
+    out
+}
+
 fn render_generic_llms(spec: SiteBuildSpec) -> str {
     let out = llms_header(
         spec.og_title.clone(),
@@ -155,6 +197,8 @@ pub fn render_llms_txt(spec: SiteBuildSpec) -> str {
         "telltale" => render_telltale_llms(spec.hostname),
         "wireglass" => render_wireglass_llms(spec.hostname),
         "cutaway" => render_cutaway_llms(spec.hostname),
+        "sightline" => render_sightline_llms(spec.hostname),
+        "bloodpool" => render_bloodpool_llms(spec.hostname),
         _ => render_generic_llms(spec),
     }
 }

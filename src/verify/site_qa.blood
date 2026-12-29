@@ -1,7 +1,7 @@
 /// Automated HTML, accessibility, SEO, strict-CSP, Page-Zone, and bundle QA suite.
 ///
 /// Verifies every pre-rendered page, extracted `ScriptBundle`, and per-site `_headers`
-/// across all five `*.bordersquirrel.io` properties.
+/// across all seven `*.bordersquirrel.io` properties.
 namespace bsq.verify
 
 /// Single QA check failure recorded against a rendered page, bundle, or `_headers` file.
@@ -413,7 +413,7 @@ pub fn audit_html_document(site_slug: str, doc: str, budget_bytes: u64) -> SiteQ
     audit_site_with_bundles(site_slug, doc, [], budget_bytes)
 }
 
-/// Runs the full QA audit across all five sites, their external JS bundles, and `_headers`.
+/// Runs the full QA audit across all seven sites, their external JS bundles, and `_headers`.
 pub fn verify_all_sites() -> Vec<SiteQaReport> {
     let budget = initial_budget_bytes()
     let reports: Vec<SiteQaReport> = []

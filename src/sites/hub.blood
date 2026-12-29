@@ -24,7 +24,7 @@ pub fn hub_nav_links() -> Vec<(str, str)> {
     [("Tools", "#ecosystem"), ("Design System", "#design-system"), ("WorldBuilder", "#worldbuilder"), ("Trust", "./trust/index.html")]
 }
 
-/// Returns the four BorderSquirrel products with explicit licence boundaries.
+/// Returns the six BorderSquirrel products with explicit licence boundaries.
 pub fn hub_tools() -> Vec<HubToolSpec> {
     [
         HubToolSpec {
@@ -54,6 +54,20 @@ pub fn hub_tools() -> Vec<HubToolSpec> {
             description: "Turn versioned scripts into captioned launch films with matched posters, lazy streams, and visual quality checks before publish.",
             href: "https://cutaway.bordersquirrel.io/", cta_label: "Open Cutaway",
             repo_url: "https://github.com/gofastercloud/cutaway", accent_class: "bds-hub-card--primary",
+        },
+        HubToolSpec {
+            id: "tool-sightline", name: "Sightline", kicker: "Visual verification",
+            licence_label: "MIT open source",
+            description: "Catch broken layouts, contrast slips, and visual drift across desktop and mobile profiles with zero language lock-in.",
+            href: "https://sightline.bordersquirrel.io/", cta_label: "Open Sightline",
+            repo_url: "https://github.com/gofastercloud/sightline", accent_class: "bds-hub-card--secondary",
+        },
+        HubToolSpec {
+            id: "tool-bloodpool", name: "Bloodpool", kicker: "Bounded connection pooling",
+            licence_label: "MIT open source",
+            description: "Keep backend pools steady under sudden traffic spikes using explicit backpressure, graceful draining, and zero Blood lock-in.",
+            href: "https://bloodpool.bordersquirrel.io/", cta_label: "Open Bloodpool",
+            repo_url: "https://github.com/gofastercloud/bloodpool", accent_class: "bds-hub-card--ok",
         },
     ]
 }
@@ -125,8 +139,8 @@ fn render_ecosystem_section() -> html.Html {
     b.open("section", [("id", "ecosystem"), ("class", "bds-section"), ("aria-labelledby", "ecosystem-heading")])
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "Focused tool index")
-    b.element("h2", [("id", "ecosystem-heading")], "Four focused tools with clear licence labels.")
-    b.element("p", [("class", "bds-lead")], "Pick the tool that fits today's job. Jugular by Bordersquirrel is proprietary private-beta software; Telltale, Wireglass, and Cutaway are MIT open source.")
+    b.element("h2", [("id", "ecosystem-heading")], "Six focused tools with clear licence labels.")
+    b.element("p", [("class", "bds-lead")], "Pick the tool that fits today's job. Jugular by Bordersquirrel is proprietary private-beta software; Telltale, Wireglass, Cutaway, Sightline, and Bloodpool are MIT open source.")
     b.open("div", [("class", "bds-hub-grid")])
     for tool in hub_tools() {
         b.open("article", [("id", tool.id.clone()), ("class", "bds-hub-card ${tool.accent_class}")])
@@ -289,7 +303,7 @@ fn render_dave_section() -> html.Html {
 
 fn hub_seo_head() -> str {
     let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"BorderSquirrel: Sharp Engineering Tools &amp; WorldBuilder\"><meta property=\"og:description\" content=\"Workshop index for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, WorldBuilder, and the Ironbark and Obsidian design system.\">\n")
+    out.push("<meta property=\"og:title\" content=\"BorderSquirrel: Sharp Engineering Tools &amp; WorldBuilder\"><meta property=\"og:description\" content=\"Workshop index for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and the Ironbark and Obsidian design system.\">\n")
     out.push("<meta property=\"og:url\" content=\"https://bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://bordersquirrel.io/assets/hero/hub_hero.jpg\">\n")
     out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"BorderSquirrel: Sharp Engineering Tools\"><meta name=\"twitter:description\" content=\"Focused engineering tools with clear licence labels and WCAG AAA Ironbark and Obsidian themes.\"><meta name=\"twitter:image\" content=\"https://bordersquirrel.io/assets/hero/hub_hero.jpg\">\n")
     out
@@ -300,7 +314,7 @@ pub fn render_hub_body() -> html.Html {
     let b = html.Buffer.new()
     b.html(render_hub_hero())
     b.html(bds.sites.trust.render_bds_ledger("BorderSquirrel workshop receipts", [
-        ("4", "Focused tools", "Shipping, monitoring, captures, and launch demos"),
+        ("6", "Focused tools", "Shipping, monitoring, captures, demos, visual checks, and pooling"),
         ("< 1.0s", "Edge load target", "Pre-rendered static pages on Cloudflare Workers"),
         ("18.3:1", "Body contrast", "Primary text over obsidian background (exceeds AAA)"),
         ("< 100 KiB", "Page budget", "Combined HTML and CSS ceiling checked per build"),
@@ -322,7 +336,7 @@ pub fn render_hub_page() -> html.Html {
     b.void_element("meta", [("charset", "utf-8")])
     b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
     b.void_element("meta", [("name", "color-scheme"), ("content", "dark light")])
-    b.void_element("meta", [("name", "description"), ("content", "Independent workshop for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, WorldBuilder, and Ironbark and Obsidian BDS.")])
+    b.void_element("meta", [("name", "description"), ("content", "Independent workshop for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and Ironbark and Obsidian BDS.")])
     b.void_element("link", [("rel", "canonical"), ("href", hub_url())])
     b.element("title", [], "BorderSquirrel: Sharp Engineering Tools & WorldBuilder")
     b.style(html.Css.raw_trusted(hub_css()))

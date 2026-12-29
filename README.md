@@ -9,6 +9,8 @@ Pure **Blood 0.0.25** shared design system and static product sites for the Bord
 - **`telltale.bordersquirrel.io`**: AI-first metrics engine written in Blood with Learning Mode and an 11-tool MCP server.
 - **`wireglass.bordersquirrel.io`**: Pure-Blood WebAssembly local packet analyser with zero upload egress.
 - **`cutaway.bordersquirrel.io`**: Scripted product demo studio delivering captioned launch films.
+- **`sightline.bordersquirrel.io`**: Visual and layout verification for any web stack with zero language lock-in.
+- **`bloodpool.bordersquirrel.io`**: Bounded connection pooling with explicit backpressure and zero Blood lock-in.
 
 Built with Blood `0.0.25`, `BloodHeroUI v0.2.0`, and staged studio artwork.
 
@@ -31,12 +33,14 @@ Each site builds to `dist/<slug>/` with pre-rendered semantic HTML5, BLAKE3-hash
 - `telltale.bordersquirrel.io` presents Telltale benchmarks, agent setup guidance, Learning Mode, and the 11-tool MCP Explorer.
 - `wireglass.bordersquirrel.io` presents Wireglass packet forensics, the JA4 filter playground, and explicit loopback Ollama isolation.
 - `cutaway.bordersquirrel.io` presents Cutaway launch films with WebVTT captions and cross-origin media headers.
+- `sightline.bordersquirrel.io` presents Sightline visual verification profiles, neutrality receipts, and pending benchmark methodology.
+- `bloodpool.bordersquirrel.io` presents Bloodpool bounded connection pooling modes, backpressure controls, and pending benchmark methodology.
 
 ## Documentation & Verification
 
 - [Design System & QA Gates](docs/DESIGN_SYSTEM.md): OKLCH Ironbark and Obsidian tokens, WCAG AAA contrast invariants, component kit, portable exports, and Lighthouse-readiness gates.
-- [SlopTotal Voice Report](docs/SLOPTOTAL_REPORT.md): Prose audit scores and automated threshold policy across all five sites and public docs.
-- Automated QA suite: `src/verify/site_qa.blood` and `src/verify/site_qa_tests.blood` check landmarks, single `<h1>`, `alt` text and explicit image dimensions, `<track kind="captions">` on videos, `prefers-reduced-motion` CSS, strict-CSP script hygiene, SEO/OpenGraph tags, and the `< 100 KiB` initial HTML+CSS budget across all five sites.
+- [SlopTotal Voice Report](docs/SLOPTOTAL_REPORT.md): Prose audit scores and automated threshold policy across all seven sites and public docs.
+- Automated QA suite: `src/verify/site_qa.blood` and `src/verify/site_qa_tests.blood` check landmarks, single `<h1>`, `alt` text and explicit image dimensions, `<track kind="captions">` on videos, `prefers-reduced-motion` CSS, strict-CSP script hygiene, SEO/OpenGraph tags, and the `< 100 KiB` initial HTML+CSS budget across all seven sites.
 - Recursive build audit: `src/verify/site_qa_audit.blood` runs at the end of `blood run` to scan `dist/**`, `docs/**`, and `README.md` for legacy tokens, Jugular IP leaks in `dist/jugular/**`, and SlopTotal prose thresholds (`<= 25.0` average, `<= 35.0` peak).
 
 ```sh

@@ -1,4 +1,4 @@
-/// Deterministic QA verification tests for all five `*.bordersquirrel.io` sites.
+/// Deterministic QA verification tests for all seven `*.bordersquirrel.io` sites.
 namespace bsq.verify
 
 fn valid_fixture() -> str {
@@ -24,9 +24,9 @@ fn valid_fixture() -> str {
     doc
 }
 
-test "all five bordersquirrel sites pass HTML, a11y, SEO, CSP, Page-Zone, bundle, and _headers checks" {
+test "all seven bordersquirrel sites pass HTML, a11y, SEO, CSP, Page-Zone, bundle, and _headers checks" {
     let reports = verify_all_sites()
-    assert(reports.len() == 5u64)
+    assert(reports.len() == 7u64)
     assert(all_reports_passed(reports.clone()))
     for r in reports {
         assert(r.passed)
@@ -59,6 +59,10 @@ test "media counts match expected hero images and captioned videos across sites"
         }
         if r.site_slug == "jugular" || r.site_slug == "telltale" || r.site_slug == "wireglass" {
             assert(r.metrics.video_count == 1u64)
+        }
+        if r.site_slug == "sightline" || r.site_slug == "bloodpool" {
+            assert(r.metrics.img_count >= 1u64)
+            assert(r.metrics.video_count == 0u64)
         }
     }
 }
@@ -312,5 +316,23 @@ test "audit_dist_and_docs enforces SlopTotal peak (35) and average (25) threshol
         assert(peak <= 35.0)
         assert(findings.len() == 1u64)
         assert(findings[0].check == "sloptotal-avg")
+    }
+}
+
+test "audit_dist_and_docs rejects jugular references in sightline and bloodpool index pages" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("dist/sightline")?
+        std.sys.Fs.make_dir_all("dist/bloodpool")?
+        std.sys.Fs.make_dir_all("docs")?
+        std.sys.write_text("docs/DESIGN.md", "# Design\n\nPlain prose explains the rules clearly.\n")?
+        std.sys.write_text("dist/sightline/index.html", "<html><body><h1>Sightline</h1><p>Clean visual checks with zero lock-in.</p></body></html>")?
+        std.sys.write_text("dist/bloodpool/index.html", "<html><body><h1>Bloodpool</h1><p>Bounded pools with explicit backpressure.</p></body></html>")?
+        let ok = audit_dist_and_docs("dist", "docs", "")?
+        assert(ok.passed)
+
+        std.sys.write_text("dist/sightline/index.html", "<html><body><h1>Sightline</h1><p>Mentions jugular internally.</p></body></html>")?
+        let bad = audit_dist_and_docs("dist", "docs", "")?
+        assert(!bad.passed)
+        assert(format_build_audit_report(bad).contains("neutrality-leak"))
     }
 }

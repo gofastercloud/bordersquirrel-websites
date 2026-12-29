@@ -1,9 +1,9 @@
 /// Deterministic tests for `llms.txt` and RFC 9116 `.well-known/security.txt` emitters.
 namespace bsq.web
 
-test "render_security_txt emits required RFC 9116 fields for all five sites" {
+test "render_security_txt emits required RFC 9116 fields for all seven sites" {
     let sites = all_sites()
-    assert(sites.len() == 5u64)
+    assert(sites.len() == 7u64)
     for spec in sites {
         let doc = render_security_txt(spec.clone())
         assert(doc.contains("Contact: mailto:security@bordersquirrel.io\n"))
@@ -18,7 +18,7 @@ test "render_security_txt emits required RFC 9116 fields for all five sites" {
     }
 }
 
-test "render_llms_txt follows llmstxt.org structure for all five sites" {
+test "render_llms_txt follows llmstxt.org structure for all seven sites" {
     for spec in all_sites() {
         let doc = render_llms_txt(spec.clone())
         assert(doc.starts_with("# "))
@@ -55,6 +55,22 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
             assert(doc.contains("https://telltale.bordersquirrel.io/"))
             assert(doc.contains("https://wireglass.bordersquirrel.io/"))
             assert(doc.contains("https://cutaway.bordersquirrel.io/"))
+            assert(doc.contains("https://sightline.bordersquirrel.io/"))
+            assert(doc.contains("https://bloodpool.bordersquirrel.io/"))
+        }
+        if spec.slug == "sightline" {
+            assert(doc.contains("# Sightline\n"))
+            assert(doc.contains("zero language lock-in"))
+            assert(doc.contains("https://github.com/gofastercloud/sightline"))
+            assert(!doc.contains("jugular"))
+            assert(!doc.contains("Jugular"))
+        }
+        if spec.slug == "bloodpool" {
+            assert(doc.contains("# Bloodpool\n"))
+            assert(doc.contains("zero Blood lock-in"))
+            assert(doc.contains("https://github.com/gofastercloud/bloodpool"))
+            assert(!doc.contains("jugular"))
+            assert(!doc.contains("Jugular"))
         }
         if spec.slug == "wireglass" {
             assert(doc.contains("analyser"))

@@ -1,6 +1,6 @@
 /// Pure-Blood 0.0.25 multi-site static generator CLI for `*.bordersquirrel.io`.
 ///
-/// Emits `dist/{hub,jugular,telltale,wireglass,cutaway}/` with pre-rendered HTML5,
+/// Emits `dist/{hub,jugular,telltale,wireglass,cutaway,sightline,bloodpool}/` with pre-rendered HTML5,
 /// external BLAKE3-hashed JavaScript bundles (`./assets/<slug>.<blake3-12>.js`),
 /// BLAKE3-hashed hero posters (`./assets/hero/<stem>.<blake3-12>.<ext>`),
 /// `asset-manifest.json`, OpenGraph metadata, `robots.txt`, `sitemap.xml`,
@@ -61,18 +61,20 @@ pub struct BuildSummary {
     pub headers_written: u64
 }
 
-/// Returns the five canonical v2 BorderSquirrel web properties matching `deploy/cloudflare/wrangler.*.jsonc`.
+/// Returns the seven canonical v2 BorderSquirrel web properties matching `deploy/cloudflare/wrangler.*.jsonc`.
 pub fn all_sites() -> Vec<SiteBuildSpec> {
     [
-        SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Telltale, Wireglass, Cutaway, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
+        SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Telltale, Wireglass, Cutaway, Sightline, Bloodpool, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
         SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular by Bordersquirrel — Autonomous Software Factory", og_description: "Proprietary private-beta autonomous software factory with bounded review loops, isolated workspaces, and independent verification.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
         SiteBuildSpec { slug: "telltale", hostname: "telltale.bordersquirrel.io", canonical_url: "https://telltale.bordersquirrel.io/", og_title: "Telltale — AI-First Metrics Engine in Pure Blood", og_description: "Low-overhead anomaly ingest, baseline drift detection, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/telltale_poster.jpg", hero_assets: ["telltale_poster.jpg"] },
         SiteBuildSpec { slug: "wireglass", hostname: "wireglass.bordersquirrel.io", canonical_url: "https://wireglass.bordersquirrel.io/", og_title: "Wireglass — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local TLS decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wireglass_poster.jpg", hero_assets: ["wireglass_poster.jpg"] },
         SiteBuildSpec { slug: "cutaway", hostname: "cutaway.bordersquirrel.io", canonical_url: "https://cutaway.bordersquirrel.io/", og_title: "Cutaway — Scripted Product Films in Pure Blood", og_description: "Scripted product demo studio delivering captioned launch films with visual quality checks.", og_image_path: "/assets/hero/cutaway_hero.jpg", hero_assets: ["cutaway_hero.jpg", "jugular_poster.jpg", "telltale_poster.jpg", "wireglass_poster.jpg"] },
+        SiteBuildSpec { slug: "sightline", hostname: "sightline.bordersquirrel.io", canonical_url: "https://sightline.bordersquirrel.io/", og_title: "Sightline: Visual Verification | BorderSquirrel", og_description: "MIT open-source visual and layout verification for any web framework or static site. Zero language lock-in.", og_image_path: "/assets/hero/sightline_poster.jpg", hero_assets: ["sightline_poster.jpg"] },
+        SiteBuildSpec { slug: "bloodpool", hostname: "bloodpool.bordersquirrel.io", canonical_url: "https://bloodpool.bordersquirrel.io/", og_title: "Bloodpool: Bounded Connection Pooling | BorderSquirrel", og_description: "MIT open-source bounded connection pooling with explicit backpressure, graceful draining, and zero Blood lock-in.", og_image_path: "/assets/hero/bloodpool_poster.jpg", hero_assets: ["bloodpool_poster.jpg"] },
     ]
 }
 
-/// Returns the five canonical Cloudflare deploy targets matching `all_sites()`.
+/// Returns the seven canonical Cloudflare deploy targets matching `all_sites()`.
 pub fn deploy_sites() -> Vec<SiteBuildSpec> {
     all_sites()
 }
@@ -199,6 +201,8 @@ pub fn render_site_artifacts(
         "telltale" => bds.sites.telltale.render_telltale_page().into_str(),
         "wireglass" => bds.sites.wireglass.render_wireglass_page().into_str(),
         "cutaway" => bds.sites.cutaway.render_cutaway_page().into_str(),
+        "sightline" => bds.sites.sightline.render_sightline_page().into_str(),
+        "bloodpool" => bds.sites.bloodpool.render_bloodpool_page().into_str(),
         _ => "",
     }
     if raw.is_empty() {
@@ -317,6 +321,8 @@ pub fn render_404_html(spec: SiteBuildSpec) -> str {
         ("wireglass", "https://wireglass.bordersquirrel.io/"),
         ("telltale", "https://telltale.bordersquirrel.io/"),
         ("cutaway", "https://cutaway.bordersquirrel.io/"),
+        ("sightline", "https://sightline.bordersquirrel.io/"),
+        ("bloodpool", "https://bloodpool.bordersquirrel.io/"),
     ] {
         b.open("li", [])
         b.element("a", [("href", href.clone())], label.clone())
@@ -492,7 +498,7 @@ pub fn build_site(
     }
 }
 
-/// Builds all five v2 BorderSquirrel deploy targets, or a single site when `site_filter` is non-empty.
+/// Builds all seven v2 BorderSquirrel deploy targets, or a single site when `site_filter` is non-empty.
 pub fn build_all_sites(
     out_root: str,
     assets_root: str,

@@ -58,6 +58,13 @@ fn is_jugular_public_path(path: str) -> bool {
     norm.contains("/jugular/") || norm.starts_with("jugular/")
 }
 
+fn is_neutral_product_index(path: str) -> bool {
+    let norm = path.replace("\\", "/")
+    (norm.contains("/sightline/") || norm.starts_with("sightline/")
+        || norm.contains("/bloodpool/") || norm.starts_with("bloodpool/"))
+        && is_site_index_html(norm)
+}
+
 /// Case-insensitive word-boundary search matching ASCII regex `\b<word>\b`.
 pub fn contains_word_ci(text: str, word: str) -> bool {
     let lower = std.text.ascii_lower_str(text)
@@ -293,6 +300,9 @@ fn audit_one_file(
         for term in find_jugular_ip_leaks(content.clone()) {
             push_finding(mut findings, "jugular-ip-leak", "${path}: forbidden internal term '${term}'")
         }
+    }
+    if is_neutral_product_index(path.clone()) && contains_word_ci(content.clone(), "jugular") {
+        push_finding(mut findings, "neutrality-leak", "${path}: neutral product page must not reference jugular")
     }
     if check_slop_html && is_site_index_html(path.clone()) {
         slop_scores.push(score_sloptotal_prose(path.clone(), content.clone(), false))
