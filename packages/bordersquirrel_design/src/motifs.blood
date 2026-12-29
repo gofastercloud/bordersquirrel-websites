@@ -1,0 +1,85 @@
+/// Geometric Border-Spiral brand motifs for the BorderSquirrel Design System (BDS).
+///
+/// Built on 1P `pkg/html` (`html.escape_attr`, `html.Buffer`, `html.Html`) so every
+/// emitted inline SVG safely escapes attributes and marks empty labels decorative.
+namespace bds.motifs
+
+/// Canonical Border-Spiral geometric brand mark specification.
+pub struct BorderSpiralMotif {
+    pub viewbox: str
+    pub frame_path: str
+    pub spiral_path: str
+    pub tail_divider_viewbox: str
+    pub tail_divider_path: str
+    pub watermark_opacity: f64
+    pub watermark_tile_px: u64
+    pub flick_deg: f64
+    pub lift_px: i64
+}
+
+/// Returns the canonical geometric Border-Spiral motif paths matching
+/// `docs/assets/bordersquirrel-monogram.svg`.
+pub fn border_spiral_motif() -> BorderSpiralMotif {
+    BorderSpiralMotif {
+        viewbox: "0 0 64 64",
+        frame_path: "M31 15H17L10 22V49L17 56H47L54 49V34H42",
+        spiral_path: "M36 9V17L47 22L52 27L46 31H34C27 31 22 36 22 42C22 47.5 26.5 51 31.5 51C36.5 51 40 47.5 40 43C40 39.5 37.5 37 34 37C31.5 37 29.5 38.8 29.5 41",
+        tail_divider_viewbox: "0 0 240 16",
+        tail_divider_path: "M0 12h104c10 0 12-9 20-9s10 9 20 9h96",
+        watermark_opacity: 0.04,
+        watermark_tile_px: 192,
+        flick_deg: 2.0,
+        lift_px: 1,
+    }
+}
+
+/// Renders the inline geometric Border-Spiral monogram SVG with strict escaping.
+pub fn render_monogram_svg(class_name: str, label: str) -> html.Html {
+    let m = border_spiral_motif()
+    let cls = html.escape_attr(class_name)
+    let vb = html.escape_attr(m.viewbox)
+    let frame = html.escape_attr(m.frame_path)
+    let spiral = html.escape_attr(m.spiral_path)
+    let trimmed = label.trim()
+    let b = html.Buffer.new()
+    if trimmed.is_empty() {
+        b.raw_trusted("<svg class=\"${cls}\" viewBox=\"${vb}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"square\" stroke-linejoin=\"miter\" aria-hidden=\"true\" focusable=\"false\"><path d=\"${frame}\"/><path d=\"${spiral}\"/></svg>")
+        return b.finish()
+    }
+    let lbl = html.escape_attr(trimmed)
+    b.raw_trusted("<svg class=\"${cls}\" viewBox=\"${vb}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"square\" stroke-linejoin=\"miter\" role=\"img\" aria-label=\"${lbl}\" focusable=\"false\"><title>${lbl}</title><path d=\"${frame}\"/><path d=\"${spiral}\"/></svg>")
+    b.finish()
+}
+
+/// Renders the decorative single-curve tail divider SVG.
+pub fn render_tail_divider_svg() -> html.Html {
+    let m = border_spiral_motif()
+    let vb = html.escape_attr(m.tail_divider_viewbox)
+    let path = html.escape_attr(m.tail_divider_path)
+    let b = html.Buffer.new()
+    b.raw_trusted("<svg class=\"bds-tail-divider\" viewBox=\"${vb}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" aria-hidden=\"true\" focusable=\"false\"><path d=\"${path}\"/></svg>")
+    b.finish()
+}
+
+/// Renders the geometric Border-Spiral merch emblem badge SVG matching
+/// `docs/assets/bordersquirrel-merch-badge.svg`.
+pub fn render_merch_badge_svg(class_name: str, label: str) -> html.Html {
+    let cls = html.escape_attr(class_name)
+    let trimmed = label.trim()
+    let b = html.Buffer.new()
+    if trimmed.is_empty() {
+        b.raw_trusted("<svg class=\"${cls}\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" focusable=\"false\">")
+    } else {
+        let lbl = html.escape_attr(trimmed)
+        b.raw_trusted("<svg class=\"${cls}\" viewBox=\"0 0 256 256\" role=\"img\" aria-label=\"${lbl}\" focusable=\"false\"><title>${lbl}</title>")
+    }
+    b.raw_trusted("<polygon points=\"64,16 192,16 240,64 240,192 192,240 64,240 16,192 16,64\" fill=\"#0B0D12\" stroke=\"#B69137\" stroke-width=\"4\"/>")
+    b.raw_trusted("<polygon points=\"70,28 186,28 228,70 228,186 186,228 70,228 28,186 28,70\" fill=\"none\" stroke=\"#5E5343\" stroke-width=\"1.5\"/>")
+    b.raw_trusted("<g transform=\"translate(64,46) scale(2.0)\" fill=\"none\" stroke=\"#F5F1E8\" stroke-width=\"4.5\" stroke-linecap=\"square\" stroke-linejoin=\"miter\">")
+    b.raw_trusted("<path d=\"M31 15H17L10 22V49L17 56H47L54 49V34H42\"/>")
+    b.raw_trusted("<path stroke=\"#E11D48\" d=\"M36 9V17L47 22L52 27L46 31H34C27 31 22 36 22 42C22 47.5 26.5 51 31.5 51C36.5 51 40 47.5 40 43C40 39.5 37.5 37 34 37C31.5 37 29.5 38.8 29.5 41\"/>")
+    b.raw_trusted("</g>")
+    b.raw_trusted("<text x=\"128\" y=\"204\" text-anchor=\"middle\" fill=\"#F5F1E8\" font-family=\"ui-monospace, Menlo, monospace\" font-size=\"15\" font-weight=\"600\" letter-spacing=\"3\">BORDERSQUIRREL</text>")
+    b.raw_trusted("</svg>")
+    b.finish()
+}

@@ -108,3 +108,30 @@ test "portable theme exports encode valid json and BloodHeroUI v0.2.0 ThemeDocum
     assert(s.reduced_motion_required)
     assert(s.bg_void == "#07080B")
 }
+
+test "ironbark and obsidian polarity aaa contrast invariants hold with direct assertions" {
+    let ib = ironbark_palette()
+    assert(ib[0].hex == "#F5F1E8")
+    assert(ib[0].css_var == "--bds-ib-surface-paper")
+    assert(ironbark_contrast_ok())
+    assert(obsidian_contrast_ok())
+    assert(polarity_contrast_ok(.Ironbark))
+    assert(polarity_contrast_ok(.Obsidian))
+    assert(border_spiral_viewbox() == "0 0 64 64")
+    let paper = Rgb { r: 245, g: 241, b: 232 }
+    let card = Rgb { r: 236, g: 229, b: 214 }
+    let ink = Rgb { r: 24, g: 20, b: 16 }
+    let muted = Rgb { r: 69, g: 60, b: 50 }
+    let rust_text = Rgb { r: 107, g: 29, b: 18 }
+    let euc_text = Rgb { r: 15, g: 75, b: 54 }
+    let harbour_text = Rgb { r: 14, g: 70, b: 88 }
+    let border_ui = Rgb { r: 94, g: 83, b: 67 }
+    assert(contrast_ratio(ink, paper) >= 7.0)
+    assert(contrast_ratio(ink, card) >= 7.0)
+    assert(contrast_ratio(muted, paper) >= 7.0)
+    assert(contrast_ratio(rust_text, paper) >= 7.0)
+    assert(contrast_ratio(euc_text, paper) >= 7.0)
+    assert(contrast_ratio(harbour_text, paper) >= 7.0)
+    assert(contrast_ratio(border_ui, paper) >= 4.5)
+    assert(contrast_ratio(border_ui, card) >= 4.5)
+}

@@ -1,0 +1,20 @@
+/// Unified BorderSquirrel Design System (BDS) package in pure 1P Blood 0.0.25.
+///
+/// Exports the canonical `bds.*` namespace, `--bds-*` CSS custom properties, and
+/// `.bds-*` component classes across Ironbark (light editorial AAA) and Obsidian
+/// (dark telemetry AAA) themes.
+///
+/// Base-policy note: this manifest declares only zero-FFI, zero-callback 1P Blood
+/// packages (`color`, `html`, `ui.tokens`) with `caps: []`. Native host adapters
+/// (`ui`, `ui.desktop`) require FFI/callback permissions and are intentionally not
+/// enabled in this base manifest without explicit base-policy opt-in.
+Package {
+    name: "bordersquirrel_design"
+    version: "0.1.0"
+    caps: []
+    deps: [
+        Dep { name: "color", source: .Blood }
+        Dep { name: "html", source: .Blood }
+        Dep { name: "ui.tokens", source: .Blood }
+    ]
+}

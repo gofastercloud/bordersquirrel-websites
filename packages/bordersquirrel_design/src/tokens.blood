@@ -1,0 +1,417 @@
+/// Canonical BorderSquirrel Design System (BDS) tokens in pure 1P Blood 0.0.25.
+///
+/// Defines dual OKLCH + linear sRGB (`color.Rgb`) tokens for Ironbark (warm light
+/// editorial paper) and Obsidian (deep dark telemetry), backed by 1P `pkg/color`
+/// WCAG 2.1 contrast auditing and 1P `pkg/ui.tokens` polarity mapping.
+namespace bds.tokens
+
+/// Canonical BDS colour polarity selector.
+@derive(Copy, Eq)
+pub enum PaletteId {
+    Ironbark
+    Obsidian
+}
+
+/// Role classification governing WCAG contrast thresholds.
+@derive(Copy, Eq)
+pub enum ColorRole {
+    Surface
+    BorderSubtle
+    BorderUi
+    BodyText
+    AccentBrand
+    AccentUi
+    AccentText
+    TelemetryData
+    TelemetryCritical
+}
+
+/// Perceptual OKLCH coordinate (`l` in 0..=1, `c` >= 0, `h` in 0..360).
+@derive(Copy)
+pub struct Oklch {
+    pub l: f64
+    pub c: f64
+    pub h: f64
+}
+
+/// Canonical BDS colour token backed by 1P `color.Rgb`.
+pub struct ColorToken {
+    pub name: str
+    pub css_var: str
+    pub oklch: Oklch
+    pub hex: str
+    pub rgb: color.Rgb
+    pub role: ColorRole
+}
+
+/// Fluid typography scale descriptor.
+pub struct TypeScaleToken {
+    pub name: str
+    pub css_var: str
+    pub family_var: str
+    pub size_clamp: str
+    pub line_height: str
+    pub tracking: str
+    pub weight: u64
+    pub tabular_nums: bool
+}
+
+/// Architectural spacing or radius token descriptor.
+pub struct SpaceToken {
+    pub name: str
+    pub css_var: str
+    pub value: str
+}
+
+/// Motion curve token descriptor with reduced-motion duration override.
+pub struct MotionToken {
+    pub name: str
+    pub css_var: str
+    pub duration_ms: u64
+    pub curve: str
+    pub reduced_duration_ms: u64
+}
+
+/// Structured surface triplet for JSON exports.
+@derive(std.Json)
+pub struct ThemeSurfacesJson {
+    pub canvas: str
+    pub card: str
+    pub elevated: str
+}
+
+/// Structured foreground triplet for JSON exports.
+@derive(std.Json)
+pub struct ThemeForegroundJson {
+    pub primary: str
+    pub secondary: str
+    pub muted: str
+}
+
+/// Deterministic JSON bundle encoded via 1P `std.json.encode`.
+@derive(std.Json)
+pub struct ThemeBundleJson {
+    pub id: str
+    pub name: str
+    pub version: str
+    pub polarity: str
+    @std.Json(rename: "accentPrimary")
+    pub accent_primary: str
+    @std.Json(rename: "accentSecondary")
+    pub accent_secondary: str
+    pub surfaces: ThemeSurfacesJson
+    pub foreground: ThemeForegroundJson
+    @std.Json(rename: "borderUi")
+    pub border_ui: str
+    @std.Json(rename: "focusRing")
+    pub focus_ring: str
+    @std.Json(rename: "wcagAaaBodyMin")
+    pub wcag_aaa_body_min: f64
+    @std.Json(rename: "wcagUiMin")
+    pub wcag_ui_min: f64
+}
+
+/// Converts 8-bit sRGB bytes into linear 1P `color.Rgb`.
+pub fn srgb_rgb(r: u8, g: u8, b: u8) -> color.Rgb {
+    color.Rgb.from_srgb_u8(r, g, b)
+}
+
+/// Computes WCAG 2.1 contrast ratio via 1P `color.contrast_ratio`.
+pub fn contrast_ratio(a: color.Rgb, b: color.Rgb) -> f64 {
+    color.contrast_ratio(a, b)
+}
+
+/// WCAG AAA body text threshold (`>= 7.0:1`).
+pub fn wcag_aaa_body_min() -> f64 {
+    7.0
+}
+
+/// WCAG non-text UI component and focus ring threshold (`>= 4.5:1`).
+pub fn wcag_ui_min() -> f64 {
+    4.5
+}
+
+/// Returns the minimum WCAG contrast threshold for a token role.
+pub fn min_contrast_for_role(role: ColorRole) -> f64 {
+    match role {
+        .BodyText => wcag_aaa_body_min(),
+        .AccentText => wcag_aaa_body_min(),
+        .TelemetryData => wcag_aaa_body_min(),
+        .BorderUi => wcag_ui_min(),
+        .AccentUi => wcag_ui_min(),
+        .TelemetryCritical => wcag_ui_min(),
+        _ => 0.0,
+    }
+}
+
+/// Maps a BDS polarity to 1P `ui.tokens.Theme`.
+pub fn to_ui_theme(id: PaletteId) -> ui.tokens.Theme {
+    match id {
+        .Ironbark => ui.tokens.Theme.Light,
+        .Obsidian => ui.tokens.Theme.Dark,
+    }
+}
+
+fn pad3(n: i64) -> str {
+    if n < 10 {
+        return "00${n}"
+    }
+    if n < 100 {
+        return "0${n}"
+    }
+    "${n}"
+}
+
+/// Formats an OKLCH coordinate as a CSS `oklch(L C H)` value.
+pub fn format_oklch(c: Oklch) -> str {
+    let l_milli = (c.l * 1000.0 + 0.5).to_i64()
+    let c_milli = (c.c * 1000.0 + 0.5).to_i64()
+    let h_tenth = (c.h * 10.0 + 0.5).to_i64()
+    "oklch(${l_milli / 1000}.${pad3(l_milli % 1000)} ${c_milli / 1000}.${pad3(c_milli % 1000)} ${h_tenth / 10}.${h_tenth % 10})"
+}
+
+fn token(
+    name: str,
+    css_var: str,
+    l: f64,
+    c: f64,
+    h: f64,
+    hex: str,
+    r: u8,
+    g: u8,
+    b: u8,
+    role: ColorRole,
+) -> ColorToken {
+    ColorToken {
+        name: name.clone(),
+        css_var: css_var.clone(),
+        oklch: Oklch { l: l, c: c, h: h },
+        hex: hex.clone(),
+        rgb: srgb_rgb(r, g, b),
+        role: role,
+    }
+}
+
+/// Ironbark light editorial palette rooted in warm travertine paper (`#F5F1E8`).
+pub fn ironbark_palette() -> Vec<ColorToken> {
+    [
+        token("ironbark-paper", "--bds-ib-surface-paper", 0.959, 0.013, 86.8, "#F5F1E8", 245, 241, 232, .Surface),
+        token("ironbark-cream", "--bds-ib-surface-cream", 0.977, 0.010, 87.5, "#FAF7F0", 250, 247, 240, .Surface),
+        token("ironbark-card", "--bds-ib-surface-card", 0.923, 0.021, 85.9, "#ECE5D6", 236, 229, 214, .Surface),
+        token("ironbark-elevated", "--bds-ib-surface-elevated", 0.885, 0.029, 84.6, "#E2D8C4", 226, 216, 196, .Surface),
+        token("ironbark-border-subtle", "--bds-ib-border-subtle", 0.807, 0.032, 86.5, "#C9BFA9", 201, 191, 169, .BorderSubtle),
+        token("ironbark-border-ui", "--bds-ib-border-ui", 0.448, 0.029, 77.1, "#5E5343", 94, 83, 67, .BorderUi),
+        token("ironbark-border-strong", "--bds-ib-border-strong", 0.369, 0.025, 76.9, "#473E31", 71, 62, 49, .BorderUi),
+        token("ironbark-ink-primary", "--bds-ib-text-primary", 0.195, 0.010, 67.2, "#181410", 24, 20, 16, .BodyText),
+        token("ironbark-ink-secondary", "--bds-ib-text-secondary", 0.270, 0.016, 67.0, "#2C251E", 44, 37, 30, .BodyText),
+        token("ironbark-ink-muted", "--bds-ib-text-muted", 0.362, 0.021, 70.0, "#453C32", 69, 60, 50, .BodyText),
+        token("ironbark-rust-core", "--bds-ib-rust-core", 0.401, 0.127, 31.6, "#7E2416", 126, 36, 22, .AccentBrand),
+        token("ironbark-rust-text", "--bds-ib-rust-text", 0.356, 0.113, 31.1, "#6B1D12", 107, 29, 18, .AccentText),
+        token("ironbark-rust-ui", "--bds-ib-rust-ui", 0.438, 0.132, 31.6, "#8C2D1E", 140, 45, 30, .AccentUi),
+        token("ironbark-eucalyptus-text", "--bds-ib-eucalyptus-text", 0.369, 0.070, 164.8, "#0F4B36", 15, 75, 54, .AccentText),
+        token("ironbark-eucalyptus-ui", "--bds-ib-eucalyptus-ui", 0.426, 0.079, 164.3, "#185C43", 24, 92, 67, .AccentUi),
+        token("ironbark-harbour-text", "--bds-ib-harbour-text", 0.368, 0.063, 224.6, "#0E4658", 14, 70, 88, .AccentText),
+        token("ironbark-harbour-ui", "--bds-ib-harbour-ui", 0.427, 0.073, 225.1, "#14576D", 20, 87, 109, .AccentUi),
+        token("ironbark-timber", "--bds-ib-timber", 0.351, 0.047, 55.2, "#4E3422", 78, 52, 34, .AccentText),
+        token("ironbark-brass-ui", "--bds-ib-brass-ui", 0.448, 0.084, 86.6, "#695111", 105, 81, 17, .AccentUi),
+    ]
+}
+
+/// Obsidian dark telemetry surface, border, and foreground tokens rooted at `#07080B`.
+pub fn obsidian_palette() -> Vec<ColorToken> {
+    [
+        token("obsidian-void", "--bds-ob-surface-void", 0.135, 0.007, 269.0, "#07080B", 7, 8, 11, .Surface),
+        token("obsidian-base", "--bds-ob-surface-base", 0.159, 0.011, 268.0, "#0B0D12", 11, 13, 18, .Surface),
+        token("obsidian-card", "--bds-ob-surface-card", 0.192, 0.017, 268.7, "#11141C", 17, 20, 28, .Surface),
+        token("obsidian-elevated", "--bds-ob-surface-elevated", 0.223, 0.022, 269.0, "#171B26", 23, 27, 38, .Surface),
+        token("obsidian-overlay", "--bds-ob-surface-overlay", 0.258, 0.027, 269.2, "#1E2331", 30, 35, 49, .Surface),
+        token("obsidian-border-subtle", "--bds-ob-border-subtle", 0.298, 0.031, 266.2, "#262D3D", 38, 45, 61, .BorderSubtle),
+        token("obsidian-border-ui", "--bds-ob-border-ui", 0.618, 0.041, 268.6, "#7B859F", 123, 133, 159, .BorderUi),
+        token("obsidian-border-strong", "--bds-ob-border-strong", 0.667, 0.039, 268.1, "#8A94AD", 138, 148, 173, .BorderUi),
+        token("obsidian-text-primary", "--bds-ob-text-primary", 0.973, 0.006, 264.5, "#F4F6FA", 244, 246, 250, .BodyText),
+        token("obsidian-text-secondary", "--bds-ob-text-secondary", 0.856, 0.021, 264.5, "#C9D0DE", 201, 208, 222, .BodyText),
+        token("obsidian-text-muted", "--bds-ob-text-muted", 0.730, 0.031, 264.4, "#9EA8BC", 158, 168, 188, .BodyText),
+    ]
+}
+
+/// Arterial Crimson and Cherenkov Cyan accent tokens for Obsidian surfaces.
+pub fn obsidian_accent_palette() -> Vec<ColorToken> {
+    [
+        token("crimson-core", "--bds-crimson-core", 0.586, 0.222, 17.6, "#E11D48", 225, 29, 72, .AccentBrand),
+        token("crimson-action", "--bds-crimson-action", 0.514, 0.198, 16.9, "#BE123C", 190, 18, 60, .AccentBrand),
+        token("crimson-ui", "--bds-crimson-ui", 0.645, 0.215, 16.4, "#F43F5E", 244, 63, 94, .AccentUi),
+        token("crimson-text", "--bds-crimson-text", 0.775, 0.136, 9.3, "#FF8FA3", 255, 143, 163, .AccentText),
+        token("crimson-deep", "--bds-crimson-deep", 0.455, 0.171, 13.7, "#9F1239", 159, 18, 57, .AccentBrand),
+        token("cyan-core", "--bds-cyan-core", 0.797, 0.134, 211.5, "#22D3EE", 34, 211, 238, .AccentText),
+        token("cyan-bright", "--bds-cyan-bright", 0.865, 0.115, 207.1, "#67E8F9", 103, 232, 249, .AccentText),
+        token("cyan-deep", "--bds-cyan-deep", 0.609, 0.111, 221.7, "#0891B2", 8, 145, 178, .AccentUi),
+    ]
+}
+
+/// Cardiac telemetry series tokens for Obsidian dashboards and traces.
+pub fn telemetry_palette() -> Vec<ColorToken> {
+    [
+        token("telemetry-systolic", "--bds-tel-systolic", 0.775, 0.136, 9.3, "#FF8FA3", 255, 143, 163, .TelemetryData),
+        token("telemetry-diastolic", "--bds-tel-diastolic", 0.785, 0.104, 274.7, "#A5B4FC", 165, 180, 252, .TelemetryData),
+        token("telemetry-sinus", "--bds-tel-sinus", 0.797, 0.134, 211.5, "#22D3EE", 34, 211, 238, .TelemetryData),
+        token("telemetry-pacing", "--bds-tel-pacing", 0.773, 0.153, 163.2, "#34D399", 52, 211, 153, .TelemetryData),
+        token("telemetry-arrhythmia", "--bds-tel-arrhythmia", 0.837, 0.164, 84.4, "#FBBF24", 251, 191, 36, .TelemetryData),
+        token("telemetry-flatline", "--bds-tel-flatline", 0.645, 0.215, 16.4, "#F43F5E", 244, 63, 94, .TelemetryCritical),
+    ]
+}
+
+/// Returns the colour tokens belonging to a specific polarity.
+pub fn palette_for(id: PaletteId) -> Vec<ColorToken> {
+    match id {
+        .Ironbark => ironbark_palette(),
+        .Obsidian => {
+            let out: Vec<ColorToken> = []
+            for t in obsidian_palette() {
+                out.push(t.clone())
+            }
+            for t in obsidian_accent_palette() {
+                out.push(t.clone())
+            }
+            for t in telemetry_palette() {
+                out.push(t.clone())
+            }
+            out
+        }
+    }
+}
+
+/// Combined canonical BDS palette across Ironbark and Obsidian.
+pub fn all_colors() -> Vec<ColorToken> {
+    let out: Vec<ColorToken> = []
+    for t in ironbark_palette() {
+        out.push(t.clone())
+    }
+    for t in palette_for(.Obsidian) {
+        out.push(t.clone())
+    }
+    out
+}
+
+/// Display grotesque stack using the bundled Bricolage Grotesque webfont.
+pub fn font_display_stack() -> str {
+    "\"Bricolage Grotesque\", \"Instrument Sans\", system-ui, -apple-system, sans-serif"
+}
+
+/// Body sans-serif stack using the bundled Instrument Sans webfont.
+pub fn font_sans_stack() -> str {
+    "\"Instrument Sans\", system-ui, -apple-system, \"Helvetica Neue\", sans-serif"
+}
+
+/// Precision monospace stack using the bundled Commit Mono webfont.
+pub fn font_mono_stack() -> str {
+    "\"Commit Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace"
+}
+
+/// Editorial italic serif accent stack using the bundled Newsreader webfont.
+pub fn font_editorial_stack() -> str {
+    "\"Newsreader\", Georgia, \"Times New Roman\", serif"
+}
+
+/// Fluid editorial grotesque and monospace type scale.
+pub fn type_scale() -> Vec<TypeScaleToken> {
+    [
+        TypeScaleToken { name: "display-hero", css_var: "--bds-type-hero", family_var: "var(--bds-font-display)", size_clamp: "clamp(2.125rem, 5.2vw, 4.5rem)", line_height: "1.06", tracking: "-0.032em", weight: 650, tabular_nums: false },
+        TypeScaleToken { name: "display-section", css_var: "--bds-type-section", family_var: "var(--bds-font-display)", size_clamp: "clamp(1.625rem, 3.2vw, 2.75rem)", line_height: "1.1", tracking: "-0.024em", weight: 600, tabular_nums: false },
+        TypeScaleToken { name: "heading", css_var: "--bds-type-heading", family_var: "var(--bds-font-sans)", size_clamp: "clamp(1.25rem, 2vw, 1.625rem)", line_height: "1.2", tracking: "-0.015em", weight: 600, tabular_nums: false },
+        TypeScaleToken { name: "body", css_var: "--bds-type-body", family_var: "var(--bds-font-sans)", size_clamp: "clamp(1rem, 1.05vw, 1.125rem)", line_height: "1.6", tracking: "0em", weight: 400, tabular_nums: false },
+        TypeScaleToken { name: "label-ui", css_var: "--bds-type-label", family_var: "var(--bds-font-mono)", size_clamp: "0.8125rem", line_height: "1.35", tracking: "0.06em", weight: 500, tabular_nums: true },
+        TypeScaleToken { name: "telemetry", css_var: "--bds-type-telemetry", family_var: "var(--bds-font-mono)", size_clamp: "clamp(1.125rem, 1.8vw, 1.5rem)", line_height: "1.1", tracking: "-0.02em", weight: 600, tabular_nums: true },
+        TypeScaleToken { name: "micro", css_var: "--bds-type-micro", family_var: "var(--bds-font-mono)", size_clamp: "0.75rem", line_height: "1.3", tracking: "0.08em", weight: 500, tabular_nums: true },
+    ]
+}
+
+/// 4px architectural spacing, layout, and radius scale.
+pub fn spacing_scale() -> Vec<SpaceToken> {
+    [
+        SpaceToken { name: "space-1", css_var: "--bds-space-1", value: "0.25rem" },
+        SpaceToken { name: "space-2", css_var: "--bds-space-2", value: "0.5rem" },
+        SpaceToken { name: "space-3", css_var: "--bds-space-3", value: "0.75rem" },
+        SpaceToken { name: "space-4", css_var: "--bds-space-4", value: "1rem" },
+        SpaceToken { name: "space-6", css_var: "--bds-space-6", value: "1.5rem" },
+        SpaceToken { name: "space-8", css_var: "--bds-space-8", value: "2rem" },
+        SpaceToken { name: "space-12", css_var: "--bds-space-12", value: "3rem" },
+        SpaceToken { name: "gutter", css_var: "--bds-gutter", value: "clamp(1rem, 3vw, 2.5rem)" },
+        SpaceToken { name: "section-y", css_var: "--bds-section-y", value: "clamp(3rem, 7vw, 6.5rem)" },
+        SpaceToken { name: "container-max", css_var: "--bds-container-max", value: "80rem" },
+        SpaceToken { name: "radius-xs", css_var: "--bds-radius-xs", value: "0.25rem" },
+        SpaceToken { name: "radius-sm", css_var: "--bds-radius-sm", value: "0.5rem" },
+        SpaceToken { name: "radius-md", css_var: "--bds-radius-md", value: "0.875rem" },
+        SpaceToken { name: "radius-pill", css_var: "--bds-radius-pill", value: "9999px" },
+    ]
+}
+
+/// Spring and bezier motion tokens with mandatory zero-duration reduced-motion fallbacks.
+pub fn motion_scale() -> Vec<MotionToken> {
+    [
+        MotionToken { name: "snappy", css_var: "--bds-motion-snappy", duration_ms: 140, curve: "cubic-bezier(0.22, 1, 0.36, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "spiral-flick", css_var: "--bds-motion-spiral-flick", duration_ms: 240, curve: "cubic-bezier(0.34, 1.56, 0.64, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "press", css_var: "--bds-motion-press", duration_ms: 120, curve: "cubic-bezier(0.2, 0.8, 0.2, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "telemetry-sweep", css_var: "--bds-motion-sweep", duration_ms: 360, curve: "cubic-bezier(0.16, 1, 0.3, 1)", reduced_duration_ms: 0 },
+        MotionToken { name: "panel-reveal", css_var: "--bds-motion-reveal", duration_ms: 420, curve: "cubic-bezier(0.19, 1, 0.22, 1)", reduced_duration_ms: 0 },
+    ]
+}
+
+fn palette_passes(tokens: Vec<ColorToken>, bg_a: color.Rgb, bg_b: color.Rgb) -> bool {
+    for t in tokens {
+        let min_req = min_contrast_for_role(t.role)
+        if min_req > 0.0 && (contrast_ratio(t.rgb, bg_a) < min_req || contrast_ratio(t.rgb, bg_b) < min_req) {
+            return false
+        }
+    }
+    true
+}
+
+/// Audits every Ironbark token against paper (`#F5F1E8`) and card (`#ECE5D6`).
+pub fn ironbark_contrast_ok() -> bool {
+    palette_passes(ironbark_palette(), srgb_rgb(245, 241, 232), srgb_rgb(236, 229, 214))
+}
+
+/// Audits every Obsidian token against void (`#07080B`) and card (`#11141C`).
+pub fn obsidian_contrast_ok() -> bool {
+    palette_passes(palette_for(.Obsidian), srgb_rgb(7, 8, 11), srgb_rgb(17, 20, 28))
+}
+
+/// Audits both Ironbark and Obsidian palettes for WCAG AAA / UI contrast invariants.
+pub fn audit_contrast_ok() -> bool {
+    ironbark_contrast_ok() && obsidian_contrast_ok()
+}
+
+/// Encodes a deterministic JSON theme bundle for the requested polarity.
+pub fn export_theme_json(id: PaletteId) -> str {
+    let bundle = match id {
+        .Ironbark => ThemeBundleJson {
+            id: "bordersquirrel-ironbark-aaa",
+            name: "BorderSquirrel Ironbark AAA",
+            version: "0.2.0",
+            polarity: "light",
+            accent_primary: "#7E2416",
+            accent_secondary: "#0F4B36",
+            surfaces: ThemeSurfacesJson { canvas: "#F5F1E8", card: "#ECE5D6", elevated: "#E2D8C4" },
+            foreground: ThemeForegroundJson { primary: "#181410", secondary: "#2C251E", muted: "#453C32" },
+            border_ui: "#5E5343",
+            focus_ring: "#0E4658",
+            wcag_aaa_body_min: wcag_aaa_body_min(),
+            wcag_ui_min: wcag_ui_min(),
+        },
+        .Obsidian => ThemeBundleJson {
+            id: "bordersquirrel-obsidian-aaa",
+            name: "BorderSquirrel Obsidian AAA",
+            version: "0.2.0",
+            polarity: "dark",
+            accent_primary: "#E11D48",
+            accent_secondary: "#22D3EE",
+            surfaces: ThemeSurfacesJson { canvas: "#07080B", card: "#11141C", elevated: "#171B26" },
+            foreground: ThemeForegroundJson { primary: "#F4F6FA", secondary: "#C9D0DE", muted: "#9EA8BC" },
+            border_ui: "#7B859F",
+            focus_ring: "#22D3EE",
+            wcag_aaa_body_min: wcag_aaa_body_min(),
+            wcag_ui_min: wcag_ui_min(),
+        },
+    }
+    std.json.encode(bundle)
+}

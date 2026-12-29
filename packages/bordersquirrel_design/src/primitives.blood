@@ -1,0 +1,188 @@
+/// Pure 1P Blood semantic HTML and CSS primitives for the BorderSquirrel Design System (BDS).
+///
+/// Emits `--bds-*` custom properties and `.bds-*` component classes supporting both
+/// Ironbark (light editorial AAA) and Obsidian (dark telemetry AAA) themes with
+/// mandatory `prefers-reduced-motion: reduce` safety overrides.
+namespace bds.primitives
+
+/// Button emphasis variants for `.bds-btn`.
+@derive(Copy, Eq)
+pub enum ButtonVariant {
+    Primary
+    Secondary
+    Ghost
+}
+
+/// Badge tone variants for `.bds-badge`.
+@derive(Copy, Eq)
+pub enum BadgeTone {
+    Neutral
+    Accent
+    Success
+    Warning
+    Critical
+}
+
+fn button_variant_class(v: ButtonVariant) -> str {
+    match v {
+        .Primary => "bds-btn bds-btn--primary",
+        .Secondary => "bds-btn bds-btn--secondary",
+        .Ghost => "bds-btn bds-btn--ghost",
+    }
+}
+
+fn badge_tone_class(t: BadgeTone) -> str {
+    match t {
+        .Neutral => "bds-badge bds-badge--neutral",
+        .Accent => "bds-badge bds-badge--accent",
+        .Success => "bds-badge bds-badge--success",
+        .Warning => "bds-badge bds-badge--warning",
+        .Critical => "bds-badge bds-badge--critical",
+    }
+}
+
+fn push_semantic_aliases(mut out: str, id: bds.tokens.PaletteId) {
+    match id {
+        .Ironbark => {
+            out.push("  color-scheme: light;\n")
+            out.push("  --bds-surface-canvas: var(--bds-ib-surface-paper);\n")
+            out.push("  --bds-surface-card: var(--bds-ib-surface-card);\n")
+            out.push("  --bds-surface-elevated: var(--bds-ib-surface-elevated);\n")
+            out.push("  --bds-border-subtle: var(--bds-ib-border-subtle);\n")
+            out.push("  --bds-border-ui: var(--bds-ib-border-ui);\n")
+            out.push("  --bds-text-primary: var(--bds-ib-text-primary);\n")
+            out.push("  --bds-text-secondary: var(--bds-ib-text-secondary);\n")
+            out.push("  --bds-text-muted: var(--bds-ib-text-muted);\n")
+            out.push("  --bds-accent-primary: var(--bds-ib-rust-core);\n")
+            out.push("  --bds-accent-text: var(--bds-ib-rust-text);\n")
+            out.push("  --bds-accent-secondary: var(--bds-ib-eucalyptus-text);\n")
+            out.push("  --bds-focus-color: var(--bds-ib-harbour-ui);\n")
+        }
+        .Obsidian => {
+            out.push("  color-scheme: dark;\n")
+            out.push("  --bds-surface-canvas: var(--bds-ob-surface-void);\n")
+            out.push("  --bds-surface-card: var(--bds-ob-surface-card);\n")
+            out.push("  --bds-surface-elevated: var(--bds-ob-surface-elevated);\n")
+            out.push("  --bds-border-subtle: var(--bds-ob-border-subtle);\n")
+            out.push("  --bds-border-ui: var(--bds-ob-border-ui);\n")
+            out.push("  --bds-text-primary: var(--bds-ob-text-primary);\n")
+            out.push("  --bds-text-secondary: var(--bds-ob-text-secondary);\n")
+            out.push("  --bds-text-muted: var(--bds-ob-text-muted);\n")
+            out.push("  --bds-accent-primary: var(--bds-crimson-deep);\n")
+            out.push("  --bds-accent-text: var(--bds-crimson-text);\n")
+            out.push("  --bds-accent-secondary: var(--bds-cyan-core);\n")
+            out.push("  --bds-focus-color: var(--bds-cyan-core);\n")
+        }
+    }
+}
+
+/// Emits shared `:root` scale tokens plus both Ironbark and Obsidian colour sets.
+pub fn render_css_variables() -> str {
+    let out = ":root {\n"
+    out.push("  --bds-font-display: ${bds.tokens.font_display_stack()};\n")
+    out.push("  --bds-font-sans: ${bds.tokens.font_sans_stack()};\n")
+    out.push("  --bds-font-mono: ${bds.tokens.font_mono_stack()};\n")
+    out.push("  --bds-font-editorial: ${bds.tokens.font_editorial_stack()};\n")
+    for t in bds.tokens.all_colors() {
+        out.push("  ${t.css_var}: ${bds.tokens.format_oklch(t.oklch)};\n")
+        out.push("  ${t.css_var}-hex: ${t.hex};\n")
+    }
+    for ts in bds.tokens.type_scale() {
+        out.push("  ${ts.css_var}: ${ts.size_clamp};\n")
+        out.push("  ${ts.css_var}-lh: ${ts.line_height};\n")
+        out.push("  ${ts.css_var}-tracking: ${ts.tracking};\n")
+    }
+    for sp in bds.tokens.spacing_scale() {
+        out.push("  ${sp.css_var}: ${sp.value};\n")
+    }
+    for m in bds.tokens.motion_scale() {
+        out.push("  ${m.css_var}: ${m.duration_ms}ms ${m.curve};\n")
+    }
+    let motif = bds.motifs.border_spiral_motif()
+    out.push("  --bds-watermark-opacity: ${motif.watermark_opacity};\n")
+    out.push("  --bds-watermark-tile: ${motif.watermark_tile_px}px;\n")
+    out.push("  --bds-flick-deg: ${motif.flick_deg}deg;\n")
+    out.push("  --bds-lift: -${motif.lift_px}px;\n")
+    push_semantic_aliases(mut out, .Obsidian)
+    out.push("  --bds-focus-ring: 0 0 0 2px var(--bds-surface-canvas), 0 0 0 4px var(--bds-focus-color);\n")
+    out.push("}\n")
+    out.push("[data-bds-theme=\"ironbark\"] {\n")
+    push_semantic_aliases(mut out, .Ironbark)
+    out.push("}\n")
+    out.push("[data-bds-theme=\"obsidian\"] {\n")
+    push_semantic_aliases(mut out, .Obsidian)
+    out.push("}\n")
+    out
+}
+
+/// Emits `.bds-*` primitive layout, surface, button, badge, motif, and reduced-motion rules.
+pub fn render_primitives_css() -> str {
+    let out = "*, *::before, *::after { box-sizing: border-box; }\n"
+    out.push(".bds-root { background: var(--bds-surface-canvas); color: var(--bds-text-primary); font-family: var(--bds-font-sans); overflow-x: clip; }\n")
+    out.push(".bds-container { width: 100%; max-width: var(--bds-container-max); min-width: 0; margin-inline: auto; padding-inline: var(--bds-gutter); }\n")
+    out.push(".bds-card { background: var(--bds-surface-card); border: 1px solid var(--bds-border-subtle); border-radius: var(--bds-radius-md); padding: var(--bds-space-6); min-width: 0; }\n")
+    out.push(".bds-btn { display: inline-flex; align-items: center; gap: var(--bds-space-2); padding: 0.625rem 1rem; border-radius: var(--bds-radius-sm); font-family: var(--bds-font-mono); font-size: var(--bds-type-label); font-weight: 500; text-decoration: none; cursor: pointer; border: 1px solid var(--bds-border-ui); transition: transform var(--bds-motion-press), border-color var(--bds-motion-snappy), background-color var(--bds-motion-snappy); }\n")
+    out.push(".bds-btn--primary { background: var(--bds-accent-primary); color: #FAF7F0; border-color: var(--bds-accent-primary); }\n")
+    out.push(".bds-btn--secondary { background: var(--bds-surface-elevated); color: var(--bds-text-primary); }\n")
+    out.push(".bds-btn--ghost { background: transparent; color: var(--bds-text-secondary); border-color: transparent; }\n")
+    out.push(".bds-btn:hover { transform: translateY(var(--bds-lift)); }\n")
+    out.push(".bds-btn:focus-visible { outline: none; box-shadow: var(--bds-focus-ring); }\n")
+    out.push(".bds-badge { display: inline-flex; align-items: center; padding: 0.2rem 0.6rem; border-radius: var(--bds-radius-pill); font-family: var(--bds-font-mono); font-size: var(--bds-type-micro); letter-spacing: 0.06em; border: 1px solid var(--bds-border-ui); }\n")
+    out.push(".bds-badge--neutral { color: var(--bds-text-secondary); background: var(--bds-surface-elevated); }\n")
+    out.push(".bds-badge--accent { color: var(--bds-accent-text); border-color: var(--bds-accent-primary); }\n")
+    out.push(".bds-badge--success { color: var(--bds-tel-pacing); border-color: var(--bds-tel-pacing); }\n")
+    out.push(".bds-badge--warning { color: var(--bds-tel-arrhythmia); border-color: var(--bds-tel-arrhythmia); }\n")
+    out.push(".bds-badge--critical { color: var(--bds-tel-flatline); border-color: var(--bds-tel-flatline); }\n")
+    out.push(".bds-monogram { width: 1.5rem; height: 1.5rem; color: currentColor; flex-shrink: 0; transition: transform var(--bds-motion-spiral-flick); }\n")
+    out.push(".bds-monogram:hover { transform: rotate(calc(var(--bds-flick-deg) * -1)) translateY(var(--bds-lift)); }\n")
+    out.push(".bds-tail-divider { display: block; width: 100%; max-width: 15rem; height: 1rem; color: var(--bds-border-ui); margin-block: var(--bds-space-6); }\n")
+    out.push("@media (prefers-reduced-motion: reduce) { .bds-btn, .bds-monogram { transition-duration: 0.01ms !important; } .bds-btn:hover, .bds-monogram:hover { transform: none !important; } }\n")
+    out
+}
+
+/// Emits the complete BDS stylesheet for a preferred default polarity.
+pub fn render_theme_stylesheet(default_id: bds.tokens.PaletteId) -> str {
+    let out = "/* BorderSquirrel Design System (BDS) — Pure 1P Blood 0.0.25 */\n"
+    out.push(render_css_variables())
+    if default_id == .Ironbark {
+        out.push(":root {\n")
+        push_semantic_aliases(mut out, .Ironbark)
+        out.push("}\n")
+    }
+    out.push(render_primitives_css())
+    out
+}
+
+/// Emits the default Obsidian-rooted BDS stylesheet.
+pub fn render_stylesheet() -> str {
+    render_theme_stylesheet(.Obsidian)
+}
+
+/// Renders an escaped semantic anchor button primitive.
+pub fn render_button(label: str, href: str, variant: ButtonVariant) -> html.Html {
+    let cls = html.escape_attr(button_variant_class(variant))
+    let safe_href = html.escape_attr(href)
+    let safe_label = html.escape_text(label)
+    let b = html.Buffer.new()
+    b.raw_trusted("<a class=\"${cls}\" href=\"${safe_href}\">${safe_label}</a>")
+    b.finish()
+}
+
+/// Renders an escaped semantic status badge primitive.
+pub fn render_badge(label: str, tone: BadgeTone) -> html.Html {
+    let cls = html.escape_attr(badge_tone_class(tone))
+    let safe_label = html.escape_text(label)
+    let b = html.Buffer.new()
+    b.raw_trusted("<span class=\"${cls}\">${safe_label}</span>")
+    b.finish()
+}
+
+/// Renders an escaped semantic card container primitive.
+pub fn render_card(id: str, heading: str, body_text: str) -> html.Html {
+    let safe_id = html.escape_attr(id)
+    let safe_heading = html.escape_text(heading)
+    let safe_body = html.escape_text(body_text)
+    let b = html.Buffer.new()
+    b.raw_trusted("<article class=\"bds-card\" id=\"${safe_id}\"><h3 class=\"bds-card-title\">${safe_heading}</h3><p class=\"bds-card-body\">${safe_body}</p></article>")
+    b.finish()
+}

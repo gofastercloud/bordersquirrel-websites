@@ -414,11 +414,41 @@ pub fn portable_theme(target: ThemeTarget) -> PortableTheme {
 /// Verifies every body-text and accent-text token meets WCAG AAA (`>= 7.0:1`) and
 /// every UI-border / UI-accent token meets `>= 4.5:1` against `#07080B` and `#11141C`.
 pub fn audit_contrast_ok() -> bool {
-    let void_rgb = Rgb { r: 7, g: 8, b: 11 }
-    let surface_rgb = Rgb { r: 17, g: 20, b: 28 }
-    for t in all_colors() {
-        let cv = contrast_ratio(t.rgb, void_rgb)
-        let cs = contrast_ratio(t.rgb, surface_rgb)
+    obsidian_contrast_ok()
+}
+
+/// Theme polarity paired with the canonical BDS Ironbark & Obsidian palettes.
+@derive(Copy, Eq)
+pub enum ThemePolarity {
+    Ironbark
+    Obsidian
+}
+
+/// Ironbark light editorial palette rooted in warm travertine paper (`#F5F1E8`).
+pub fn ironbark_palette() -> Vec<ColorToken> {
+    [
+        color("ironbark-paper", "--bds-ib-surface-paper", 0.959, 0.013, 86.8, "#F5F1E8", 245, 241, 232, .Surface),
+        color("ironbark-cream", "--bds-ib-surface-cream", 0.977, 0.010, 87.5, "#FAF7F0", 250, 247, 240, .Surface),
+        color("ironbark-card", "--bds-ib-surface-card", 0.923, 0.021, 85.9, "#ECE5D6", 236, 229, 214, .Surface),
+        color("ironbark-elevated", "--bds-ib-surface-elevated", 0.885, 0.029, 84.6, "#E2D8C4", 226, 216, 196, .Surface),
+        color("ironbark-border-subtle", "--bds-ib-border-subtle", 0.807, 0.032, 86.5, "#C9BFA9", 201, 191, 169, .BorderSubtle),
+        color("ironbark-border-ui", "--bds-ib-border-ui", 0.448, 0.029, 77.1, "#5E5343", 94, 83, 67, .BorderUi),
+        color("ironbark-border-strong", "--bds-ib-border-strong", 0.369, 0.025, 76.9, "#473E31", 71, 62, 49, .BorderUi),
+        color("ironbark-ink-primary", "--bds-ib-text-primary", 0.195, 0.010, 67.2, "#181410", 24, 20, 16, .BodyText),
+        color("ironbark-ink-secondary", "--bds-ib-text-secondary", 0.270, 0.016, 67.0, "#2C251E", 44, 37, 30, .BodyText),
+        color("ironbark-ink-muted", "--bds-ib-text-muted", 0.362, 0.021, 70.0, "#453C32", 69, 60, 50, .BodyText),
+        color("ironbark-rust-core", "--bds-ib-rust-core", 0.401, 0.127, 31.6, "#7E2416", 126, 36, 22, .AccentBrand),
+        color("ironbark-rust-text", "--bds-ib-rust-text", 0.356, 0.113, 31.1, "#6B1D12", 107, 29, 18, .AccentText),
+        color("ironbark-rust-ui", "--bds-ib-rust-ui", 0.438, 0.132, 31.6, "#8C2D1E", 140, 45, 30, .AccentUi),
+        color("ironbark-eucalyptus-text", "--bds-ib-eucalyptus-text", 0.369, 0.070, 164.8, "#0F4B36", 15, 75, 54, .AccentText),
+        color("ironbark-harbour-text", "--bds-ib-harbour-text", 0.368, 0.063, 224.6, "#0E4658", 14, 70, 88, .AccentText),
+        color("ironbark-timber", "--bds-ib-timber", 0.351, 0.047, 55.2, "#4E3422", 78, 52, 34, .AccentText),
+        color("ironbark-brass-ui", "--bds-ib-brass-ui", 0.448, 0.084, 86.6, "#695111", 105, 81, 17, .AccentUi),
+    ]
+}
+
+fn palette_passes_against(tokens: Vec<ColorToken>, bg_a: Rgb, bg_b: Rgb) -> bool {
+    for t in tokens {
         let min_req = match t.role {
             .BodyText => wcag_aaa_body_min(),
             .AccentText => wcag_aaa_body_min(),
@@ -428,9 +458,32 @@ pub fn audit_contrast_ok() -> bool {
             .TelemetryCritical => wcag_ui_min(),
             _ => 0.0,
         }
-        if min_req > 0.0 && (cv < min_req || cs < min_req) {
+        if min_req > 0.0 && (contrast_ratio(t.rgb, bg_a) < min_req || contrast_ratio(t.rgb, bg_b) < min_req) {
             return false
         }
     }
     true
+}
+
+/// Audits Obsidian Noir tokens against void (`#07080B`) and card (`#11141C`).
+pub fn obsidian_contrast_ok() -> bool {
+    palette_passes_against(all_colors(), Rgb { r: 7, g: 8, b: 11 }, Rgb { r: 17, g: 20, b: 28 })
+}
+
+/// Audits Ironbark tokens against paper (`#F5F1E8`) and card (`#ECE5D6`).
+pub fn ironbark_contrast_ok() -> bool {
+    palette_passes_against(ironbark_palette(), Rgb { r: 245, g: 241, b: 232 }, Rgb { r: 236, g: 229, b: 214 })
+}
+
+/// Audits the requested polarity palette against its canonical canvas and card surfaces.
+pub fn polarity_contrast_ok(polarity: ThemePolarity) -> bool {
+    match polarity {
+        .Ironbark => ironbark_contrast_ok(),
+        .Obsidian => obsidian_contrast_ok(),
+    }
+}
+
+/// Canonical Border-Spiral geometric monogram viewBox matching `docs/assets/bordersquirrel-monogram.svg`.
+pub fn border_spiral_viewbox() -> str {
+    "0 0 64 64"
 }

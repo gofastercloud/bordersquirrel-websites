@@ -1,0 +1,160 @@
+/// Deterministic unit tests for the unified BorderSquirrel Design System (BDS) package.
+/// All assertions are kept as direct top-level calls (never nested inside pair loops).
+namespace bds.tokens
+
+test "ironbark palette tokens meet wcag aaa text and ui contrast invariants" {
+    assert(ironbark_contrast_ok())
+    let paper = srgb_rgb(245, 241, 232)
+    let card = srgb_rgb(236, 229, 214)
+    let elev = srgb_rgb(226, 216, 196)
+    let ink_primary = srgb_rgb(24, 20, 16)
+    let ink_secondary = srgb_rgb(44, 37, 30)
+    let ink_muted = srgb_rgb(69, 60, 50)
+    let rust_text = srgb_rgb(107, 29, 18)
+    let euc_text = srgb_rgb(15, 75, 54)
+    let harbour_text = srgb_rgb(14, 70, 88)
+    let border_ui = srgb_rgb(94, 83, 67)
+    let brass_ui = srgb_rgb(105, 81, 17)
+    assert(contrast_ratio(ink_primary, paper) >= 7.0)
+    assert(contrast_ratio(ink_primary, card) >= 7.0)
+    assert(contrast_ratio(ink_primary, elev) >= 7.0)
+    assert(contrast_ratio(ink_secondary, paper) >= 7.0)
+    assert(contrast_ratio(ink_muted, paper) >= 7.0)
+    assert(contrast_ratio(ink_muted, elev) >= 7.0)
+    assert(contrast_ratio(rust_text, paper) >= 7.0)
+    assert(contrast_ratio(rust_text, card) >= 7.0)
+    assert(contrast_ratio(euc_text, paper) >= 7.0)
+    assert(contrast_ratio(euc_text, card) >= 7.0)
+    assert(contrast_ratio(harbour_text, paper) >= 7.0)
+    assert(contrast_ratio(harbour_text, card) >= 7.0)
+    assert(contrast_ratio(border_ui, paper) >= 4.5)
+    assert(contrast_ratio(border_ui, card) >= 4.5)
+    assert(contrast_ratio(brass_ui, paper) >= 4.5)
+}
+
+test "obsidian palette tokens meet wcag aaa text and ui contrast invariants" {
+    assert(obsidian_contrast_ok())
+    assert(audit_contrast_ok())
+    let bg_void = srgb_rgb(7, 8, 11)
+    let bg_card = srgb_rgb(17, 20, 28)
+    let text_primary = srgb_rgb(244, 246, 250)
+    let text_secondary = srgb_rgb(201, 208, 222)
+    let text_muted = srgb_rgb(158, 168, 188)
+    let crimson_text = srgb_rgb(255, 143, 163)
+    let cyan_core = srgb_rgb(34, 211, 238)
+    let pacing = srgb_rgb(52, 211, 153)
+    let border_ui = srgb_rgb(123, 133, 159)
+    let crimson_ui = srgb_rgb(244, 63, 94)
+    assert(contrast_ratio(text_primary, bg_void) >= 7.0)
+    assert(contrast_ratio(text_primary, bg_card) >= 7.0)
+    assert(contrast_ratio(text_secondary, bg_void) >= 7.0)
+    assert(contrast_ratio(text_muted, bg_void) >= 7.0)
+    assert(contrast_ratio(text_muted, bg_card) >= 7.0)
+    assert(contrast_ratio(crimson_text, bg_void) >= 7.0)
+    assert(contrast_ratio(cyan_core, bg_void) >= 7.0)
+    assert(contrast_ratio(pacing, bg_void) >= 7.0)
+    assert(contrast_ratio(border_ui, bg_void) >= 4.5)
+    assert(contrast_ratio(crimson_ui, bg_void) >= 4.5)
+}
+
+test "ui tokens polarity mapping, oklch formatting, and json exports round-trip" {
+    let ib_light = match to_ui_theme(.Ironbark) {
+        .Light => true,
+        .Dark => false,
+    }
+    let ob_dark = match to_ui_theme(.Obsidian) {
+        .Dark => true,
+        .Light => false,
+    }
+    assert(ib_light)
+    assert(ob_dark)
+    let c = Oklch { l: 0.959, c: 0.013, h: 86.8 }
+    assert(format_oklch(c) == "oklch(0.959 0.013 86.8)")
+    let ib_json = export_theme_json(.Ironbark)
+    let ib = std.json.decode<ThemeBundleJson>(ib_json)?
+    assert(ib.id == "bordersquirrel-ironbark-aaa")
+    assert(ib.polarity == "light")
+    assert(ib.surfaces.canvas == "#F5F1E8")
+    assert(ib.accent_primary == "#7E2416")
+    assert(ib.wcag_aaa_body_min == 7.0)
+    let ob_json = export_theme_json(.Obsidian)
+    let ob = std.json.decode<ThemeBundleJson>(ob_json)?
+    assert(ob.id == "bordersquirrel-obsidian-aaa")
+    assert(ob.polarity == "dark")
+    assert(ob.surfaces.canvas == "#07080B")
+    assert(ob.accent_primary == "#E11D48")
+}
+
+test "bds stylesheet and primitives emit only bds prefixes and reduced-motion guards" {
+    let css = bds.primitives.render_stylesheet()
+    assert(css.contains("--bds-ib-surface-paper:"))
+    assert(css.contains("--bds-ob-surface-void:"))
+    assert(css.contains("--bds-crimson-core-hex: #E11D48;"))
+    assert(css.contains("--bds-ib-rust-core-hex: #7E2416;"))
+    assert(css.contains("[data-bds-theme=\"ironbark\"]"))
+    assert(css.contains("[data-bds-theme=\"obsidian\"]"))
+    assert(css.contains(".bds-btn"))
+    assert(css.contains(".bds-card"))
+    assert(css.contains(".bds-badge"))
+    assert(css.contains("@media (prefers-reduced-motion: reduce)"))
+    assert(!css.contains("--bsq-"))
+    assert(!css.contains(".bsq-"))
+    let ib_css = bds.primitives.render_theme_stylesheet(.Ironbark)
+    assert(ib_css.contains("color-scheme: light;"))
+    assert(css.contains("--bds-accent-primary: var(--bds-crimson-deep);"))
+    assert(css.contains("--bds-crimson-deep-hex: #9F1239;"))
+    assert(css.contains("--bds-accent-primary: var(--bds-ib-rust-core);"))
+    assert(css.contains(".bds-btn--primary { background: var(--bds-accent-primary); color: #FAF7F0;"))
+    let btn = bds.primitives.render_button("Get Started", "/docs", .Primary).into_str()
+    assert(btn.contains("class=\"bds-btn bds-btn--primary\""))
+    let badge = bds.primitives.render_badge("AAA", .Success).into_str()
+    assert(badge.contains("class=\"bds-badge bds-badge--success\""))
+    let card = bds.primitives.render_card("c1", "Ironbark", "Warm editorial paper").into_str()
+    assert(card.contains("class=\"bds-card\""))
+    assert(card.contains("Ironbark"))
+}
+
+test "button foreground and background pairings meet wcag aaa contrast invariants" {
+    let btn_primary_fg = srgb_rgb(250, 247, 240)
+    let ob_accent_primary = srgb_rgb(159, 18, 57)
+    let ib_accent_primary = srgb_rgb(126, 36, 22)
+    let ob_elevated = srgb_rgb(23, 27, 38)
+    let ob_text_primary = srgb_rgb(244, 246, 250)
+    let ob_void = srgb_rgb(7, 8, 11)
+    let ob_text_secondary = srgb_rgb(201, 208, 222)
+    let ib_elevated = srgb_rgb(226, 216, 196)
+    let ib_text_primary = srgb_rgb(24, 20, 16)
+    let ib_paper = srgb_rgb(245, 241, 232)
+    let ib_text_secondary = srgb_rgb(44, 37, 30)
+    assert(contrast_ratio(btn_primary_fg, ob_accent_primary) >= 7.0)
+    assert(contrast_ratio(btn_primary_fg, ib_accent_primary) >= 7.0)
+    assert(contrast_ratio(ob_text_primary, ob_elevated) >= 7.0)
+    assert(contrast_ratio(ob_text_secondary, ob_void) >= 7.0)
+    assert(contrast_ratio(ib_text_primary, ib_elevated) >= 7.0)
+    assert(contrast_ratio(ib_text_secondary, ib_paper) >= 7.0)
+}
+
+test "border-spiral motifs escape attributes and handle decorative labels" {
+    let m = bds.motifs.border_spiral_motif()
+    assert(m.viewbox == "0 0 64 64")
+    assert(m.watermark_opacity >= 0.03)
+    assert(m.watermark_opacity <= 0.06)
+    let mono = bds.motifs.render_monogram_svg("bds-monogram", "BorderSquirrel").into_str()
+    assert(mono.contains("viewBox=\"0 0 64 64\""))
+    assert(mono.contains("role=\"img\""))
+    assert(mono.contains("aria-label=\"BorderSquirrel\""))
+    assert(mono.contains("focusable=\"false\""))
+    let escaped = bds.motifs.render_monogram_svg("x\" onload=\"y", "B&S <Spiral>").into_str()
+    assert(!escaped.contains("onload=\"y"))
+    assert(escaped.contains("&amp;"))
+    assert(escaped.contains("&lt;Spiral&gt;"))
+    let deco = bds.motifs.render_monogram_svg("bds-mark", "  ").into_str()
+    assert(deco.contains("aria-hidden=\"true\""))
+    assert(!deco.contains("role=\"img\""))
+    let merch = bds.motifs.render_merch_badge_svg("bds-badge-art", "BorderSquirrel Badge").into_str()
+    assert(merch.contains("BORDERSQUIRREL"))
+    assert(merch.contains("role=\"img\""))
+    let div = bds.motifs.render_tail_divider_svg().into_str()
+    assert(div.contains("bds-tail-divider"))
+    assert(div.contains("aria-hidden=\"true\""))
+}
