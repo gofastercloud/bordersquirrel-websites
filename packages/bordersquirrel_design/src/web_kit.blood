@@ -1,0 +1,208 @@
+/// Pure 1P Blood web UI kit adapter for the BorderSquirrel Design System (BDS).
+///
+/// Built solely on zero-FFI 1P packages (`color`, `html`, `ui.tokens`) and the
+/// canonical `bds.tokens`, `bds.primitives`, and `bds.motifs` modules. Emits
+/// escaped semantic HTML5 landmarks, `--bds-*` / `.bds-*` styles, WCAG contrast
+/// checks, and mandatory `prefers-reduced-motion: reduce` safety rules.
+namespace bds.web_kit
+
+/// Resolved web theme descriptor binding a BDS polarity to 1P `ui.tokens.Theme`.
+pub struct WebThemeConfig {
+    pub id: bds.tokens.PaletteId
+    pub attr_value: str
+    pub color_scheme: str
+    pub ui_theme: ui.tokens.Theme
+    pub theme_color_hex: str
+    pub surface_canvas: color.Rgb
+    pub surface_card: color.Rgb
+    pub text_primary: color.Rgb
+    pub focus_ring: color.Rgb
+}
+
+/// Accessible navigation link emitted inside the primary header or footer.
+pub struct WebNavLink {
+    pub label: str
+    pub href: str
+    pub aria_current: str
+}
+
+/// Complete specification for a semantic BDS web page shell.
+pub struct WebPageSpec {
+    pub lang: str
+    pub title: str
+    pub description: str
+    pub canonical_url: str
+    pub theme: bds.tokens.PaletteId
+    pub eyebrow: str
+    pub heading: str
+    pub lead: str
+    pub primary_cta_label: str
+    pub primary_cta_href: str
+    pub secondary_cta_label: str
+    pub secondary_cta_href: str
+    pub nav_links: Vec<WebNavLink>
+    pub footer_note: str
+}
+
+/// Resolves a `WebThemeConfig` for Ironbark (light editorial) or Obsidian (dark telemetry).
+pub fn web_theme_config(id: bds.tokens.PaletteId) -> WebThemeConfig {
+    match id {
+        .Ironbark => WebThemeConfig {
+            id: .Ironbark,
+            attr_value: "ironbark",
+            color_scheme: "light",
+            ui_theme: bds.tokens.to_ui_theme(.Ironbark),
+            theme_color_hex: "#F5F1E8",
+            surface_canvas: bds.tokens.srgb_rgb(245, 241, 232),
+            surface_card: bds.tokens.srgb_rgb(236, 229, 214),
+            text_primary: bds.tokens.srgb_rgb(24, 20, 16),
+            focus_ring: bds.tokens.srgb_rgb(14, 70, 88),
+        },
+        .Obsidian => WebThemeConfig {
+            id: .Obsidian,
+            attr_value: "obsidian",
+            color_scheme: "dark",
+            ui_theme: bds.tokens.to_ui_theme(.Obsidian),
+            theme_color_hex: "#07080B",
+            surface_canvas: bds.tokens.srgb_rgb(7, 8, 11),
+            surface_card: bds.tokens.srgb_rgb(17, 20, 28),
+            text_primary: bds.tokens.srgb_rgb(244, 246, 250),
+            focus_ring: bds.tokens.srgb_rgb(34, 211, 238),
+        },
+    }
+}
+
+/// Verifies web shell text and focus-ring contrast invariants via 1P `color.contrast_ratio`.
+pub fn web_contrast_ok(id: bds.tokens.PaletteId) -> bool {
+    let cfg = web_theme_config(id)
+    let body_on_canvas = color.contrast_ratio(cfg.text_primary, cfg.surface_canvas)
+    let body_on_card = color.contrast_ratio(cfg.text_primary, cfg.surface_card)
+    let focus_on_canvas = color.contrast_ratio(cfg.focus_ring, cfg.surface_canvas)
+    body_on_canvas >= bds.tokens.wcag_aaa_body_min()
+        && body_on_card >= bds.tokens.wcag_aaa_body_min()
+        && focus_on_canvas >= bds.tokens.wcag_ui_min()
+}
+
+/// Emits shared shell CSS keyed to 1P `ui.tokens` spacing, radius, and border constants.
+pub fn render_shell_css(id: bds.tokens.PaletteId) -> str {
+    let out = bds.primitives.render_theme_stylesheet(id)
+    out.push(":root {\n")
+    out.push("  --bds-kit-pad-xs: ${ui.tokens.SPACE_XS}px;\n")
+    out.push("  --bds-kit-pad-sm: ${ui.tokens.SPACE_SM}px;\n")
+    out.push("  --bds-kit-pad-md: ${ui.tokens.SPACE_MD}px;\n")
+    out.push("  --bds-kit-pad-lg: ${ui.tokens.SPACE_LG}px;\n")
+    out.push("  --bds-kit-pad-xl: ${ui.tokens.SPACE_XL}px;\n")
+    out.push("  --bds-kit-radius-md: ${ui.tokens.RADIUS_MD}px;\n")
+    out.push("  --bds-kit-radius-lg: ${ui.tokens.RADIUS_LG}px;\n")
+    out.push("  --bds-kit-border: ${ui.tokens.BORDER_HAIRLINE}px;\n")
+    out.push("  --bds-kit-focus-width: ${ui.tokens.BORDER_FOCUS}px;\n")
+    out.push("}\n")
+    out.push("html, body { margin: 0; overflow-x: clip; }\n")
+    out.push(".bds-skip { position: absolute; transform: translateY(-200%); left: var(--bds-kit-pad-md); top: var(--bds-kit-pad-md); padding: var(--bds-kit-pad-sm) var(--bds-kit-pad-md); background: var(--bds-surface-elevated); color: var(--bds-text-primary); border: var(--bds-kit-focus-width) solid var(--bds-focus-color); border-radius: var(--bds-kit-radius-md); text-decoration: none; z-index: 20; }\n")
+    out.push(".bds-skip:focus-visible { position: fixed; transform: translateY(0); }\n")
+    out.push(".bds-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bds-kit-pad-md); padding-block: var(--bds-kit-pad-md); border-bottom: var(--bds-kit-border) solid var(--bds-border-subtle); }\n")
+    out.push(".bds-nav { display: flex; flex-wrap: wrap; gap: var(--bds-kit-pad-sm); list-style: none; margin: 0; padding: 0; }\n")
+    out.push(".bds-nav a { color: var(--bds-text-secondary); text-decoration: none; font-family: var(--bds-font-mono); font-size: var(--bds-type-label); padding: var(--bds-kit-pad-xs) var(--bds-kit-pad-sm); border-radius: var(--bds-kit-radius-md); }\n")
+    out.push(".bds-nav a:focus-visible { outline: none; box-shadow: var(--bds-focus-ring); }\n")
+    out.push(".bds-hero { padding-block: var(--bds-section-y); }\n")
+    out.push(".bds-hero-eyebrow { margin: 0 0 var(--bds-kit-pad-sm); font-family: var(--bds-font-mono); font-size: var(--bds-type-label); color: var(--bds-accent-text); letter-spacing: 0.06em; }\n")
+    out.push(".bds-hero-title { margin: 0 0 var(--bds-kit-pad-md); font-family: var(--bds-font-display); font-size: var(--bds-type-hero); line-height: var(--bds-type-hero-lh); letter-spacing: var(--bds-type-hero-tracking); text-wrap: balance; }\n")
+    out.push(".bds-hero-lead { margin: 0 0 var(--bds-kit-pad-xl); max-width: 46rem; font-size: var(--bds-type-body); line-height: var(--bds-type-body-lh); color: var(--bds-text-secondary); }\n")
+    out.push(".bds-actions { display: flex; flex-wrap: wrap; gap: var(--bds-kit-pad-md); }\n")
+    out.push(".bds-footer { margin-top: var(--bds-section-y); padding-block: var(--bds-kit-pad-xl); border-top: var(--bds-kit-border) solid var(--bds-border-subtle); color: var(--bds-text-muted); font-size: var(--bds-type-label); }\n")
+    out.push("@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n")
+    out
+}
+
+/// Emits standard viewport, colour-scheme, theme-color, and canonical meta elements.
+pub fn render_theme_meta_tags(spec: WebPageSpec) -> html.Html {
+    let cfg = web_theme_config(spec.theme)
+    let b = html.Buffer.new()
+    b.void_element("meta", [("charset", "utf-8")])
+    b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
+    b.void_element("meta", [("name", "description"), ("content", spec.description.clone())])
+    b.void_element("meta", [("name", "color-scheme"), ("content", cfg.color_scheme)])
+    b.void_element("meta", [("name", "theme-color"), ("content", cfg.theme_color_hex)])
+    b.void_element("link", [("rel", "canonical"), ("href", spec.canonical_url.clone())])
+    b.finish()
+}
+
+/// Renders the accessible primary header banner and navigation landmark.
+pub fn render_nav(brand_label: str, home_href: str, links: Vec<WebNavLink>) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("header", [("class", "bds-header bds-container"), ("role", "banner")])
+    b.open("a", [("class", "bds-btn bds-btn--ghost"), ("href", home_href.clone())])
+    b.raw_trusted(bds.motifs.render_monogram_svg("bds-monogram", "").into_str())
+    b.text(brand_label)
+    b.close("a")
+    b.open("nav", [("aria-label", "Primary")])
+    b.open("ul", [("class", "bds-nav")])
+    for link in links {
+        b.open("li", [])
+        if link.aria_current.trim().is_empty() {
+            b.element("a", [("href", link.href.clone())], link.label.clone())
+        } else {
+            b.element("a", [("href", link.href.clone()), ("aria-current", link.aria_current.clone())], link.label.clone())
+        }
+        b.close("li")
+    }
+    b.close("ul")
+    b.close("nav")
+    b.close("header")
+    b.finish()
+}
+
+/// Renders the outcome-first `data-zone="hero"` section with primary and secondary actions.
+pub fn render_hero(spec: WebPageSpec) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("section", [("class", "bds-hero bds-container"), ("data-zone", "hero")])
+    if !spec.eyebrow.trim().is_empty() {
+        b.element("p", [("class", "bds-hero-eyebrow")], spec.eyebrow)
+    }
+    b.element("h1", [("class", "bds-hero-title")], spec.heading)
+    b.element("p", [("class", "bds-hero-lead")], spec.lead)
+    b.open("div", [("class", "bds-actions")])
+    if !spec.primary_cta_label.trim().is_empty() {
+        b.raw_trusted(bds.primitives.render_button(spec.primary_cta_label, spec.primary_cta_href, .Primary).into_str())
+    }
+    if !spec.secondary_cta_label.trim().is_empty() {
+        b.raw_trusted(bds.primitives.render_button(spec.secondary_cta_label, spec.secondary_cta_href, .Secondary).into_str())
+    }
+    b.close("div")
+    b.raw_trusted(bds.motifs.render_tail_divider_svg().into_str())
+    b.close("section")
+    b.finish()
+}
+
+/// Renders the semantic footer landmark.
+pub fn render_footer(note: str) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("footer", [("class", "bds-footer bds-container"), ("role", "contentinfo")])
+    b.element("p", [], note)
+    b.close("footer")
+    b.finish()
+}
+
+/// Renders a complete standalone semantic HTML5 document using the BDS web kit.
+pub fn render_document(spec: WebPageSpec, brand_label: str, body_content: html.Html) -> html.Html {
+    let cfg = web_theme_config(spec.theme)
+    let b = html.Buffer.new()
+    b.doctype()
+    b.open("html", [("lang", spec.lang.clone()), ("data-bds-theme", cfg.attr_value)])
+    b.open("head", [])
+    b.raw_trusted(render_theme_meta_tags(spec.clone()).into_str())
+    b.element("title", [], spec.title.clone())
+    b.style(html.Css.raw_trusted(render_shell_css(spec.theme)))
+    b.close("head")
+    b.open("body", [("class", "bds-root")])
+    b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")
+    b.raw_trusted(render_nav(brand_label, "/", spec.nav_links.clone()).into_str())
+    b.open("main", [("id", "main-content"), ("tabindex", "-1")])
+    b.raw_trusted(render_hero(spec.clone()).into_str())
+    b.raw_trusted(body_content.clone().into_str())
+    b.close("main")
+    b.raw_trusted(render_footer(spec.footer_note).into_str())
+    b.close("body")
+    b.close("html")
+    b.finish()
+}

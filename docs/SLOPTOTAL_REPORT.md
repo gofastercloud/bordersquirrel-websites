@@ -6,8 +6,8 @@ This report records the plain-prose audit across all five `*.bordersquirrel.io` 
 
 ## Thresholds
 
-- **Average budget:** `<= 15.0` (recorded: **`1.3`**)
-- **Peak budget:** `<= 25.0` (hard report ceiling `<= 35.0`; recorded: **`2.4`**)
+- **Automated build gate (`src/verify/site_qa_audit.blood`):** `<= 25.0` average, `<= 35.0` peak enforced during `blood run`.
+- **Editorial target:** `<= 15.0` average (recorded: **`1.3`**) and `<= 25.0` peak (recorded: **`2.4`**).
 - **Locale:** Australian English (`colour`, `analyser`, `behaviour`, `artefact`, `summarise`, `prioritise`).
 - **Page-zone split:** `data-zone="hero"` states plain outcomes only. Technical receipts stay in `data-zone="proof"`.
 

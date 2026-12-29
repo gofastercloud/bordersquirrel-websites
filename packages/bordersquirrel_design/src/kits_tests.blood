@@ -1,0 +1,91 @@
+/// Deterministic unit tests for `bds.web_kit` and `bds.native_kit` adapters.
+/// Zero `pub` items; direct top-level assertions.
+namespace bds.kits_tests
+
+test "web_kit themes satisfy contrast invariants and emit semantic bds documents" {
+    assert(bds.web_kit.web_contrast_ok(.Ironbark))
+    assert(bds.web_kit.web_contrast_ok(.Obsidian))
+    let ib_cfg = bds.web_kit.web_theme_config(.Ironbark)
+    let ob_cfg = bds.web_kit.web_theme_config(.Obsidian)
+    assert(ib_cfg.attr_value == "ironbark")
+    assert(ib_cfg.color_scheme == "light")
+    assert(ob_cfg.attr_value == "obsidian")
+    assert(ob_cfg.color_scheme == "dark")
+
+    let spec = bds.web_kit.WebPageSpec {
+        lang: "en-AU",
+        title: "BorderSquirrel Kit Test",
+        description: "Pure Blood design system kit output.",
+        canonical_url: "https://bordersquirrel.io/",
+        theme: .Obsidian,
+        eyebrow: "Shared design system",
+        heading: "Quiet tools for engineering teams.",
+        lead: "Consistent layouts across every property.",
+        primary_cta_label: "Explore tools",
+        primary_cta_href: "#tools",
+        secondary_cta_label: "Read docs",
+        secondary_cta_href: "#docs",
+        nav_links: [
+            bds.web_kit.WebNavLink { label: "Hub", href: "https://bordersquirrel.io/", aria_current: "page" },
+            bds.web_kit.WebNavLink { label: "Telltale", href: "https://telltale.bordersquirrel.io/", aria_current: "" },
+        ],
+        footer_note: "BorderSquirrel studio showcase.",
+    }
+    let body = bds.primitives.render_card("c1", "Design Kit", "Zero inline handlers.")
+    let doc = bds.web_kit.render_document(spec, "BorderSquirrel", body).into_str()
+    assert(doc.contains("<!DOCTYPE html>"))
+    assert(doc.contains("<html lang=\"en-AU\" data-bds-theme=\"obsidian\">"))
+    assert(doc.contains("role=\"banner\""))
+    assert(doc.contains("<main id=\"main-content\" tabindex=\"-1\">"))
+    assert(doc.contains("role=\"contentinfo\""))
+    assert(doc.contains("data-zone=\"hero\""))
+    assert(doc.contains("@media (prefers-reduced-motion: reduce)"))
+    assert(doc.contains("--bds-kit-pad-lg:"))
+    assert(!doc.contains("--bsq-"))
+    assert(!doc.contains(".bsq-"))
+    assert(!doc.contains("bsq_"))
+    assert(!doc.contains("onclick="))
+}
+
+test "web_kit escapes untrusted labels, headings, and href attributes" {
+    let nav = bds.web_kit.render_nav(
+        "A&B <Studio>",
+        "/\" onload=\"x",
+        [bds.web_kit.WebNavLink { label: "One & Two", href: "/one", aria_current: "" }],
+    ).into_str()
+    assert(nav.contains("A&amp;B &lt;Studio&gt;"))
+    assert(nav.contains("One &amp; Two"))
+    assert(!nav.contains("onload=\"x"))
+}
+
+test "native_kit maps BDS polarities to ui.tokens and color.Rgba with passing contrast" {
+    assert(bds.native_kit.native_contrast_ok(.Ironbark))
+    assert(bds.native_kit.native_contrast_ok(.Obsidian))
+    let m = bds.native_kit.native_metrics()
+    assert(m.space_xs == ui.tokens.SPACE_XS)
+    assert(m.space_lg == ui.tokens.SPACE_LG)
+    assert(m.radius_md == ui.tokens.RADIUS_MD)
+    assert(m.border_hairline == ui.tokens.BORDER_HAIRLINE)
+    assert(m.border_focus == ui.tokens.BORDER_FOCUS)
+
+    let ib = bds.native_kit.native_palette(.Ironbark)
+    let ob = bds.native_kit.native_palette(.Obsidian)
+    assert(ib.canvas.rgb_u24 == 0xF5F1E8u32)
+    assert(ob.canvas.rgb_u24 == 0x07080Bu32)
+    assert(ib.canvas.rgba_u32 == 0xF5F1E8FFu32)
+    assert(ob.canvas.rgba_u32 == 0x07080BFFu32)
+    assert(bds.native_kit.resolve_surface(.Obsidian, .Raised).rgb_u24 == ob.card.rgb_u24)
+    assert(bds.native_kit.resolve_ink(.Ironbark, .Accent).rgb_u24 == ib.accent_primary.rgb_u24)
+
+    let chrome = bds.native_kit.window_chrome(.Obsidian, "Wireglass")
+    assert(chrome.title == "Wireglass")
+    assert(chrome.background_u32 == 0x07080BFFu32)
+    assert(chrome.corner_radius == ui.tokens.RADIUS_LG)
+
+    let btn = bds.native_kit.button_style(.Obsidian, .Primary)
+    let btn_ghost = bds.native_kit.button_style(.Ironbark, .Ghost)
+    let badge = bds.native_kit.badge_style(.Obsidian, .Success)
+    assert(btn.padding_x == ui.tokens.SPACE_LG)
+    assert(btn_ghost.border_width == 0.0)
+    assert(bds.native_kit.pack_rgba_u32(badge.foreground) == ob.status_ok.rgba_u32)
+}

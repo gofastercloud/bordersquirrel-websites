@@ -41,8 +41,14 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
         assert(!doc.contains("deploy/"))
         assert(!doc.contains("analyzer"))
         assert(!doc.contains("Pacemaker"))
+        assert(!doc.contains("pacemaker"))
         assert(!doc.contains("WASMShark"))
+        assert(!doc.contains("wasmshark"))
         assert(!doc.contains("blood.demo"))
+        assert(!doc.contains("blooddotdemo"))
+        assert(!doc.contains("bsq-"))
+        assert(!doc.contains("--bsq"))
+        assert(!doc.contains("bsq_"))
         if spec.slug == "hub" {
             assert(doc.contains("# BorderSquirrel\n"))
             assert(doc.contains("https://jugular.bordersquirrel.io/"))
@@ -63,8 +69,13 @@ test "render_llms_txt keeps site copy public, accurate, and Australian English" 
             assert(doc.contains("Visual QA"))
         }
         if spec.slug == "jugular" {
-            assert(doc.contains("Ed25519"))
-            assert(doc.contains("Seatbelt"))
+            assert(doc.contains("# Jugular by Bordersquirrel\n"))
+            assert(doc.contains("private-beta"))
+            assert(!doc.contains("Ed25519"))
+            assert(!doc.contains("Seatbelt"))
+            assert(!doc.contains("Landlock"))
+            assert(!doc.contains("warrant"))
+            assert(!doc.contains("0.0.25"))
         }
     }
 }

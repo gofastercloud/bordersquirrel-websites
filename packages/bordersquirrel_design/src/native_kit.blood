@@ -1,0 +1,323 @@
+/// Pure 1P Blood native and desktop UI kit adapter for the BorderSquirrel Design System (BDS).
+///
+/// Built solely on zero-FFI 1P packages (`color`, `ui.tokens`) so the base
+/// `bordersquirrel_design` package stays `caps: []` with zero FFI or callbacks.
+/// Native `pkg/ui` and `pkg/ui.desktop` hosts bind directly to the resolved
+/// `color.Rgba` colours, packed `0xRRGGBBAA` values, `ui.tokens.Tone` / `Ink` /
+/// `FontSlot` / `TokColor` roles, and layout metrics exported here.
+namespace bds.native_kit
+
+/// Layout metrics mapped directly from 1P `ui.tokens` spacing, radius, and stroke scales.
+@derive(Copy)
+pub struct NativeMetrics {
+    pub space_xs: f32
+    pub space_sm: f32
+    pub space_md: f32
+    pub space_lg: f32
+    pub space_xl: f32
+    pub space_2xl: f32
+    pub radius_none: f32
+    pub radius_sm: f32
+    pub radius_md: f32
+    pub radius_lg: f32
+    pub radius_xl: f32
+    pub border_hairline: f32
+    pub border_focus: f32
+}
+
+/// Resolved surface colour entry matching 1P `ui.tokens.Tone` and `color.Rgba`.
+@derive(Copy)
+pub struct NativeSurfaceToken {
+    pub tone: ui.tokens.Tone
+    pub rgb_u24: u32
+    pub rgba_u32: u32
+    pub rgba: color.Rgba
+}
+
+/// Resolved foreground ink entry matching 1P `ui.tokens.Ink`, `TokColor`, and `color.Rgba`.
+@derive(Copy)
+pub struct NativeInkToken {
+    pub ink: ui.tokens.Ink
+    pub tok_color: ui.tokens.TokColor
+    pub rgb_u24: u32
+    pub rgba_u32: u32
+    pub rgba: color.Rgba
+    pub bold: bool
+}
+
+/// Complete resolved native/desktop palette for Ironbark or Obsidian polarity.
+pub struct NativePalette {
+    pub id: bds.tokens.PaletteId
+    pub ui_theme: ui.tokens.Theme
+    pub canvas: NativeSurfaceToken
+    pub card: NativeSurfaceToken
+    pub elevated: NativeSurfaceToken
+    pub border_subtle: NativeSurfaceToken
+    pub border_ui: NativeSurfaceToken
+    pub ink_primary: NativeInkToken
+    pub ink_secondary: NativeInkToken
+    pub ink_muted: NativeInkToken
+    pub accent_primary: NativeInkToken
+    pub accent_secondary: NativeInkToken
+    pub status_ok: NativeInkToken
+    pub status_warn: NativeInkToken
+    pub status_danger: NativeInkToken
+    pub focus_ring_u24: u32
+    pub focus_ring_rgba: color.Rgba
+}
+
+/// Resolved native desktop window chrome descriptor for `pkg/ui.desktop` hosts.
+pub struct NativeWindowChrome {
+    pub title: str
+    pub theme: ui.tokens.Theme
+    pub background_rgba: color.Rgba
+    pub background_u32: u32
+    pub titlebar_fg_rgba: color.Rgba
+    pub border_rgba: color.Rgba
+    pub focus_ring_rgba: color.Rgba
+    pub corner_radius: f32
+    pub min_width_pt: f32
+    pub min_height_pt: f32
+}
+
+/// Resolved widget styling record consumable by `pkg/ui` renderers.
+@derive(Copy)
+pub struct NativeWidgetStyle {
+    pub background: color.Rgba
+    pub foreground: color.Rgba
+    pub border: color.Rgba
+    pub font_slot: ui.tokens.FontSlot
+    pub padding_x: f32
+    pub padding_y: f32
+    pub radius: f32
+    pub border_width: f32
+}
+
+/// Packs 8-bit sRGB channels into a `0x00RRGGBB` value for 1P `ui.tokens` contrast helpers.
+pub fn pack_rgb_u24(r: u8, g: u8, b: u8) -> u32 {
+    (r.to_u32() << 16u32) | (g.to_u32() << 8u32) | b.to_u32()
+}
+
+/// Packs linear `color.Rgba` into gamma-encoded sRGB `0xRRGGBBAA` via 1P `color.to_rgba_u32`.
+pub fn pack_rgba_u32(c: color.Rgba) -> u32 {
+    color.to_rgba_u32(c)
+}
+
+fn srgb_rgba(r: u8, g: u8, b: u8) -> color.Rgba {
+    bds.tokens.srgb_rgb(r, g, b).with_alpha(1.0)
+}
+
+fn make_surface(tone: ui.tokens.Tone, r: u8, g: u8, b: u8) -> NativeSurfaceToken {
+    let rgba = srgb_rgba(r, g, b)
+    NativeSurfaceToken {
+        tone: tone,
+        rgb_u24: pack_rgb_u24(r, g, b),
+        rgba_u32: pack_rgba_u32(rgba),
+        rgba: rgba,
+    }
+}
+
+fn make_ink(
+    ink: ui.tokens.Ink,
+    tok_color: ui.tokens.TokColor,
+    r: u8,
+    g: u8,
+    b: u8,
+    bold: bool,
+) -> NativeInkToken {
+    let rgba = srgb_rgba(r, g, b)
+    NativeInkToken {
+        ink: ink,
+        tok_color: tok_color,
+        rgb_u24: pack_rgb_u24(r, g, b),
+        rgba_u32: pack_rgba_u32(rgba),
+        rgba: rgba,
+        bold: bold,
+    }
+}
+
+/// Returns the canonical layout metrics backed by 1P `ui.tokens` constants.
+pub fn native_metrics() -> NativeMetrics {
+    NativeMetrics {
+        space_xs: ui.tokens.SPACE_XS,
+        space_sm: ui.tokens.SPACE_SM,
+        space_md: ui.tokens.SPACE_MD,
+        space_lg: ui.tokens.SPACE_LG,
+        space_xl: ui.tokens.SPACE_XL,
+        space_2xl: ui.tokens.SPACE_2XL,
+        radius_none: ui.tokens.RADIUS_NONE,
+        radius_sm: ui.tokens.RADIUS_SM,
+        radius_md: ui.tokens.RADIUS_MD,
+        radius_lg: ui.tokens.RADIUS_LG,
+        radius_xl: ui.tokens.RADIUS_XL,
+        border_hairline: ui.tokens.BORDER_HAIRLINE,
+        border_focus: ui.tokens.BORDER_FOCUS,
+    }
+}
+
+/// Resolves the Ironbark or Obsidian palette into native `color.Rgba` and `ui.tokens` entries.
+pub fn native_palette(id: bds.tokens.PaletteId) -> NativePalette {
+    match id {
+        .Ironbark => NativePalette {
+            id: .Ironbark,
+            ui_theme: bds.tokens.to_ui_theme(.Ironbark),
+            canvas: make_surface(.Base, 245, 241, 232),
+            card: make_surface(.Raised, 236, 229, 214),
+            elevated: make_surface(.Overlay, 226, 216, 196),
+            border_subtle: make_surface(.Sunken, 201, 191, 169),
+            border_ui: make_surface(.Selected, 94, 83, 67),
+            ink_primary: make_ink(.Title, ui.tokens.TOK_INK_TEXT, 24, 20, 16, true),
+            ink_secondary: make_ink(.Text, ui.tokens.TOK_INK_QUIET, 44, 37, 30, false),
+            ink_muted: make_ink(.Quiet, ui.tokens.TOK_INK_FAINT, 69, 60, 50, false),
+            accent_primary: make_ink(.Accent, ui.tokens.TOK_INK_ACCENT, 126, 36, 22, true),
+            accent_secondary: make_ink(.Link, ui.tokens.TOK_INK_LINK, 14, 70, 88, false),
+            status_ok: make_ink(.Ok, ui.tokens.TOK_INK_OK, 15, 75, 54, false),
+            status_warn: make_ink(.Warn, ui.tokens.TOK_INK_WARN, 105, 81, 17, false),
+            status_danger: make_ink(.Danger, ui.tokens.TOK_INK_DANGER, 107, 29, 18, true),
+            focus_ring_u24: pack_rgb_u24(14, 70, 88),
+            focus_ring_rgba: srgb_rgba(14, 70, 88),
+        },
+        .Obsidian => NativePalette {
+            id: .Obsidian,
+            ui_theme: bds.tokens.to_ui_theme(.Obsidian),
+            canvas: make_surface(.Sunken, 7, 8, 11),
+            card: make_surface(.Base, 17, 20, 28),
+            elevated: make_surface(.Raised, 23, 27, 38),
+            border_subtle: make_surface(.Overlay, 38, 45, 61),
+            border_ui: make_surface(.Selected, 123, 133, 159),
+            ink_primary: make_ink(.Title, ui.tokens.TOK_INK_TEXT, 244, 246, 250, true),
+            ink_secondary: make_ink(.Text, ui.tokens.TOK_INK_QUIET, 201, 208, 222, false),
+            ink_muted: make_ink(.Quiet, ui.tokens.TOK_INK_FAINT, 158, 168, 188, false),
+            accent_primary: make_ink(.Accent, ui.tokens.TOK_INK_ACCENT, 159, 18, 57, true),
+            accent_secondary: make_ink(.Link, ui.tokens.TOK_INK_LINK, 34, 211, 238, false),
+            status_ok: make_ink(.Ok, ui.tokens.TOK_INK_OK, 52, 211, 153, false),
+            status_warn: make_ink(.Warn, ui.tokens.TOK_INK_WARN, 251, 191, 36, false),
+            status_danger: make_ink(.Danger, ui.tokens.TOK_INK_DANGER, 244, 63, 94, true),
+            focus_ring_u24: pack_rgb_u24(34, 211, 238),
+            focus_ring_rgba: srgb_rgba(34, 211, 238),
+        },
+    }
+}
+
+/// Resolves a 1P `ui.tokens.Tone` slot to the matching BDS native surface token.
+pub fn resolve_surface(id: bds.tokens.PaletteId, tone: ui.tokens.Tone) -> NativeSurfaceToken {
+    let p = native_palette(id)
+    match tone {
+        .Inherit | .Base => p.canvas,
+        .Sunken => p.border_subtle,
+        .Raised => p.card,
+        .Overlay => p.elevated,
+        .Selected => p.border_ui,
+    }
+}
+
+/// Resolves a 1P `ui.tokens.Ink` role to the matching BDS native ink token.
+pub fn resolve_ink(id: bds.tokens.PaletteId, ink: ui.tokens.Ink) -> NativeInkToken {
+    let p = native_palette(id)
+    match ink {
+        .Title => p.ink_primary,
+        .Text => p.ink_secondary,
+        .Quiet | .Faint => p.ink_muted,
+        .Accent => p.accent_primary,
+        .Link => p.accent_secondary,
+        .Ok => p.status_ok,
+        .Warn => p.status_warn,
+        .Danger => p.status_danger,
+        .Code { tok: _ } => p.ink_secondary,
+    }
+}
+
+/// Builds desktop window chrome defaults for `pkg/ui.desktop` host shells.
+pub fn window_chrome(id: bds.tokens.PaletteId, title: str) -> NativeWindowChrome {
+    let p = native_palette(id)
+    let m = native_metrics()
+    NativeWindowChrome {
+        title: title.clone(),
+        theme: p.ui_theme,
+        background_rgba: p.canvas.rgba,
+        background_u32: p.canvas.rgba_u32,
+        titlebar_fg_rgba: p.ink_primary.rgba,
+        border_rgba: p.border_subtle.rgba,
+        focus_ring_rgba: p.focus_ring_rgba,
+        corner_radius: m.radius_lg,
+        min_width_pt: 720.0,
+        min_height_pt: 480.0,
+    }
+}
+
+/// Resolves a BDS button style for `pkg/ui` native widget trees.
+pub fn button_style(id: bds.tokens.PaletteId, variant: bds.primitives.ButtonVariant) -> NativeWidgetStyle {
+    let p = native_palette(id)
+    let m = native_metrics()
+    match variant {
+        .Primary => NativeWidgetStyle {
+            background: p.accent_primary.rgba,
+            foreground: srgb_rgba(250, 247, 240),
+            border: p.accent_primary.rgba,
+            font_slot: ui.tokens.FontSlot.Mono,
+            padding_x: m.space_lg,
+            padding_y: m.space_sm,
+            radius: m.radius_md,
+            border_width: m.border_hairline,
+        },
+        .Secondary => NativeWidgetStyle {
+            background: p.elevated.rgba,
+            foreground: p.ink_primary.rgba,
+            border: p.border_ui.rgba,
+            font_slot: ui.tokens.FontSlot.Mono,
+            padding_x: m.space_lg,
+            padding_y: m.space_sm,
+            radius: m.radius_md,
+            border_width: m.border_hairline,
+        },
+        .Ghost => NativeWidgetStyle {
+            background: color.Rgba.clear(),
+            foreground: p.ink_secondary.rgba,
+            border: color.Rgba.clear(),
+            font_slot: ui.tokens.FontSlot.Mono,
+            padding_x: m.space_md,
+            padding_y: m.space_sm,
+            radius: m.radius_md,
+            border_width: 0.0,
+        },
+    }
+}
+
+/// Resolves a BDS status badge style for `pkg/ui` native widget trees.
+pub fn badge_style(id: bds.tokens.PaletteId, tone: bds.primitives.BadgeTone) -> NativeWidgetStyle {
+    let p = native_palette(id)
+    let m = native_metrics()
+    let fg = match tone {
+        .Neutral => p.ink_secondary.rgba,
+        .Accent => p.accent_secondary.rgba,
+        .Success => p.status_ok.rgba,
+        .Warning => p.status_warn.rgba,
+        .Critical => p.status_danger.rgba,
+    }
+    NativeWidgetStyle {
+        background: p.card.rgba,
+        foreground: fg,
+        border: fg,
+        font_slot: ui.tokens.FontSlot.Mono,
+        padding_x: m.space_sm,
+        padding_y: m.space_xs,
+        radius: m.radius_xl,
+        border_width: m.border_hairline,
+    }
+}
+
+/// Verifies native palette contrast invariants using 1P `ui.tokens.meets_aaa` and `meets_aa`.
+pub fn native_contrast_ok(id: bds.tokens.PaletteId) -> bool {
+    let p = native_palette(id)
+    let primary_btn_fg = pack_rgb_u24(250, 247, 240)
+    ui.tokens.meets_aaa(p.ink_primary.rgb_u24, p.canvas.rgb_u24)
+        && ui.tokens.meets_aaa(p.ink_primary.rgb_u24, p.card.rgb_u24)
+        && ui.tokens.meets_aaa(p.ink_secondary.rgb_u24, p.canvas.rgb_u24)
+        && ui.tokens.meets_aaa(p.ink_muted.rgb_u24, p.canvas.rgb_u24)
+        && ui.tokens.meets_aaa(primary_btn_fg, p.accent_primary.rgb_u24)
+        && ui.tokens.meets_aa(p.border_ui.rgb_u24, p.canvas.rgb_u24)
+        && ui.tokens.meets_aa(p.focus_ring_u24, p.canvas.rgb_u24)
+        && ui.tokens.meets_aa(p.status_ok.rgb_u24, p.canvas.rgb_u24)
+        && ui.tokens.meets_aa(p.status_warn.rgb_u24, p.canvas.rgb_u24)
+        && ui.tokens.meets_aa(p.status_danger.rgb_u24, p.canvas.rgb_u24)
+}

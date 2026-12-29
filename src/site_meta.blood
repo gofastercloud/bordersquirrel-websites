@@ -30,7 +30,7 @@ fn optional_links(hostname: str) -> Vec<str> {
 fn render_hub_llms(hostname: str) -> str {
     let out = llms_header(
         "BorderSquirrel",
-        "Pure Blood 0.0.25 open-source studio hub, shared design system gallery, and WorldBuilder.",
+        "Pure Blood open-source studio hub, shared design system gallery, and WorldBuilder.",
         "Static-first engineering showcase served with strict HTTP security headers, zero cookies, zero trackers, and zero npm runtime dependencies.",
     )
     push_section(mut out, "Pages", [
@@ -54,15 +54,15 @@ fn render_hub_llms(hostname: str) -> str {
 
 fn render_jugular_llms(hostname: str) -> str {
     let out = llms_header(
-        "Jugular",
-        "Autonomous software factory in pure Blood 0.0.25 with bounded Builder-Critic review loops.",
-        "Delegates engineering tasks inside Seatbelt and Landlock sandboxes using signed Ed25519 warrants, strict retry caps, and independent verification before anything lands.",
+        "Jugular by Bordersquirrel",
+        "Autonomous software factory with bounded review loops and independent verification.",
+        "Proprietary private-beta tooling that delegates engineering tasks inside isolated workspaces with strict retry caps and independent review before changes land.",
     )
     push_section(mut out, "Pages", [
-        md_link("Home", "https://${hostname}/", "Product overview, safety model, and autonomous workflow summary."),
-        md_link("Review loop", "https://${hostname}/#review-loop", "Interactive walkthrough of the two-cycle Builder to Critic review loop."),
-        md_link("Operations envelopes", "https://${hostname}/#ops-envelopes", "Capability boundaries, sandbox rules, and retry ceilings."),
-        md_link("Get started", "https://${hostname}/#get-started", "Local build and verification entry points."),
+        md_link("Home", "https://${hostname}/", "Product overview, safety boundaries, and autonomous workflow summary."),
+        md_link("Review loop", "https://${hostname}/#review-loop", "Interactive walkthrough of the two-cycle authoring and review loop."),
+        md_link("Operations envelopes", "https://${hostname}/#ops-envelopes", "Capability boundaries, isolation rules, and retry ceilings."),
+        md_link("Get started", "https://${hostname}/#get-started", "Early access and verification overview."),
     ])
     push_section(mut out, "Ecosystem", [
         md_link("BorderSquirrel Hub", "https://bordersquirrel.io/", "Parent showcase and shared design system."),

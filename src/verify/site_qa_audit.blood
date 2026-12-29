@@ -1,0 +1,379 @@
+/// Recursive `dist/**` and `docs/**` legacy-token, Jugular IP-leak, and SlopTotal audit gate.
+///
+/// Invoked from `bsq.web.main` after site generation so builds fail closed if deprecated
+/// identifiers, Jugular internal implementation details, or over-budget template prose appear.
+namespace bsq.verify
+
+/// Thresholds governing the automated SlopTotal prose quality gate.
+pub struct AuditThresholds {
+    pub slop_avg_max: f64
+    pub slop_peak_max: f64
+}
+
+/// Prose audit score for one rendered site page or public markdown document.
+pub struct SlopScore {
+    pub path: str
+    pub words: u64
+    pub score: f64
+}
+
+/// Aggregated result returned by `audit_dist_and_docs`.
+pub struct BuildAuditReport {
+    pub passed: bool
+    pub files_scanned: u64
+    pub slop_scores: Vec<SlopScore>
+    pub slop_avg: f64
+    pub slop_peak: f64
+    pub findings: Vec<QaFinding>
+}
+
+/// Default build-gate thresholds (`25.0` average, `35.0` peak).
+pub fn default_audit_thresholds() -> AuditThresholds {
+    AuditThresholds { slop_avg_max: 25.0, slop_peak_max: 35.0 }
+}
+
+fn is_word_byte(b: u8) -> bool {
+    (b >= 48u8 && b <= 57u8) || (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || b == 95u8
+}
+
+fn is_binary_asset_path(path: str) -> bool {
+    let lower = std.text.ascii_lower_str(path)
+    for ext in [".png", ".jpg", ".jpeg", ".webp", ".woff2", ".woff", ".webm", ".mp4", ".ico", ".gif"] {
+        if lower.ends_with(ext) { return true }
+    }
+    false
+}
+
+fn is_scannable_markdown(path: str) -> bool {
+    std.text.ascii_lower_str(path).ends_with(".md")
+}
+
+fn is_site_index_html(path: str) -> bool {
+    let norm = path.replace("\\", "/")
+    norm.ends_with("/index.html") && !norm.ends_with("/trust/index.html")
+}
+
+fn is_jugular_public_path(path: str) -> bool {
+    let norm = path.replace("\\", "/")
+    norm.contains("/jugular/") || norm.starts_with("jugular/")
+}
+
+/// Case-insensitive word-boundary search matching ASCII regex `\b<word>\b`.
+pub fn contains_word_ci(text: str, word: str) -> bool {
+    let lower = std.text.ascii_lower_str(text)
+    let needle = std.text.ascii_lower_str(word)
+    let at: u64 = 0u64
+    while at < lower.len() {
+        let res = try { std.text.find_from(lower.clone(), needle.clone(), at)? }
+        match res {
+            .Err(_) => return false,
+            .Ok(pos) => {
+                let left_ok = pos == 0u64 || !is_word_byte(std.text.byte(lower, pos - 1u64))
+                let end = pos + needle.len()
+                let right_ok = end >= lower.len() || !is_word_byte(std.text.byte(lower, end))
+                if left_ok && right_ok { return true }
+                at = pos + 1u64
+            }
+        }
+    }
+    false
+}
+
+/// Returns every forbidden legacy token present in `content`.
+pub fn find_legacy_tokens(content: str) -> Vec<str> {
+    let hits: Vec<str> = []
+    let lower = std.text.ascii_lower_str(content)
+    for tok in ["bsq-", "--bsq", "bsq_", "pacemaker", "wasmshark", "blood.demo", "blooddotdemo"] {
+        if lower.contains(tok) { hits.push(tok.clone()) }
+    }
+    if contains_word_ci(content, "bdd") { hits.push("bdd") }
+    hits
+}
+
+/// Returns every Jugular internal-mechanism IP-leak term present in `content`.
+pub fn find_jugular_ip_leaks(content: str) -> Vec<str> {
+    let hits: Vec<str> = []
+    let lower = std.text.ascii_lower_str(content)
+    for term in [
+        "lexshell", "posix ast", "apfs", "owned_files", "600-loc", "600 loc",
+        "ratchet", "ed25519", "warrant", "mediaassetwarrant", "factoryops", "pmops",
+        "aimd", "seatbelt", "landlock", "cto tie-breaker", "jugular cloud",
+        "jugular red", "jugular blue", "jugular app",
+    ] {
+        if lower.contains(term) { hits.push(term.clone()) }
+    }
+    hits
+}
+
+fn strip_markdown_code(text: str) -> str {
+    let out = ""
+    let in_fence = false
+    let in_inline = false
+    let i: u64 = 0u64
+    let lines = text.split("\n")
+    for line in lines {
+        let trimmed = line.trim_start()
+        if trimmed.starts_with("```") {
+            in_fence = !in_fence
+            continue
+        }
+        if in_fence { continue }
+        i = 0u64
+        while i < line.len() {
+            let b = std.text.byte(line, i)
+            if b == 96u8 {
+                in_inline = !in_inline
+                out.push(" ")
+            } else if !in_inline {
+                if b < 128u8 { out.push_byte(b) } else { out.push(" ") }
+            }
+            i = i + 1u64
+        }
+        out.push(" ")
+    }
+    out
+}
+
+fn strip_urls_and_tags(text: str) -> str {
+    let no_html = strip_tags_to_ascii(text)
+    let out = ""
+    let tokens = no_html.split(" ")
+    for tok in tokens {
+        if tok.contains("http://") || tok.contains("https://") || tok.contains("://") { continue }
+        out.push(tok.clone())
+        out.push(" ")
+    }
+    out
+}
+
+fn count_substring(text: str, needle: str) -> u64 {
+    let parts = text.split(needle)
+    if parts.len() <= 1u64 { 0u64 } else { parts.len() - 1u64 }
+}
+
+fn sentence_burstiness_penalty(text: str) -> f64 {
+    let counts: Vec<f64> = []
+    let cur: u64 = 0u64
+    let in_word = false
+    let i: u64 = 0u64
+    while i < text.len() {
+        let b = std.text.byte(text, i)
+        if b == 46u8 || b == 33u8 || b == 63u8 {
+            if in_word { cur = cur + 1u64; in_word = false }
+            if cur > 0u64 { counts.push(cur.to_f64()); cur = 0u64 }
+        } else if b <= 32u8 {
+            if in_word { cur = cur + 1u64; in_word = false }
+        } else {
+            in_word = true
+        }
+        i = i + 1u64
+    }
+    if in_word { cur = cur + 1u64 }
+    if cur > 0u64 { counts.push(cur.to_f64()) }
+    if counts.len() < 3u64 { return 0.0 }
+    let sum: f64 = 0.0
+    for c in counts { sum = sum + c }
+    let mean = sum / counts.len().to_f64()
+    if mean <= 0.0 { return 0.0 }
+    let var_sum: f64 = 0.0
+    for c in counts {
+        let d = c - mean
+        var_sum = var_sum + d * d
+    }
+    let cv = std.f64.sqrt(var_sum / counts.len().to_f64()) / mean
+    if cv < 0.50 { (0.50 - cv) * 28.0 } else { 0.0 }
+}
+
+fn count_words(text: str) -> u64 {
+    let total: u64 = 0u64
+    let in_word = false
+    let i: u64 = 0u64
+    while i < text.len() {
+        let b = std.text.byte(text, i)
+        if b <= 32u8 {
+            in_word = false
+        } else if !in_word {
+            in_word = true
+            total = total + 1u64
+        }
+        i = i + 1u64
+    }
+    total
+}
+
+fn count_list_hits(lower: str, terms: Vec<str>) -> u64 {
+    let hits: u64 = 0u64
+    for t in terms {
+        hits = hits + count_substring(lower.clone(), t)
+    }
+    hits
+}
+
+fn count_word_hits(lower: str, terms: Vec<str>) -> u64 {
+    let hits: u64 = 0u64
+    for t in terms {
+        if contains_word_ci(lower.clone(), t) { hits = hits + 1u64 }
+    }
+    hits
+}
+
+/// Computes the reproducible SlopTotal prose score (`0.0` plain .. `100.0` heavy template prose).
+pub fn score_sloptotal_prose(path: str, raw: str, is_markdown: bool) -> SlopScore {
+    let em_dashes = count_substring(raw.clone(), "\u{2014}")
+    let middots = count_substring(raw.clone(), "\u{00b7}")
+    let cleaned = if is_markdown { strip_markdown_code(raw) } else { raw }
+    let prose = strip_urls_and_tags(cleaned)
+    let words = count_words(prose.clone())
+    if words == 0u64 {
+        return SlopScore { path: path.clone(), words: 0u64, score: 0.0 }
+    }
+    let scale = 100.0 / words.to_f64()
+    let buzz = count_list_hits(prose.clone(), [
+        "seamless", "revolutionar", "unleash", "elevate", "cutting-edge", "cutting edge",
+        "game-changer", "game changer", "delve", "tapestry", "synergy", "holistic",
+        "leverage", "empower", "transformative", "supercharge", "next-gen", "best-in-class",
+    ])
+    let hedges = count_list_hits(prose.clone(), [
+        "it is important to note", "in today's fast-paced", "needless to say",
+        "at the end of the day", "in order to", "essentially", "basically",
+    ])
+    let neg_par = count_list_hits(prose.clone(), ["not just ", "isn't just ", "not only ", "it's not about "])
+    let us_spell = count_word_hits(prose.clone(), [
+        "analyzer", "analyzers", "color", "colors", "behavior", "behaviors",
+        "artifact", "artifacts", "summarize", "prioritize", "visualize", "optimize",
+    ])
+    let raw_score = (buzz.to_f64() * 14.0
+        + em_dashes.to_f64() * 5.0
+        + hedges.to_f64() * 6.0
+        + neg_par.to_f64() * 10.0
+        + middots.to_f64() * 1.4
+        + us_spell.to_f64() * 10.0) * scale
+        + sentence_burstiness_penalty(prose)
+    let score = if raw_score > 100.0 { 100.0 } else if raw_score < 0.0 { 0.0 } else { raw_score }
+    SlopScore { path: path.clone(), words: words, score: score }
+}
+
+fn collect_files_recursive(dir: str, mut out: Vec<str>, mut findings: Vec<QaFinding>) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
+    if dir.is_empty() || !std.sys.Fs.exists(dir.clone())? {
+        push_finding(mut findings, "audit-missing-root", "required audit path '${dir}' does not exist")
+        return false
+    }
+    let entries = std.sys.Fs.list(dir.clone())?
+    for entry in entries {
+        let full = std.path.join(dir.clone(), entry.name.clone())
+        match entry.kind {
+            .Dir => { let _sub_ok = collect_files_recursive(full, mut out, mut findings)?; }
+            .File => out.push(full),
+            _ => {}
+        }
+    }
+    true
+}
+
+fn audit_one_file(
+    path: str,
+    check_slop_html: bool,
+    check_slop_md: bool,
+    mut slop_scores: Vec<SlopScore>,
+    mut findings: Vec<QaFinding>,
+) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    if is_binary_asset_path(path.clone()) { return 0u64 }
+    let content_res: Option<str> = try { std.sys.Fs.read_text(path.clone())? }
+    let content = match content_res {
+        .Some(text) => text,
+        .None => {
+            push_finding(mut findings, "audit-io", "unable to read UTF-8 text from '${path}'")
+            return 0u64
+        }
+    }
+    for tok in find_legacy_tokens(content.clone()) {
+        push_finding(mut findings, "legacy-token", "${path}: forbidden legacy token '${tok}'")
+    }
+    if is_jugular_public_path(path.clone()) {
+        for term in find_jugular_ip_leaks(content.clone()) {
+            push_finding(mut findings, "jugular-ip-leak", "${path}: forbidden internal term '${term}'")
+        }
+    }
+    if check_slop_html && is_site_index_html(path.clone()) {
+        slop_scores.push(score_sloptotal_prose(path.clone(), content.clone(), false))
+    } else if check_slop_md && is_scannable_markdown(path.clone()) {
+        slop_scores.push(score_sloptotal_prose(path, content, true))
+    }
+    1u64
+}
+
+fn compute_slop_summary(scores: Vec<SlopScore>, thresholds: AuditThresholds, mut findings: Vec<QaFinding>) -> (f64, f64) {
+    if scores.len() == 0u64 { return (0.0, 0.0) }
+    let sum: f64 = 0.0
+    let peak: f64 = 0.0
+    for s in scores {
+        sum = sum + s.score
+        if s.score > peak { peak = s.score }
+        if s.score > thresholds.slop_peak_max {
+            push_finding(mut findings, "sloptotal-peak", "${s.path}: SlopTotal peak ${s.score} exceeds ${thresholds.slop_peak_max}")
+        }
+    }
+    let avg = sum / scores.len().to_f64()
+    if avg > thresholds.slop_avg_max {
+        push_finding(mut findings, "sloptotal-avg", "SlopTotal average ${avg} exceeds ${thresholds.slop_avg_max}")
+    }
+    (avg, peak)
+}
+
+/// Recursively audits `dist_root`, `docs_root`, and `readme_path` for legacy tokens,
+/// Jugular IP leaks, and SlopTotal thresholds (`25.0` average / `35.0` peak).
+pub fn audit_dist_and_docs(
+    dist_root: str,
+    docs_root: str,
+    readme_path: str,
+) -> BuildAuditReport needs { std.sys.Fs } fails { std.sys.IoError } {
+    let thresholds = default_audit_thresholds()
+    let dist_files: Vec<str> = []
+    let docs_files: Vec<str> = []
+    let findings: Vec<QaFinding> = []
+    let dist_ok = collect_files_recursive(dist_root.clone(), mut dist_files, mut findings)?
+    let docs_ok = collect_files_recursive(docs_root.clone(), mut docs_files, mut findings)?
+    if !readme_path.is_empty() {
+        if std.sys.Fs.exists(readme_path.clone())? {
+            docs_files.push(readme_path.clone())
+        } else {
+            push_finding(mut findings, "audit-missing-root", "required readme '${readme_path}' does not exist")
+        }
+    }
+    let slop_scores: Vec<SlopScore> = []
+    let dist_scanned: u64 = 0u64
+    for p in dist_files {
+        dist_scanned = dist_scanned + audit_one_file(p, true, false, mut slop_scores, mut findings)?
+    }
+    let docs_scanned: u64 = 0u64
+    for p in docs_files {
+        docs_scanned = docs_scanned + audit_one_file(p, false, true, mut slop_scores, mut findings)?
+    }
+    let scanned = dist_scanned + docs_scanned
+    if scanned == 0u64 {
+        push_finding(mut findings, "audit-empty", "no scannable files found under '${dist_root}', '${docs_root}', or '${readme_path}'")
+    } else if dist_ok && dist_scanned == 0u64 {
+        push_finding(mut findings, "audit-empty", "no scannable files found under '${dist_root}'")
+    } else if docs_ok && docs_scanned == 0u64 {
+        push_finding(mut findings, "audit-empty", "no scannable files found under '${docs_root}'")
+    }
+    let (avg, peak) = compute_slop_summary(slop_scores.clone(), thresholds, mut findings)
+    BuildAuditReport {
+        passed: findings.len() == 0u64 && scanned > 0u64,
+        files_scanned: scanned,
+        slop_scores: slop_scores,
+        slop_avg: avg,
+        slop_peak: peak,
+        findings: findings,
+    }
+}
+
+/// Formats a `BuildAuditReport` into a concise single-line stderr diagnostic.
+pub fn format_build_audit_report(report: BuildAuditReport) -> str {
+    let status = if report.passed { "PASS" } else { "FAIL" }
+    let line = "${status} audit: files=${report.files_scanned} slop_docs=${report.slop_scores.len()} avg=${report.slop_avg} peak=${report.slop_peak} findings=${report.findings.len()}"
+    for f in report.findings {
+        line.push(" [${f.check}: ${f.message}]")
+    }
+    line
+}

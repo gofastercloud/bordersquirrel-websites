@@ -65,7 +65,7 @@ pub struct BuildSummary {
 pub fn all_sites() -> Vec<SiteBuildSpec> {
     [
         SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Telltale, Wireglass, Cutaway, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
-        SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular by Bordersquirrel — Autonomous Software Factory", og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
+        SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular by Bordersquirrel — Autonomous Software Factory", og_description: "Proprietary private-beta autonomous software factory with bounded review loops, isolated workspaces, and independent verification.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
         SiteBuildSpec { slug: "telltale", hostname: "telltale.bordersquirrel.io", canonical_url: "https://telltale.bordersquirrel.io/", og_title: "Telltale — AI-First Metrics Engine in Pure Blood", og_description: "Low-overhead anomaly ingest, baseline drift detection, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/telltale_poster.jpg", hero_assets: ["telltale_poster.jpg"] },
         SiteBuildSpec { slug: "wireglass", hostname: "wireglass.bordersquirrel.io", canonical_url: "https://wireglass.bordersquirrel.io/", og_title: "Wireglass — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local TLS decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wireglass_poster.jpg", hero_assets: ["wireglass_poster.jpg"] },
         SiteBuildSpec { slug: "cutaway", hostname: "cutaway.bordersquirrel.io", canonical_url: "https://cutaway.bordersquirrel.io/", og_title: "Cutaway — Scripted Product Films in Pure Blood", og_description: "Scripted product demo studio delivering captioned launch films with visual quality checks.", og_image_path: "/assets/hero/cutaway_hero.jpg", hero_assets: ["cutaway_hero.jpg", "jugular_poster.jpg", "telltale_poster.jpg", "wireglass_poster.jpg"] },
@@ -526,19 +526,17 @@ pub fn main() -> u8 {
     provide { std.sys.Host } {
         let out_dir = "dist"
         let res = try {
-            build_all_sites(out_dir, "assets", "deploy/cloudflare/_headers", "")?
+            let summary = build_all_sites(out_dir, "assets", "deploy/cloudflare/_headers", "")?
+            let audit = bsq.verify.audit_dist_and_docs(out_dir, "docs", "README.md")?
+            (summary, audit)
         }
         match res {
-            .Ok(summary) => {
-                std.sys.Stdio.eprintln(
-                    "bordersquirrel-websites: built ${summary.sites_built} site(s), hashed ${summary.assets_copied} hero asset(s), ${summary.fonts_copied} font(s), ${summary.styles_written} CSS bundle(s), ${summary.scripts_written} JS bundle(s), wrote ${summary.headers_written} _headers file(s) to ${out_dir}",
-                )
-                0u8
+            .Ok((summary, audit)) => {
+                std.sys.Stdio.eprintln("bordersquirrel-websites: built ${summary.sites_built} site(s), hashed ${summary.assets_copied} hero asset(s), ${summary.fonts_copied} font(s), ${summary.styles_written} CSS bundle(s), ${summary.scripts_written} JS bundle(s), wrote ${summary.headers_written} _headers file(s) to ${out_dir}")
+                std.sys.Stdio.eprintln("bordersquirrel-websites: ${bsq.verify.format_build_audit_report(audit.clone())}")
+                if audit.passed { 0u8 } else { 1u8 }
             }
-            .Err(err) => {
-                std.sys.Stdio.eprintln("bordersquirrel-websites: build failed at '${err.path}'")
-                1u8
-            }
+            .Err(err) => { std.sys.Stdio.eprintln("bordersquirrel-websites: build failed at '${err.path}'"); 1u8 }
         }
     }
 }

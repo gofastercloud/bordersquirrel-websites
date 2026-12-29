@@ -2,49 +2,46 @@
 
 # BorderSquirrel Websites (`*.bordersquirrel.io`)
 
-Pure **Blood 0.0.25** shared design system and static plus WASM product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
+Pure **Blood 0.0.25** shared design system and static product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
 
-- **`bordersquirrel.io`**: BorderSquirrel studio hub and shared design system gallery.
-- **`jugular.bordersquirrel.io`**: Autonomous Blood software factory.
-- **`pacemaker.bordersquirrel.io`**: AI-first metrics engine written in Blood.
-- **`wasmshark.bordersquirrel.io`**: Pure-Blood WASM packet analyser.
-- **`demo.bordersquirrel.io`**: `blood.demo` pure-Blood video and capture studio.
+- **`bordersquirrel.io`**: BorderSquirrel studio hub, live Ironbark and Obsidian design system gallery, and WorldBuilder.
+- **`jugular.bordersquirrel.io`**: Jugular by Bordersquirrel, a proprietary private-beta autonomous software factory.
+- **`telltale.bordersquirrel.io`**: AI-first metrics engine written in Blood with Learning Mode and an 11-tool MCP server.
+- **`wireglass.bordersquirrel.io`**: Pure-Blood WebAssembly local packet analyser with zero upload egress.
+- **`cutaway.bordersquirrel.io`**: Scripted product demo studio delivering captioned launch films.
 
-Built with Blood `0.0.25`, `BloodHeroUI v0.2.0`, and Nano Banana 3 artwork. Managed autonomously by Jugular.
+Built with Blood `0.0.25`, `BloodHeroUI v0.2.0`, and staged studio artwork.
 
-## Site Previews
+## Design System Package
 
-Screenshots captured from `file://dist/<site>/index.html` using `bloodwright screenshot` (756 × 469 px) after running `blood run`.
+The shared BorderSquirrel Design System lives in `packages/bordersquirrel_design/` and exports canonical `bds.*` modules with `--bds-*` CSS custom properties and `.bds-*` classes:
 
-### `bordersquirrel.io` (Studio Hub)
+- `src/tokens.blood`: Dual Ironbark (light editorial AAA) and Obsidian (dark telemetry AAA) OKLCH palettes with 1P `pkg/color` contrast checks and `pkg/ui.tokens` polarity mapping.
+- `src/primitives.blood`: Semantic HTML and CSS primitives with `prefers-reduced-motion: reduce` safety rules.
+- `src/motifs.blood`: Geometric Border-Spiral brand marks with strict attribute escaping.
+- `src/web_kit.blood`: Pure 1P web adapter (`color`, `html`, `ui.tokens`) for accessible landmarks, meta tags, navigation, hero zones, and theme sheets.
+- `src/native_kit.blood`: Zero-FFI native/desktop adapter (`color`, `ui.tokens`) exporting resolved `color.Rgba` palettes, packed `0xRRGGBBAA` colours, window chrome, and widget styles for `pkg/ui` and `pkg/ui.desktop` hosts.
 
-![Screenshot of the bordersquirrel.io hero section on an obsidian background showing the BorderSquirrel header, the heading 'Find sharp engineering tools and consistent worlds in one quiet place.', a short summary, a crimson 'Explore the tools' button, a secondary 'Open WorldBuilder' button, and a link to davebarton.cc.](docs/assets/site-hub.png)
+## Properties
 
-### `jugular.bordersquirrel.io`
+Each site builds to `dist/<slug>/` with pre-rendered semantic HTML5, BLAKE3-hashed CSS/JS/font/poster assets, `asset-manifest.json`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt`, `404.html`, `favicon.svg`, `trust/index.html`, and strict per-site Cloudflare `_headers`.
 
-![Screenshot of the jugular.bordersquirrel.io hero section showing the eyebrow 'Autonomous software factory for engineering teams', the heading 'Delegate coding tasks without waking up to broken builds.', a concise description covering independent review and retry caps, 'Walk the review loop' and 'Read the safety rules' buttons, and a teal waveform divider below.](docs/assets/site-jugular.png)
-
-### `pacemaker.bordersquirrel.io`
-
-![Screenshot of the pacemaker.bordersquirrel.io hero section showing the eyebrow 'Metrics engine for backend and agent teams', the heading 'Catch real service drift without running a heavy metrics cluster.', a description of quiet warm-up and baseline tracking, 'See the benchmark receipts' and 'Copy agent setup prompt' buttons, and a teal waveform divider below.](docs/assets/site-pacemaker.png)
-
-### `wasmshark.bordersquirrel.io`
-
-![Screenshot of the wasmshark.bordersquirrel.io hero section showing the eyebrow 'Browser packet analyser for security teams', the heading 'Inspect private captures without uploading a single byte.', a description of local capture filtering and in-memory decryption, 'Try the filter playground' and 'Review the privacy design' buttons, and a teal waveform divider below.](docs/assets/site-wasmshark.png)
-
-### `demo.bordersquirrel.io`
-
-![Screenshot of the demo.bordersquirrel.io hero section showing the eyebrow 'Scripted demo studio for product engineers', the heading 'Script product demos that verify cleanly before launch.', a description of versioned, captioned launch films and rendered-frame checks, 'Watch the three launch films' and 'See the two-stage workflow' buttons, and a teal waveform divider below.](docs/assets/site-demo.png)
+- `bordersquirrel.io` presents the studio hub, design system specimen, and WorldBuilder overview.
+- `jugular.bordersquirrel.io` presents Jugular by Bordersquirrel with early-access workflow previews and strict public boundaries.
+- `telltale.bordersquirrel.io` presents Telltale benchmarks, agent setup guidance, Learning Mode, and the 11-tool MCP Explorer.
+- `wireglass.bordersquirrel.io` presents Wireglass packet forensics, the JA4 filter playground, and explicit loopback Ollama isolation.
+- `cutaway.bordersquirrel.io` presents Cutaway launch films with WebVTT captions and cross-origin media headers.
 
 ## Documentation & Verification
 
-- [Design System & QA Gates](docs/DESIGN_SYSTEM.md): OKLCH obsidian, crimson, and Cherenkov tokens, WCAG AAA contrast invariants, component kit, portable exports, and Lighthouse-readiness gates.
-- [SlopTotal Voice Report](docs/SLOPTOTAL_REPORT.md): Humanizer + Write-Like-Me pass results and exact scorecard across all five sites and both docs.
+- [Design System & QA Gates](docs/DESIGN_SYSTEM.md): OKLCH Ironbark and Obsidian tokens, WCAG AAA contrast invariants, component kit, portable exports, and Lighthouse-readiness gates.
+- [SlopTotal Voice Report](docs/SLOPTOTAL_REPORT.md): Prose audit scores and automated threshold policy across all five sites and public docs.
 - Automated QA suite: `src/verify/site_qa.blood` and `src/verify/site_qa_tests.blood` check landmarks, single `<h1>`, `alt` text and explicit image dimensions, `<track kind="captions">` on videos, `prefers-reduced-motion` CSS, strict-CSP script hygiene, SEO/OpenGraph tags, and the `< 100 KiB` initial HTML+CSS budget across all five sites.
+- Recursive build audit: `src/verify/site_qa_audit.blood` runs at the end of `blood run` to scan `dist/**`, `docs/**`, and `README.md` for legacy tokens, Jugular IP leaks in `dist/jugular/**`, and SlopTotal prose thresholds (`<= 25.0` average, `<= 35.0` peak).
 
 ```sh
 blood run
 blood check
-BLOOD_DB=/tmp/bt-16 blood test
+BLOOD_DB=/tmp/bt-27 blood test
 bandage audit
 ```
