@@ -46,13 +46,15 @@ pub struct LayoutSpec {
 }
 
 /// Returns the canonical live ecosystem switcher links across `*.bordersquirrel.io`.
+///
+/// Pill sequence: `hub · jugular · wireglass · telltale · cutaway`.
 pub fn default_ecosystem_links() -> Vec<EcosystemLink> {
     [
         EcosystemLink { site: .Hub, label: "hub", href: "https://bordersquirrel.io/", status_label: "Online", is_crimson: false },
         EcosystemLink { site: .Jugular, label: "jugular", href: "https://jugular.bordersquirrel.io/", status_label: "Online", is_crimson: true },
-        EcosystemLink { site: .WasmShark, label: "wasmshark", href: "https://wasmshark.bordersquirrel.io/", status_label: "Online", is_crimson: false },
-        EcosystemLink { site: .Pacemaker, label: "pacemaker", href: "https://pacemaker.bordersquirrel.io/", status_label: "Online", is_crimson: false },
-        EcosystemLink { site: .Demo, label: "blood.demo", href: "https://demo.bordersquirrel.io/", status_label: "Live demos", is_crimson: true },
+        EcosystemLink { site: .WasmShark, label: "wireglass", href: "https://wireglass.bordersquirrel.io/", status_label: "Online", is_crimson: false },
+        EcosystemLink { site: .Pacemaker, label: "telltale", href: "https://telltale.bordersquirrel.io/", status_label: "Online", is_crimson: false },
+        EcosystemLink { site: .Demo, label: "cutaway", href: "https://cutaway.bordersquirrel.io/", status_label: "Live demos", is_crimson: true },
     ]
 }
 
@@ -89,34 +91,77 @@ pub fn render_skip_links() -> html.Html {
     b.finish()
 }
 
+/// Renders the brand lockup, emitting the "Jugular by Bordersquirrel" pairing on Jugular.
+pub fn render_brand_pairing(active: EcosystemSite, brand_name: str) -> html.Html {
+    let b = html.Buffer.new()
+    if active == .Jugular {
+        b.open("span", [("class", "bds-brand-pairing")])
+        b.text("Jugular")
+        b.element("span", [("class", "bds-brand-by")], "by Bordersquirrel")
+        b.close("span")
+    } else {
+        b.element("span", [], brand_name)
+    }
+    b.finish()
+}
+
 /// Renders the ecosystem switcher pills connecting all `*.bordersquirrel.io` properties.
 pub fn render_ecosystem_switcher(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
     let b = html.Buffer.new()
-    b.open("nav", [("class", "bsq-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
+    b.open("nav", [("class", "bds-switcher bsq-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
+    let i: u64 = 0u64
     for link in links {
+        if i > 0u64 {
+            b.element("span", [("class", "bds-switcher-sep"), ("aria-hidden", "true")], "·")
+        }
         let dot_cls = if link.is_crimson { "bsq-live-dot bsq-live-dot--crimson" } else { "bsq-live-dot" }
         if link.site == active {
-            b.open("a", [("class", "bsq-switcher-pill"), ("href", link.href.clone()), ("aria-current", "page")])
+            b.open("a", [("class", "bds-switcher-pill bsq-switcher-pill"), ("href", link.href.clone()), ("aria-current", "page")])
         } else {
-            b.open("a", [("class", "bsq-switcher-pill"), ("href", link.href.clone())])
+            b.open("a", [("class", "bds-switcher-pill bsq-switcher-pill"), ("href", link.href.clone())])
         }
         b.element("span", [("class", dot_cls), ("aria-hidden", "true")], "")
         b.text(link.label)
-        b.element("span", [("class", "bsq-sr-only")], " (${link.status_label})")
+        b.element("span", [("class", "bds-sr-only bsq-sr-only")], " (${link.status_label})")
         b.close("a")
+        i = i + 1u64
     }
     b.close("nav")
     b.finish()
 }
 
-/// Renders a single-bar responsive semantic header with geometric monogram and switcher.
+/// Renders the zero-JS native `popover="auto"` ecosystem switcher drawer panel.
+pub fn render_ecosystem_popover(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [("id", "bds-ecosystem-popover"), ("class", "bds-popover"), ("popover", "auto"), ("role", "region"), ("aria-label", "BorderSquirrel ecosystem menu")])
+    let heading = if active == .Jugular { "Jugular by Bordersquirrel" } else { "BorderSquirrel ecosystem" }
+    b.element("p", [("class", "bsq-eyebrow"), ("style", "margin: 0;")], heading)
+    b.open("ul", [("class", "bds-popover-list")])
+    for link in links {
+        b.open("li", [])
+        if link.site == active {
+            b.open("a", [("class", "bds-popover-item"), ("href", link.href.clone()), ("aria-current", "page")])
+        } else {
+            b.open("a", [("class", "bds-popover-item"), ("href", link.href.clone())])
+        }
+        b.element("span", [], link.label)
+        b.element("span", [("style", "color: var(--bds-text-muted);")], link.status_label)
+        b.close("a")
+        b.close("li")
+    }
+    b.close("ul")
+    b.close("div")
+    b.finish()
+}
+
+/// Renders a single-bar responsive semantic header with geometric monogram, switcher, and popover.
 pub fn render_navbar(spec: LayoutSpec) -> html.Html {
     let b = html.Buffer.new()
-    b.open("header", [("class", "bsq-header"), ("role", "banner"), ("data-open", "false")])
-    b.open("div", [("class", "bsq-container bsq-nav-inner")])
-    b.open("a", [("class", "bsq-brand"), ("href", spec.brand_href.clone())])
-    b.raw_trusted(render_monogram_svg("bsq-monogram", spec.brand_name))
-    b.element("span", [], spec.brand_name)
+    b.open("header", [("class", "bds-header bsq-header"), ("role", "banner"), ("data-open", "false")])
+    b.open("div", [("class", "bds-container bsq-container bds-nav-inner bsq-nav-inner")])
+    b.open("a", [("class", "bds-brand bsq-brand"), ("href", spec.brand_href.clone())])
+    b.raw_trusted(render_bds_monogram_svg("bds-monogram bsq-monogram", spec.brand_name.clone()))
+    b.html(render_brand_pairing(spec.active_site, spec.brand_name))
     b.close("a")
     b.element("button", [("type", "button"), ("class", "bsq-nav-toggle"), ("data-nav-toggle", "true"), ("aria-expanded", "false"), ("aria-controls", "primary-nav-list"), ("aria-label", "Toggle navigation menu")], "☰")
     b.open("nav", [("id", "primary-nav"), ("aria-label", "Primary navigation")])
@@ -132,8 +177,10 @@ pub fn render_navbar(spec: LayoutSpec) -> html.Html {
     }
     b.close("ul")
     b.close("nav")
-    b.html(render_ecosystem_switcher(spec.active_site, spec.ecosystem_links))
+    b.html(render_ecosystem_switcher(spec.active_site, spec.ecosystem_links.clone()))
+    b.element("button", [("type", "button"), ("class", "bds-popover-trigger"), ("popovertarget", "bds-ecosystem-popover"), ("aria-label", "Open ecosystem menu")], "Sites")
     b.close("div")
+    b.html(render_ecosystem_popover(spec.active_site, spec.ecosystem_links))
     b.close("header")
     b.finish()
 }
@@ -141,17 +188,17 @@ pub fn render_navbar(spec: LayoutSpec) -> html.Html {
 /// Renders the semantic footer featuring a subtle squirrel watermark monogram mark.
 pub fn render_footer(spec: LayoutSpec) -> html.Html {
     let b = html.Buffer.new()
-    b.open("footer", [("id", "site-footer"), ("class", "bsq-footer"), ("role", "contentinfo")])
-    b.raw_trusted(render_monogram_svg("bsq-footer-watermark", ""))
-    b.open("div", [("class", "bsq-container bsq-footer-inner")])
+    b.open("footer", [("id", "site-footer"), ("class", "bds-footer bsq-footer"), ("role", "contentinfo")])
+    b.raw_trusted(render_bds_monogram_svg("bsq-footer-watermark", ""))
+    b.open("div", [("class", "bds-container bsq-container bsq-footer-inner")])
     b.open("div", [])
-    b.open("div", [("class", "bsq-brand")])
-    b.raw_trusted(render_monogram_svg("bsq-monogram", spec.brand_name))
-    b.element("span", [], spec.brand_name)
+    b.open("div", [("class", "bds-brand bsq-brand")])
+    b.raw_trusted(render_bds_monogram_svg("bds-monogram bsq-monogram", spec.brand_name.clone()))
+    b.html(render_brand_pairing(spec.active_site, spec.brand_name))
     b.close("div")
     b.raw_trusted(render_tail_divider_svg())
-    b.element("p", [("style", "margin: 0; color: var(--bsq-text-secondary); max-width: 42ch;")], spec.footer_tagline)
-    b.element("p", [("style", "margin: var(--bsq-space-3) 0 0; font-family: var(--bsq-font-mono); font-size: var(--bsq-type-micro); color: var(--bsq-text-muted);")], spec.copyright_line)
+    b.element("p", [("style", "margin: 0; color: var(--bds-text-secondary); max-width: 42ch;")], spec.footer_tagline)
+    b.element("p", [("style", "margin: var(--bsq-space-3) 0 0; font-family: var(--bds-font-mono); font-size: var(--bsq-type-micro); color: var(--bds-text-muted);")], spec.copyright_line)
     b.close("div")
     b.open("nav", [("aria-label", "Ecosystem footer links")])
     b.element("p", [("class", "bsq-eyebrow"), ("style", "margin-bottom: var(--bsq-space-2);")], "Ecosystem")
@@ -168,7 +215,7 @@ pub fn render_footer(spec: LayoutSpec) -> html.Html {
     b.finish()
 }
 
-/// Renders a complete static-first HTML5 document shell with inline canonical CSS and island JS.
+/// Renders a complete static-first HTML5 document shell with canonical CSS (BUG-01 order) and island JS.
 pub fn render_page_shell(spec: LayoutSpec, body: html.Html) -> html.Html {
     let b = html.Buffer.new()
     b.doctype()
@@ -186,7 +233,8 @@ pub fn render_page_shell(spec: LayoutSpec, body: html.Html) -> html.Html {
     b.element("title", [], spec.title)
     b.style(html.Css.raw_trusted(render_full_stylesheet()))
     b.close("head")
-    b.open("body", [("class", "bsq-watermark-obsidian")])
+    b.open("body", [("class", "bds-watermark-obsidian bsq-watermark-obsidian"), ("data-bds-theme", "obsidian")])
+    b.element("div", [("class", "bds-scroll-progress"), ("aria-hidden", "true")], "")
     b.html(render_skip_links())
     b.html(render_navbar(spec))
     b.open("main", [("id", "main-content"), ("tabindex", "-1")])

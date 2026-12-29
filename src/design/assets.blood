@@ -1,0 +1,348 @@
+/// External hashed CSS bundle, WOFF2 `@font-face` / preload, and BLAKE3 asset helpers.
+///
+/// Extracted from `src/main.blood` so the static site generator stays lean (<480 LOC)
+/// while emitting immutable content-addressed `.css` and `.woff2` assets under `./assets/`.
+namespace bsq.design
+
+/// Descriptor for a self-hosted WOFF2 font face under `assets/fonts/`.
+pub struct FontFaceSpec {
+    pub family: str
+    pub filename: str
+    pub weight: str
+    pub style: str
+    pub preload: bool
+}
+
+/// Content-addressed WOFF2 font written under `./assets/fonts/`.
+pub struct HashedFont {
+    pub logical_name: str
+    pub filename: str
+    pub relative_path: str
+    pub css_url: str
+    pub blake3_full: str
+    pub preload: bool
+}
+
+/// Extracted external stylesheet bundle emitted to `./assets/<slug>.<hash>.css`.
+pub struct StyleBundle {
+    pub filename: str
+    pub relative_path: str
+    pub blake3_full: str
+    pub content: str
+}
+
+/// Computes the full 64-character lowercase BLAKE3 hex digest for raw bytes.
+pub fn blake3_hex_bytes(bytes: [u8]) -> str {
+    std.enc.hex_32(std.hash.blake3(bytes))
+}
+
+/// Computes the full 64-character lowercase BLAKE3 hex digest for a UTF-8 string.
+pub fn blake3_hex_str(text: str) -> str {
+    let buf = std.text.into_bytes(text.clone())
+    blake3_hex_bytes(buf.view_of())
+}
+
+/// Returns the first `n` ASCII bytes of `s` as a string.
+pub fn take_ascii_prefix(s: str, n: u64) -> str {
+    if s.len() <= n {
+        return s.clone()
+    }
+    let out = ""
+    let i: u64 = 0u64
+    while i < n {
+        let b = std.text.byte(s, i)
+        if b < 128u8 {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    out
+}
+
+/// Inserts a 12-hex BLAKE3 digest before the final file extension (`stem.<hash>.ext`).
+pub fn hashed_asset_filename(logical_name: str, short_hash: str) -> str {
+    let pair = try { std.text.rsplit_once(logical_name.clone(), ".")? }
+    match pair {
+        .Ok(p) => "${p.before}.${short_hash}.${p.after}",
+        .Err(_) => "${logical_name}.${short_hash}",
+    }
+}
+
+/// Reports whether `rest` starts immediately at an HTML tag name boundary.
+pub fn is_html_tag_boundary(rest: str) -> bool {
+    rest.starts_with(" ")
+        || rest.starts_with(">")
+        || rest.starts_with("\n")
+        || rest.starts_with("\t")
+        || rest.starts_with("/")
+}
+
+/// Returns the canonical self-hosted WOFF2 font inventory in `assets/fonts/`.
+pub fn default_font_faces() -> Vec<FontFaceSpec> {
+    [
+        FontFaceSpec {
+            family: "Bricolage Grotesque",
+            filename: "bricolage-grotesque-latin.woff2",
+            weight: "200 800",
+            style: "normal",
+            preload: true,
+        },
+        FontFaceSpec {
+            family: "Instrument Sans",
+            filename: "instrument-sans-latin.woff2",
+            weight: "400 700",
+            style: "normal",
+            preload: true,
+        },
+        FontFaceSpec {
+            family: "Commit Mono",
+            filename: "commit-mono-400-latin.woff2",
+            weight: "400",
+            style: "normal",
+            preload: false,
+        },
+        FontFaceSpec {
+            family: "Commit Mono",
+            filename: "commit-mono-500-latin.woff2",
+            weight: "500",
+            style: "normal",
+            preload: false,
+        },
+        FontFaceSpec {
+            family: "Newsreader",
+            filename: "newsreader-italic-latin.woff2",
+            weight: "200 800",
+            style: "italic",
+            preload: false,
+        },
+    ]
+}
+
+fn resolve_font_css_url(spec: FontFaceSpec, fonts: Vec<HashedFont>) -> str {
+    for f in fonts {
+        if f.logical_name == spec.filename {
+            return f.css_url.clone()
+        }
+    }
+    ""
+}
+
+fn resolve_font_preload_href(spec: FontFaceSpec, fonts: Vec<HashedFont>) -> str {
+    for f in fonts {
+        if f.logical_name == spec.filename {
+            return f.relative_path.clone()
+        }
+    }
+    ""
+}
+
+/// Generates `@font-face` declarations with `font-display: swap` for copied WOFF2 fonts.
+///
+/// Uses content-addressed `./fonts/<stem>.<blake3-12>.woff2` URLs and omits any face
+/// that was not copied into `fonts` so emitted CSS never points at missing files.
+pub fn render_font_face_css(fonts: Vec<HashedFont>) -> str {
+    let body = ""
+    for spec in default_font_faces() {
+        let url = resolve_font_css_url(spec.clone(), fonts.clone())
+        if url.is_empty() {
+            continue
+        }
+        body.push("@font-face { font-family: \"${spec.family}\"; font-style: ${spec.style}; font-weight: ${spec.weight}; font-display: swap; src: url(\"${url}\") format(\"woff2\"); }\n")
+    }
+    if body.is_empty() {
+        return ""
+    }
+    "/* Self-hosted BorderSquirrel WOFF2 typography */\n${body}"
+}
+
+/// Generates `<link rel="preload" as="font" ...>` tags for copied primary display and body fonts.
+///
+/// Drops any face not present in `fonts` so HTML never emits a dangling 404 preload.
+pub fn render_font_preload_links(fonts: Vec<HashedFont>) -> str {
+    let out = ""
+    for spec in default_font_faces() {
+        if !spec.preload {
+            continue
+        }
+        let href = resolve_font_preload_href(spec.clone(), fonts.clone())
+        if href.is_empty() {
+            continue
+        }
+        out.push("<link rel=\"preload\" as=\"font\" type=\"font/woff2\" href=\"${href}\" crossorigin>\n")
+    }
+    out
+}
+
+/// Minimal pre-paint reduced-motion safety rule retained inline after the external stylesheet.
+pub fn render_critical_reduced_motion_style() -> str {
+    "<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}</style>"
+}
+
+fn strip_marked_block(css: str, start_marker: str, end_marker: str) -> str {
+    let sres = try { std.text.split_once(css.clone(), start_marker)? }
+    let spair = match sres {
+        .Ok(p) => p,
+        .Err(_) => return css.clone(),
+    }
+    let eres = try { std.text.split_once(spair.after, end_marker)? }
+    match eres {
+        .Ok(ep) => "${spair.before}${ep.after}",
+        .Err(_) => spair.before,
+    }
+}
+
+fn enforce_cascade_tail(combined: str) -> str {
+    let cleaned = strip_marked_block(combined, "/* bds-layer:polish:start */", "/* bds-layer:polish:end */")
+    cleaned = strip_marked_block(cleaned, "/* bds-layer:reduced-motion:start */", "/* bds-layer:reduced-motion:end */")
+    let out = cleaned.trim()
+    out.push("\n")
+    out.push(render_polish_css())
+    out.push(render_reduced_motion_css())
+    out
+}
+
+fn extract_one_style(seg: str) -> (str, str) {
+    let tag_res = try { std.text.split_once(seg.clone(), ">")? }
+    let tag_pair = match tag_res {
+        .Ok(p) => p,
+        .Err(_) => return ("<style${seg}", ""),
+    }
+    let body_res = try { std.text.split_once(tag_pair.after, "</style>")? }
+    match body_res {
+        .Err(_) => ("<style${seg}", ""),
+        .Ok(body_pair) => (body_pair.after, body_pair.before.trim()),
+    }
+}
+
+fn collect_inline_styles(raw_html: str) -> (str, str) {
+    let parts = raw_html.split("<style")
+    if parts.len() <= 1u64 {
+        return (raw_html.clone(), "")
+    }
+    let out = parts[0].clone()
+    let combined = ""
+    let i: u64 = 1u64
+    while i < parts.len() {
+        let seg = parts[i].clone()
+        if !is_html_tag_boundary(seg.clone()) {
+            out.push("<style")
+            out.push(seg)
+            i = i + 1u64
+            continue
+        }
+        let (kept, css_body) = extract_one_style(seg)
+        if css_body.len() > 0u64 {
+            if combined.len() > 0u64 {
+                combined.push("\n")
+            }
+            combined.push(css_body)
+        }
+        out.push(kept)
+        i = i + 1u64
+    }
+    (out, combined)
+}
+
+/// Extracts inline `<style>` blocks into a BLAKE3-hashed external `.css` bundle.
+///
+/// Guarantees BUG-01 cascade ordering: `@font-face` first, base/component/site styles next,
+/// `render_polish_css()` overrides after all components, and `render_reduced_motion_css()` last.
+/// Injects font preload links, `<link rel="stylesheet">`, and a minimal pre-paint reduced-motion
+/// inline guard into `<head>`.
+pub fn extract_style_bundles(
+    slug: str,
+    raw_html: str,
+    fonts: Vec<HashedFont>,
+) -> (str, Vec<StyleBundle>) {
+    let (stripped_html, extracted_css) = collect_inline_styles(raw_html)
+    if extracted_css.is_empty() {
+        return (stripped_html, [])
+    }
+    let full_css = render_font_face_css(fonts.clone())
+    full_css.push("\n")
+    full_css.push(enforce_cascade_tail(extracted_css))
+    let full_hash = blake3_hex_str(full_css.clone())
+    let short_hash = take_ascii_prefix(full_hash.clone(), 12u64)
+    let filename = "${slug}.${short_hash}.css"
+    let rel_path = "./assets/${filename}"
+    let head_tags = render_font_preload_links(fonts)
+    head_tags.push("<link rel=\"stylesheet\" href=\"${rel_path}\">\n")
+    head_tags.push(render_critical_reduced_motion_style())
+    let final_html = if stripped_html.contains("</head>") {
+        stripped_html.replace("</head>", "${head_tags}\n</head>")
+    } else {
+        "${head_tags}\n${stripped_html}"
+    }
+    let bundle = StyleBundle {
+        filename: filename,
+        relative_path: rel_path,
+        blake3_full: full_hash,
+        content: full_css,
+    }
+    (final_html, [bundle])
+}
+
+/// Copies and BLAKE3-hashes all expected WOFF2 fonts from `<assets_root>/fonts/` into `<site_dir>/assets/fonts/`.
+///
+/// Fails closed with `std.sys.IoError` when any declared font face is missing.
+pub fn copy_font_assets(
+    assets_root: str,
+    site_dir: str,
+) -> Vec<HashedFont> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fonts_src_dir = std.path.join(assets_root, "fonts")
+    let target_dir = std.path.join(std.path.join(site_dir, "assets"), "fonts")
+    let copied: Vec<HashedFont> = []
+    let made_dir = false
+    for spec in default_font_faces() {
+        let src = std.path.join(fonts_src_dir.clone(), spec.filename.clone())
+        let bytes = std.sys.Fs.read(src)?
+        if !made_dir {
+            std.sys.Fs.make_dir_all(target_dir.clone())?
+            made_dir = true
+        }
+        let full_hash = blake3_hex_bytes(bytes.view_of())
+        let short_hash = take_ascii_prefix(full_hash.clone(), 12u64)
+        let hashed_name = hashed_asset_filename(spec.filename.clone(), short_hash)
+        let dst = std.path.join(target_dir.clone(), hashed_name.clone())
+        std.sys.Fs.write(dst, bytes)?
+        copied.push(HashedFont {
+            logical_name: spec.filename.clone(),
+            filename: hashed_name.clone(),
+            relative_path: "./assets/fonts/${hashed_name}",
+            css_url: "./fonts/${hashed_name}",
+            blake3_full: full_hash,
+            preload: spec.preload,
+        })
+    }
+    copied
+}
+
+/// Writes content-addressed text bundles (CSS or JS) into `<site_dir>/assets/`.
+pub fn write_asset_texts(
+    site_dir: str,
+    files: Vec<(str, str)>,
+) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    if files.len() == 0u64 {
+        return 0u64
+    }
+    let assets_dir = std.path.join(site_dir, "assets")
+    std.sys.Fs.make_dir_all(assets_dir.clone())?
+    let count: u64 = 0u64
+    for (filename, content) in files {
+        std.sys.write_text(std.path.join(assets_dir.clone(), filename), content)?
+        count = count + 1u64
+    }
+    count
+}
+
+/// Writes extracted external CSS bundles to `<site_dir>/assets/<filename>`.
+pub fn write_style_bundles(
+    site_dir: str,
+    bundles: Vec<StyleBundle>,
+) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let pairs: Vec<(str, str)> = []
+    for bundle in bundles {
+        pairs.push((bundle.filename.clone(), bundle.content.clone()))
+    }
+    write_asset_texts(site_dir, pairs)?
+}

@@ -31,7 +31,7 @@ test "page shell emits semantic landmarks, skip-links, en-AU lang, and view tran
     assert(s.contains("bsq-watermark-obsidian"))
 }
 
-test "navbar includes geometric squirrel monogram and live ecosystem switcher" {
+test "navbar includes Border-Spiral monogram, v2 ecosystem switcher pills, Jugular pairing, and popover" {
     let spec = default_layout_spec(
         "Jugular",
         "Autonomous Blood factory.",
@@ -40,13 +40,70 @@ test "navbar includes geometric squirrel monogram and live ecosystem switcher" {
         sample_nav_links(),
     )
     let nav = render_navbar(spec).into_str()
+    assert(nav.contains("bds-monogram"))
     assert(nav.contains("bsq-monogram"))
+    assert(nav.contains("viewBox=\"0 0 64 64\""))
+    assert(nav.contains("Jugular"))
+    assert(nav.contains("by Bordersquirrel"))
+    assert(nav.contains("bds-brand-pairing"))
     assert(nav.contains("aria-label=\"BorderSquirrel ecosystem switcher\""))
     assert(nav.contains("aria-controls=\"primary-nav-list\""))
     assert(nav.contains("https://jugular.bordersquirrel.io/\" aria-current=\"page\""))
-    assert(nav.contains("wasmshark"))
-    assert(nav.contains("pacemaker"))
-    assert(nav.contains("blood.demo"))
+    assert(nav.contains(">hub<"))
+    assert(nav.contains(">jugular<"))
+    assert(nav.contains(">wireglass<"))
+    assert(nav.contains(">telltale<"))
+    assert(nav.contains(">cutaway<"))
+    assert(nav.contains("bds-switcher-sep"))
+    assert(nav.contains("popovertarget=\"bds-ecosystem-popover\""))
+    assert(nav.contains("popover=\"auto\""))
+    assert(nav.contains("Jugular by Bordersquirrel"))
+}
+
+test "non-Jugular navbars omit the Jugular by Bordersquirrel pairing from lockup and popover" {
+    let hub_nav = render_navbar(default_layout_spec(
+        "BorderSquirrel",
+        "Obsidian Noir ecosystem hub.",
+        "https://bordersquirrel.io/",
+        .Hub,
+        sample_nav_links(),
+    )).into_str()
+    assert(!hub_nav.contains("Jugular by Bordersquirrel"))
+    assert(!hub_nav.contains("by Bordersquirrel"))
+    assert(hub_nav.contains("BorderSquirrel ecosystem"))
+
+    let wireglass_nav = render_navbar(default_layout_spec(
+        "Wireglass",
+        "Browser telemetry suite.",
+        "https://wireglass.bordersquirrel.io/",
+        .WasmShark,
+        sample_nav_links(),
+    )).into_str()
+    assert(!wireglass_nav.contains("Jugular by Bordersquirrel"))
+    assert(!wireglass_nav.contains("by Bordersquirrel"))
+    assert(wireglass_nav.contains("BorderSquirrel ecosystem"))
+
+    let telltale_nav = render_navbar(default_layout_spec(
+        "Telltale",
+        "Cardiac trace telemetry.",
+        "https://telltale.bordersquirrel.io/",
+        .Pacemaker,
+        sample_nav_links(),
+    )).into_str()
+    assert(!telltale_nav.contains("Jugular by Bordersquirrel"))
+    assert(!telltale_nav.contains("by Bordersquirrel"))
+    assert(telltale_nav.contains("BorderSquirrel ecosystem"))
+
+    let cutaway_nav = render_navbar(default_layout_spec(
+        "Cutaway",
+        "Live product demos.",
+        "https://cutaway.bordersquirrel.io/",
+        .Demo,
+        sample_nav_links(),
+    )).into_str()
+    assert(!cutaway_nav.contains("Jugular by Bordersquirrel"))
+    assert(!cutaway_nav.contains("by Bordersquirrel"))
+    assert(cutaway_nav.contains("BorderSquirrel ecosystem"))
 }
 
 test "footer includes subtle squirrel watermark mark and tail divider" {
@@ -155,9 +212,22 @@ test "bento feature grid renders span classes, accent variants, and tail-flick i
     assert(s.contains("<article id=\"card-jugular\""))
 }
 
-test "components css includes micro-interactions, view transitions, and reduced-motion overrides" {
+test "components css enforces BUG-01 cascade order, bds tokens, container queries, popover, scroll motion, and view transitions" {
     let css = render_full_stylesheet()
     assert(css.contains("@view-transition { navigation: auto; }"))
+    assert(css.contains("--bds-font-display:"))
+    assert(css.contains("--bds-surface-canvas:"))
+    assert(css.contains("--bds-ib-surface-paper:"))
+    assert(css.contains("[data-bds-theme=\"ironbark\"]"))
+    assert(css.contains("[data-bds-theme=\"obsidian\"]"))
+    assert(css.contains("--bsq-surface-void:"))
+    assert(css.contains("[popover].bds-popover"))
+    assert(css.contains("@container bds-bento"))
+    assert(css.contains("@container bds-layout"))
+    assert(css.contains("@supports (animation-timeline: scroll())"))
+    assert(css.contains("@supports (animation-timeline: view())"))
+    assert(css.contains(".bds-scroll-progress"))
+    assert(css.contains(".bds-scroll-reveal"))
     assert(css.contains(".bsq-tail-flick"))
     assert(css.contains(".bsq-ecg-line"))
     assert(css.contains("@keyframes bsq-ecg-sweep"))
@@ -165,4 +235,62 @@ test "components css includes micro-interactions, view transitions, and reduced-
     assert(css.contains("aspect-ratio: 16 / 9;"))
     assert(css.contains("@media (prefers-reduced-motion: reduce)"))
     assert(css.contains("animation: none !important;"))
+
+    // BUG-01: components MUST precede polish overrides, which MUST precede reduced-motion.
+    let comp_res = try { std.text.find_from(css.clone(), ".bds-bento-card, .bsq-bento-card", 0u64)? }
+    let polish_res = try { std.text.find_from(css.clone(), "/* bds-layer:polish:start */", 0u64)? }
+    let motion_res = try { std.text.find_from(css.clone(), "/* bds-layer:reduced-motion:start */", 0u64)? }
+    let comp_pos = match comp_res { .Ok(p) => p, .Err(_) => 0u64 }
+    let polish_pos = match polish_res { .Ok(p) => p, .Err(_) => 0u64 }
+    let motion_pos = match motion_res { .Ok(p) => p, .Err(_) => 0u64 }
+    assert(comp_pos > 0u64)
+    assert(polish_pos > comp_pos)
+    assert(motion_pos > polish_pos)
+}
+
+test "extract_style_bundles emits WOFF2 @font-face, preload links, and keeps polish/reduced-motion last" {
+    let sample_html = "<!DOCTYPE html><html><head><style>.a{color:red;}/* bds-layer:polish:start */.p{min-width:0;}/* bds-layer:polish:end *//* bds-layer:reduced-motion:start */@media (prefers-reduced-motion: reduce){*{transition:none}}/* bds-layer:reduced-motion:end */</style></head><body><style>.site-override{padding:1rem;}</style></body></html>"
+    let fonts: Vec<HashedFont> = [
+        HashedFont {
+            logical_name: "bricolage-grotesque-latin.woff2",
+            filename: "bricolage-grotesque-latin.0123456789ab.woff2",
+            relative_path: "./assets/fonts/bricolage-grotesque-latin.0123456789ab.woff2",
+            css_url: "./fonts/bricolage-grotesque-latin.0123456789ab.woff2",
+            blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            preload: true,
+        },
+    ]
+    let (out_html, bundles) = extract_style_bundles("hub", sample_html, fonts)
+    assert(bundles.len() == 1u64)
+    let b = bundles[0].clone()
+    assert(b.blake3_full.len() == 64u64)
+    assert(out_html.contains("rel=\"preload\" as=\"font\" type=\"font/woff2\" href=\"./assets/fonts/bricolage-grotesque-latin.0123456789ab.woff2\" crossorigin"))
+    assert(!out_html.contains("instrument-sans-latin.woff2"))
+    assert(out_html.contains("rel=\"stylesheet\" href=\"${b.relative_path}\""))
+    assert(out_html.contains("@media (prefers-reduced-motion: reduce)"))
+    assert(b.content.contains("@font-face"))
+    assert(b.content.contains("./fonts/bricolage-grotesque-latin.0123456789ab.woff2"))
+    assert(!b.content.contains("instrument-sans-latin.woff2"))
+    assert(!b.content.contains("commit-mono-400-latin.woff2"))
+    assert(render_font_face_css([]).is_empty())
+    assert(render_font_preload_links([]).is_empty())
+    let site_res = try { std.text.find_from(b.content.clone(), ".site-override", 0u64)? }
+    let polish_res = try { std.text.find_from(b.content.clone(), "/* bds-layer:polish:start */", 0u64)? }
+    let motion_res = try { std.text.find_from(b.content.clone(), "/* bds-layer:reduced-motion:start */", 0u64)? }
+    let site_pos = match site_res { .Ok(p) => p, .Err(_) => 0u64 }
+    let polish_pos = match polish_res { .Ok(p) => p, .Err(_) => 0u64 }
+    let motion_pos = match motion_res { .Ok(p) => p, .Err(_) => 0u64 }
+    assert(site_pos > 0u64)
+    assert(polish_pos > site_pos)
+    assert(motion_pos > polish_pos)
+}
+
+test "render_bds_monogram_svg emits escaped 64x64 Border-Spiral geometry" {
+    let svg = render_bds_monogram_svg("bds-monogram", "Jugular \"<Logo>\"")
+    assert(svg.contains("viewBox=\"0 0 64 64\""))
+    assert(svg.contains("role=\"img\""))
+    assert(svg.contains("&lt;Logo&gt;"))
+    let deco = render_bds_monogram_svg("bds-monogram", "")
+    assert(deco.contains("aria-hidden=\"true\""))
+    assert(!deco.contains("role=\"img\""))
 }

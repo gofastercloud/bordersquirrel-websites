@@ -55,6 +55,8 @@ pub struct AssetManifest {
 pub struct BuildSummary {
     pub sites_built: u64
     pub assets_copied: u64
+    pub fonts_copied: u64
+    pub styles_written: u64
     pub scripts_written: u64
     pub headers_written: u64
 }
@@ -62,56 +64,11 @@ pub struct BuildSummary {
 /// Returns the canonical build specification for all five BorderSquirrel sites.
 pub fn all_sites() -> Vec<SiteBuildSpec> {
     [
-        SiteBuildSpec {
-            slug: "hub",
-            hostname: "bordersquirrel.io",
-            canonical_url: "https://bordersquirrel.io/",
-            og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder",
-            og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.",
-            og_image_path: "/assets/hero/hub_hero.jpg",
-            hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"],
-        },
-        SiteBuildSpec {
-            slug: "jugular",
-            hostname: "jugular.bordersquirrel.io",
-            canonical_url: "https://jugular.bordersquirrel.io/",
-            og_title: "Jugular — Autonomous Software Factory in Pure Blood",
-            og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.",
-            og_image_path: "/assets/hero/jugular_poster.jpg",
-            hero_assets: ["jugular_poster.jpg"],
-        },
-        SiteBuildSpec {
-            slug: "pacemaker",
-            hostname: "pacemaker.bordersquirrel.io",
-            canonical_url: "https://pacemaker.bordersquirrel.io/",
-            og_title: "Pacemaker — AI-First Metrics Engine in Pure Blood",
-            og_description: "348M/s in-process ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.",
-            og_image_path: "/assets/hero/pacemaker_poster.jpg",
-            hero_assets: ["pacemaker_poster.jpg"],
-        },
-        SiteBuildSpec {
-            slug: "wasmshark",
-            hostname: "wasmshark.bordersquirrel.io",
-            canonical_url: "https://wasmshark.bordersquirrel.io/",
-            og_title: "WASMShark — Local Packet Forensics in Pure Blood WASM",
-            og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local SSLKEYLOGFILE decryption, and loopback Ollama triage.",
-            og_image_path: "/assets/hero/wasmshark_poster.jpg",
-            hero_assets: ["wasmshark_poster.jpg"],
-        },
-        SiteBuildSpec {
-            slug: "demo",
-            hostname: "demo.bordersquirrel.io",
-            canonical_url: "https://demo.bordersquirrel.io/",
-            og_title: "blood.demo — Scripted Product Demos in Pure Blood",
-            og_description: "Optical prism cinema studio combining bloodcap, bloodwright, and bloodshot with Two-Stage Fast Authoring and Multimodal Visual QA.",
-            og_image_path: "/assets/hero/demo_studio_hero.jpg",
-            hero_assets: [
-                "demo_studio_hero.jpg",
-                "jugular_poster.jpg",
-                "pacemaker_poster.jpg",
-                "wasmshark_poster.jpg",
-            ],
-        },
+        SiteBuildSpec { slug: "hub", hostname: "bordersquirrel.io", canonical_url: "https://bordersquirrel.io/", og_title: "BorderSquirrel — Pure-Blood Open Source & WorldBuilder", og_description: "Pure Blood 0.0.25 open-source showcase: Jugular, Pacemaker, WASMShark, blood.demo, the live BorderSquirrel Design System, and WorldBuilder.", og_image_path: "/assets/hero/hub_hero.jpg", hero_assets: ["hub_hero.jpg", "design_system_specimen.jpg"] },
+        SiteBuildSpec { slug: "jugular", hostname: "jugular.bordersquirrel.io", canonical_url: "https://jugular.bordersquirrel.io/", og_title: "Jugular — Autonomous Software Factory in Pure Blood", og_description: "Bounded Builder-Critic review loops, CTO Tie-Breaker, Seatbelt/Landlock sandboxes, Ed25519 warrants, and zero hand-cranking.", og_image_path: "/assets/hero/jugular_poster.jpg", hero_assets: ["jugular_poster.jpg"] },
+        SiteBuildSpec { slug: "pacemaker", hostname: "pacemaker.bordersquirrel.io", canonical_url: "https://pacemaker.bordersquirrel.io/", og_title: "Pacemaker — AI-First Metrics Engine in Pure Blood", og_description: "348M/s in-process ring, 1.68M/s full anomaly ingest, 1.45 MiB peak RAM across 1.1B records, Learning Mode, and an 11-tool MCP server.", og_image_path: "/assets/hero/pacemaker_poster.jpg", hero_assets: ["pacemaker_poster.jpg"] },
+        SiteBuildSpec { slug: "wasmshark", hostname: "wasmshark.bordersquirrel.io", canonical_url: "https://wasmshark.bordersquirrel.io/", og_title: "WASMShark — Local Packet Forensics in Pure Blood WASM", og_description: "Zero-egress PCAP dissection, JA4 fingerprinting, Wireshark Display Filters, local SSLKEYLOGFILE decryption, and loopback Ollama triage.", og_image_path: "/assets/hero/wasmshark_poster.jpg", hero_assets: ["wasmshark_poster.jpg"] },
+        SiteBuildSpec { slug: "demo", hostname: "demo.bordersquirrel.io", canonical_url: "https://demo.bordersquirrel.io/", og_title: "blood.demo — Scripted Product Demos in Pure Blood", og_description: "Optical prism cinema studio combining bloodcap, bloodwright, and bloodshot with Two-Stage Fast Authoring and Multimodal Visual QA.", og_image_path: "/assets/hero/demo_studio_hero.jpg", hero_assets: ["demo_studio_hero.jpg", "jugular_poster.jpg", "pacemaker_poster.jpg", "wasmshark_poster.jpg"] },
     ]
 }
 
@@ -120,50 +77,9 @@ pub fn site_count() -> u64 {
     all_sites().len()
 }
 
-/// Computes the full 64-character lowercase BLAKE3 hex digest for raw bytes.
-pub fn blake3_hex_bytes(bytes: [u8]) -> str {
-    std.enc.hex_32(std.hash.blake3(bytes))
-}
-
-/// Computes the full 64-character lowercase BLAKE3 hex digest for a UTF-8 string.
-pub fn blake3_hex_str(text: str) -> str {
-    let buf = std.text.into_bytes(text.clone())
-    blake3_hex_bytes(buf.view_of())
-}
-
-/// Returns the first `n` ASCII bytes of `s` as a string.
-pub fn take_ascii_prefix(s: str, n: u64) -> str {
-    if s.len() <= n {
-        return s.clone()
-    }
-    let out = ""
-    let i: u64 = 0u64
-    while i < n {
-        let b = std.text.byte(s, i)
-        if b < 128u8 {
-            out.push_byte(b)
-        }
-        i = i + 1u64
-    }
-    out
-}
-
-/// Inserts a 12-hex BLAKE3 digest before the final file extension (`stem.<hash>.ext`).
-pub fn hashed_asset_filename(logical_name: str, short_hash: str) -> str {
-    let pair = try { std.text.rsplit_once(logical_name.clone(), ".")? }
-    match pair {
-        .Ok(p) => "${p.before}.${short_hash}.${p.after}",
-        .Err(_) => "${logical_name}.${short_hash}",
-    }
-}
-
 /// Reports whether `rest` begins at an HTML tag boundary character.
 pub fn is_tag_boundary(rest: str) -> bool {
-    rest.starts_with(" ")
-        || rest.starts_with(">")
-        || rest.starts_with("\n")
-        || rest.starts_with("\t")
-        || rest.starts_with("/")
+    bsq.design.is_html_tag_boundary(rest)
 }
 
 fn is_non_extractable_script(head: str) -> bool {
@@ -220,8 +136,8 @@ pub fn extract_script_bundles(slug: str, raw_html: str) -> (str, Vec<ScriptBundl
     if combined_js.is_empty() {
         return (out, [])
     }
-    let full_hash = blake3_hex_str(combined_js.clone())
-    let short_hash = take_ascii_prefix(full_hash.clone(), 12u64)
+    let full_hash = bsq.design.blake3_hex_str(combined_js.clone())
+    let short_hash = bsq.design.take_ascii_prefix(full_hash.clone(), 12u64)
     let filename = "${slug}.${short_hash}.js"
     let rel_path = "./assets/${filename}"
     let script_tag = "<script defer src=\"${rel_path}\"></script>"
@@ -259,8 +175,11 @@ pub fn ensure_opengraph_meta(html_doc: str, spec: SiteBuildSpec) -> str {
     html_doc.replace("</head>", "${meta}</head>")
 }
 
-/// Renders the static HTML5 document and its extracted external JS bundles for a site slug.
-pub fn render_site_html_and_bundles(spec: SiteBuildSpec) -> (str, Vec<ScriptBundle>) {
+/// Renders HTML5, extracted external JS bundles, and external hashed CSS bundles for a site.
+pub fn render_site_artifacts(
+    spec: SiteBuildSpec,
+    fonts: Vec<bsq.design.HashedFont>,
+) -> (str, Vec<ScriptBundle>, Vec<bsq.design.StyleBundle>) {
     let raw = match spec.slug {
         "hub" => bsq.sites.hub.render_hub_page().into_str(),
         "jugular" => bsq.sites.jugular.render_jugular_page().into_str(),
@@ -270,10 +189,18 @@ pub fn render_site_html_and_bundles(spec: SiteBuildSpec) -> (str, Vec<ScriptBund
         _ => "",
     }
     if raw.is_empty() {
-        return ("", [])
+        return ("", [], [])
     }
     let enriched = ensure_opengraph_meta(raw, spec.clone())
-    extract_script_bundles(spec.slug, enriched)
+    let (no_js_html, js_bundles) = extract_script_bundles(spec.slug.clone(), enriched)
+    let (final_html, css_bundles) = bsq.design.extract_style_bundles(spec.slug, no_js_html, fonts)
+    (final_html, js_bundles, css_bundles)
+}
+
+/// Renders the static HTML5 document and its extracted external JS bundles for a site slug.
+pub fn render_site_html_and_bundles(spec: SiteBuildSpec) -> (str, Vec<ScriptBundle>) {
+    let (doc, js_bundles, _css_bundles) = render_site_artifacts(spec, [])
+    (doc, js_bundles)
 }
 
 /// Generates strict per-site Cloudflare `_headers` rules.
@@ -351,6 +278,8 @@ pub fn rewrite_asset_urls(html_doc: str, spec: SiteBuildSpec, assets: Vec<Hashed
 pub fn render_asset_manifest_json(
     spec: SiteBuildSpec,
     assets: Vec<HashedAsset>,
+    fonts: Vec<bsq.design.HashedFont>,
+    styles: Vec<bsq.design.StyleBundle>,
     bundles: Vec<ScriptBundle>,
 ) -> str {
     let entries: Vec<ManifestEntry> = []
@@ -359,6 +288,20 @@ pub fn render_asset_manifest_json(
             logical: "assets/hero/${a.logical_name}",
             path: a.relative_path.clone(),
             blake3: "blake3:${a.blake3_full}",
+        })
+    }
+    for f in fonts {
+        entries.push(ManifestEntry {
+            logical: "assets/fonts/${f.logical_name}",
+            path: f.relative_path.clone(),
+            blake3: "blake3:${f.blake3_full}",
+        })
+    }
+    for s in styles {
+        entries.push(ManifestEntry {
+            logical: "assets/${spec.slug}.css",
+            path: s.relative_path.clone(),
+            blake3: "blake3:${s.blake3_full}",
         })
     }
     for b in bundles {
@@ -387,9 +330,9 @@ fn copy_hero_assets(
     for name in spec.hero_assets {
         let src = std.path.join(std.path.join(assets_root, "hero"), name.clone())
         let bytes = std.sys.Fs.read(src)?
-        let full_hash = blake3_hex_bytes(bytes.view_of())
-        let short_hash = take_ascii_prefix(full_hash.clone(), 12u64)
-        let hashed_name = hashed_asset_filename(name.clone(), short_hash)
+        let full_hash = bsq.design.blake3_hex_bytes(bytes.view_of())
+        let short_hash = bsq.design.take_ascii_prefix(full_hash.clone(), 12u64)
+        let hashed_name = bsq.design.hashed_asset_filename(name.clone(), short_hash)
         if !seen_names.insert(hashed_name.clone()) {
             return fail std.sys.IoError { kind: .Exists, path: hashed_name }
         }
@@ -405,25 +348,13 @@ fn copy_hero_assets(
     copied
 }
 
-fn write_script_bundles(
-    site_dir: str,
-    bundles: Vec<ScriptBundle>,
-) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
-    if bundles.len() == 0u64 {
-        return 0u64
-    }
-    let assets_dir = std.path.join(site_dir, "assets")
-    std.sys.Fs.make_dir_all(assets_dir.clone())?
-    let count: u64 = 0u64
-    for bundle in bundles {
-        let dst = std.path.join(assets_dir.clone(), bundle.filename)
-        std.sys.write_text(dst, bundle.content)?
-        count = count + 1u64
-    }
-    count
+fn write_script_bundles(site_dir: str, bundles: Vec<ScriptBundle>) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let pairs: Vec<(str, str)> = []
+    for b in bundles { pairs.push((b.filename.clone(), b.content.clone())) }
+    bsq.design.write_asset_texts(site_dir, pairs)?
 }
 
-/// Emits one site directory with hashed HTML/JS/hero assets, manifest, robots, sitemap, and `_headers`.
+/// Emits one site directory with hashed HTML/CSS/JS/WOFF2/hero assets, manifest, and `_headers`.
 pub fn build_site(
     spec: SiteBuildSpec,
     out_root: str,
@@ -432,9 +363,11 @@ pub fn build_site(
 ) -> BuildSummary needs { std.sys.Fs } fails { std.sys.IoError } {
     let site_dir = std.path.join(out_root, spec.slug.clone())
     std.sys.Fs.make_dir_all(site_dir.clone())?
-    let assets = copy_hero_assets(assets_root, site_dir.clone(), spec.clone())?
-    let (raw_doc, bundles) = render_site_html_and_bundles(spec.clone())
+    let assets = copy_hero_assets(assets_root.clone(), site_dir.clone(), spec.clone())?
+    let fonts = bsq.design.copy_font_assets(assets_root, site_dir.clone())?
+    let (raw_doc, bundles, styles) = render_site_artifacts(spec.clone(), fonts.clone())
     let html_doc = rewrite_asset_urls(raw_doc, spec.clone(), assets.clone())
+    let styles_written = bsq.design.write_style_bundles(site_dir.clone(), styles.clone())?
     let scripts_written = write_script_bundles(site_dir.clone(), bundles.clone())?
     let well_known_dir = std.path.join(site_dir.clone(), ".well-known")
     std.sys.Fs.make_dir_all(well_known_dir.clone())?
@@ -445,12 +378,14 @@ pub fn build_site(
     std.sys.write_text(std.path.join(well_known_dir, "security.txt"), render_security_txt(spec.clone()))?
     std.sys.write_text(
         std.path.join(site_dir.clone(), "asset-manifest.json"),
-        render_asset_manifest_json(spec.clone(), assets.clone(), bundles),
+        render_asset_manifest_json(spec.clone(), assets.clone(), fonts.clone(), styles, bundles),
     )?
     std.sys.write_text(std.path.join(site_dir, "_headers"), render_site_headers(spec))?
     BuildSummary {
         sites_built: 1u64,
         assets_copied: assets.len(),
+        fonts_copied: fonts.len(),
+        styles_written: styles_written,
         scripts_written: scripts_written,
         headers_written: 1u64,
     }
@@ -466,6 +401,8 @@ pub fn build_all_sites(
     let total = BuildSummary {
         sites_built: 0u64,
         assets_copied: 0u64,
+        fonts_copied: 0u64,
+        styles_written: 0u64,
         scripts_written: 0u64,
         headers_written: 0u64,
     }
@@ -476,6 +413,8 @@ pub fn build_all_sites(
         let one = build_site(spec, out_root.clone(), assets_root.clone(), headers_src.clone())?
         total.sites_built = total.sites_built + one.sites_built
         total.assets_copied = total.assets_copied + one.assets_copied
+        total.fonts_copied = total.fonts_copied + one.fonts_copied
+        total.styles_written = total.styles_written + one.styles_written
         total.scripts_written = total.scripts_written + one.scripts_written
         total.headers_written = total.headers_written + one.headers_written
     }
@@ -491,7 +430,7 @@ pub fn main() -> u8 {
         match res {
             .Ok(summary) => {
                 std.sys.Stdio.eprintln(
-                    "bordersquirrel-websites: built ${summary.sites_built} site(s), hashed ${summary.assets_copied} hero asset(s), emitted ${summary.scripts_written} JS bundle(s), wrote ${summary.headers_written} per-site _headers file(s) to ${out_dir}",
+                    "bordersquirrel-websites: built ${summary.sites_built} site(s), hashed ${summary.assets_copied} hero asset(s), ${summary.fonts_copied} font(s), ${summary.styles_written} CSS bundle(s), ${summary.scripts_written} JS bundle(s), wrote ${summary.headers_written} _headers file(s) to ${out_dir}",
                 )
                 0u8
             }

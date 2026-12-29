@@ -7,12 +7,56 @@
 /// across Jugular WebUI, WASMShark (BloodHeroUI v0.2.0), and Pacemaker WebUI.
 namespace bsq.design
 
-/// Generates the canonical `:root` CSS custom properties block.
+fn push_bds_semantic_aliases(mut out: str, polarity: ThemePolarity) {
+    match polarity {
+        .Ironbark => {
+            out.push("  color-scheme: light;\n")
+            out.push("  --bds-surface-canvas: var(--bds-ib-surface-paper);\n")
+            out.push("  --bds-surface-card: var(--bds-ib-surface-card);\n")
+            out.push("  --bds-surface-elevated: var(--bds-ib-surface-elevated);\n")
+            out.push("  --bds-border-subtle: var(--bds-ib-border-subtle);\n")
+            out.push("  --bds-border-ui: var(--bds-ib-border-ui);\n")
+            out.push("  --bds-text-primary: var(--bds-ib-text-primary);\n")
+            out.push("  --bds-text-secondary: var(--bds-ib-text-secondary);\n")
+            out.push("  --bds-text-muted: var(--bds-ib-text-muted);\n")
+            out.push("  --bds-accent-primary: var(--bds-ib-rust-core);\n")
+            out.push("  --bds-accent-text: var(--bds-ib-rust-text);\n")
+            out.push("  --bds-accent-secondary: var(--bds-ib-eucalyptus-text);\n")
+            out.push("  --bds-focus-color: var(--bds-ib-harbour-text);\n")
+        }
+        .Obsidian => {
+            out.push("  color-scheme: dark;\n")
+            out.push("  --bds-surface-canvas: var(--bsq-surface-void);\n")
+            out.push("  --bds-surface-card: var(--bsq-surface-card);\n")
+            out.push("  --bds-surface-elevated: var(--bsq-surface-elevated);\n")
+            out.push("  --bds-border-subtle: var(--bsq-border-subtle);\n")
+            out.push("  --bds-border-ui: var(--bsq-border-ui);\n")
+            out.push("  --bds-text-primary: var(--bsq-text-primary);\n")
+            out.push("  --bds-text-secondary: var(--bsq-text-secondary);\n")
+            out.push("  --bds-text-muted: var(--bsq-text-muted);\n")
+            out.push("  --bds-accent-primary: var(--bsq-crimson-action);\n")
+            out.push("  --bds-accent-text: var(--bsq-crimson-text);\n")
+            out.push("  --bds-accent-secondary: var(--bsq-cyan-core);\n")
+            out.push("  --bds-focus-color: var(--bsq-cyan-core);\n")
+        }
+    }
+}
+
+/// Generates the canonical `:root` CSS custom properties block with `--bds-*` tokens
+/// and temporary `--bsq-*` shim aliases until site rewrites (#25/#26/#29) remove them.
 pub fn render_css_variables() -> str {
     let out = ":root {\n"
-    out.push("  color-scheme: dark;\n")
+    out.push("  --bds-font-display: \"Bricolage Grotesque\", \"Instrument Sans\", system-ui, -apple-system, sans-serif;\n")
+    out.push("  --bds-font-sans: \"Instrument Sans\", system-ui, -apple-system, \"Helvetica Neue\", sans-serif;\n")
+    out.push("  --bds-font-mono: \"Commit Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace;\n")
+    out.push("  --bds-font-editorial: \"Newsreader\", Georgia, \"Times New Roman\", serif;\n")
+    // Temporary --bsq-* shims until #25/#26/#29 remove every shim.
     out.push("  --bsq-font-sans: ${font_sans_stack()};\n")
     out.push("  --bsq-font-mono: ${font_mono_stack()};\n")
+    for t in ironbark_palette() {
+        out.push("  ${t.css_var}: ${format_oklch(t.oklch)};\n")
+        out.push("  ${t.css_var}-hex: ${t.hex};\n")
+    }
     for t in all_colors() {
         out.push("  ${t.css_var}: ${format_oklch(t.oklch)};\n")
         out.push("  ${t.css_var}-hex: ${t.hex};\n")
@@ -29,11 +73,27 @@ pub fn render_css_variables() -> str {
         out.push("  ${m.css_var}: ${m.duration_ms}ms ${m.curve};\n")
     }
     let motif = brand_motif()
+    out.push("  --bds-watermark-opacity: ${motif.watermark_opacity};\n")
+    out.push("  --bds-watermark-tile: ${motif.watermark_tile_px}px;\n")
+    out.push("  --bds-flick-deg: ${motif.tail_flick_deg}deg;\n")
+    out.push("  --bds-lift: -${motif.acorn_lift_px}px;\n")
+    out.push("  --bds-radius-xs: var(--bsq-radius-xs);\n")
+    out.push("  --bds-radius-sm: var(--bsq-radius-sm);\n")
+    out.push("  --bds-radius-md: var(--bsq-radius-md);\n")
+    out.push("  --bds-radius-pill: var(--bsq-radius-pill);\n")
+    out.push("  --bds-container-max: var(--bsq-container-max);\n")
+    out.push("  --bds-gutter: var(--bsq-gutter);\n")
+    out.push("  --bds-section-y: var(--bsq-section-y);\n")
+    out.push("  --bds-motion-snappy: var(--bsq-motion-snappy);\n")
+    out.push("  --bds-motion-spiral-flick: var(--bsq-motion-tail-flick);\n")
+    out.push("  --bds-motion-press: var(--bsq-motion-acorn);\n")
     out.push("  --bsq-watermark-opacity: ${motif.watermark_opacity};\n")
     out.push("  --bsq-watermark-tile: ${motif.watermark_tile_px}px;\n")
     out.push("  --bsq-tail-flick-deg: ${motif.tail_flick_deg}deg;\n")
     out.push("  --bsq-acorn-lift: -${motif.acorn_lift_px}px;\n")
-    out.push("  --bsq-focus-ring: 0 0 0 2px var(--bsq-surface-void), 0 0 0 4px var(--bsq-cyan-core);\n")
+    push_bds_semantic_aliases(mut out, .Obsidian)
+    out.push("  --bds-focus-ring: 0 0 0 2px var(--bds-surface-canvas), 0 0 0 4px var(--bds-focus-color);\n")
+    out.push("  --bsq-focus-ring: var(--bds-focus-ring);\n")
     out.push("  --bsq-specular-top: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.08);\n")
     out.push("  --bsq-specular-top-strong: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.16);\n")
     out.push("  --bsq-surface-shadow: 0 1px 2px oklch(0 0 0 / 0.48), 0 12px 32px -12px oklch(0 0 0 / 0.56);\n")
@@ -41,87 +101,116 @@ pub fn render_css_variables() -> str {
     out.push("  --bsq-glow-cyan: inset 0 1px 0 0 oklch(0.98 0.01 210 / 0.14), 0 10px 30px -12px color-mix(in oklab, var(--bsq-cyan-core) 24%, transparent);\n")
     out.push("  --bsq-ambient-hero: radial-gradient(ellipse 68% 48% at 50% -8%, color-mix(in oklab, var(--bsq-cyan-core) 11%, transparent), transparent 68%), radial-gradient(ellipse 46% 38% at 14% 6%, color-mix(in oklab, var(--bsq-crimson-core) 9%, transparent), transparent 72%);\n")
     out.push("}\n")
+    out.push("[data-bds-theme=\"ironbark\"] {\n")
+    push_bds_semantic_aliases(mut out, .Ironbark)
+    out.push("}\n")
+    out.push("[data-bds-theme=\"obsidian\"] {\n")
+    push_bds_semantic_aliases(mut out, .Obsidian)
+    out.push("}\n")
     out
 }
 
-/// Generates base surface, editorial typography, overflow safety, and keyboard focus rules.
+/// Generates base surface, editorial typography, overflow safety, view transitions,
+/// container queries, scroll-driven animations, and keyboard focus rules.
 pub fn render_base_css() -> str {
     let out = "*, *::before, *::after { box-sizing: border-box; }\n"
-    out.push("html { background: var(--bsq-surface-void); color: var(--bsq-text-primary); font-family: var(--bsq-font-sans); width: 100%; overflow-x: clip; max-width: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }\n")
-    out.push("body { margin: 0; width: 100%; font-size: var(--bsq-type-body); line-height: var(--bsq-type-body-lh); background: var(--bsq-surface-void); overflow-x: clip; max-width: 100%; }\n")
-    out.push("main, .bsq-header { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }\n")
+    out.push("@view-transition { navigation: auto; }\n")
+    out.push("::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }\n")
+    out.push("html { background: var(--bds-surface-canvas); color: var(--bds-text-primary); font-family: var(--bds-font-sans); width: 100%; overflow-x: clip; max-width: 100%; scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }\n")
+    out.push("body { margin: 0; width: 100%; font-size: var(--bsq-type-body); line-height: var(--bsq-type-body-lh); background: var(--bds-surface-canvas); overflow-x: clip; max-width: 100%; }\n")
+    out.push("main, .bds-header, .bsq-header { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }\n")
     out.push("section, footer { width: 100%; max-width: 100%; min-width: 0; }\n")
     out.push("img, picture, video, canvas, iframe { max-width: 100%; height: auto; }\n")
     out.push("svg, pre, code { max-width: 100%; }\n")
     out.push("p, h1, h2, h3, li, strong, td, th, label, figcaption { overflow-wrap: break-word; }\n")
-    out.push("code, pre, .bsq-mono { font-family: var(--bsq-font-mono); font-variant-numeric: tabular-nums; }\n")
-    out.push(".bsq-telemetry { font-family: var(--bsq-font-mono); font-size: var(--bsq-type-telemetry); line-height: var(--bsq-type-telemetry-lh); letter-spacing: var(--bsq-type-telemetry-tracking); font-variant-numeric: tabular-nums; }\n")
-    out.push(".bsq-display { font-size: clamp(1.75rem, 3.0vw, 2.75rem); line-height: 1.08; letter-spacing: var(--bsq-type-hero-tracking); font-weight: 650; text-wrap: balance; max-width: min(100%, 22ch); margin: 0; }\n")
-    out.push(".bsq-container { width: 100%; max-width: var(--bsq-container-max); min-width: 0; margin-inline: auto; padding-inline: var(--bsq-gutter); }\n")
-    out.push(":focus-visible { outline: none; box-shadow: var(--bsq-focus-ring); }\n")
+    out.push("code, pre, .bds-mono, .bsq-mono { font-family: var(--bds-font-mono); font-variant-numeric: tabular-nums; }\n")
+    out.push(".bds-telemetry, .bsq-telemetry { font-family: var(--bds-font-mono); font-size: var(--bsq-type-telemetry); line-height: var(--bsq-type-telemetry-lh); letter-spacing: var(--bsq-type-telemetry-tracking); font-variant-numeric: tabular-nums; }\n")
+    out.push(".bds-display, .bsq-display { font-family: var(--bds-font-display); font-size: clamp(1.75rem, 3.0vw, 2.75rem); line-height: 1.08; letter-spacing: var(--bsq-type-hero-tracking); font-weight: 650; text-wrap: balance; max-width: min(100%, 22ch); margin: 0; }\n")
+    out.push(".bds-container, .bsq-container { width: 100%; max-width: var(--bds-container-max); min-width: 0; margin-inline: auto; padding-inline: var(--bds-gutter); container-type: inline-size; container-name: bds-layout; }\n")
+    out.push(".bds-editorial { font-family: var(--bds-font-editorial); font-style: italic; }\n")
+    out.push(":focus-visible { outline: none; box-shadow: var(--bds-focus-ring); }\n")
+    out.push(".bds-scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--bds-accent-secondary); transform-origin: 0 50%; transform: scaleX(0); z-index: 60; pointer-events: none; }\n")
+    out.push("@keyframes bds-scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }\n")
+    out.push("@keyframes bds-scroll-reveal { from { opacity: 0.85; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }\n")
+    out.push("@supports (animation-timeline: scroll()) {\n")
+    out.push("  .bds-scroll-progress { animation: bds-scroll-progress linear both; animation-timeline: scroll(root); }\n")
+    out.push("}\n")
+    out.push("@supports (animation-timeline: view()) {\n")
+    out.push("  .bds-scroll-reveal { animation: bds-scroll-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }\n")
+    out.push("}\n")
     out
 }
 
 /// Generates 390px mobile overflow guards, stacked metric cards, specular surfaces, and tactile CTAs.
+/// Always emitted AFTER base, motif, component, and site styles (BUG-01 cascade order fix).
 pub fn render_polish_css() -> str {
-    let out = ".bsq-hero-grid > *, .bsq-bento-grid > *, .bsq-bench-grid > *, .bsq-footer-inner > *, .bsq-nav-inner > *, .bsq-cta-row > *, [class*=\"-grid\"] > *, [class*=\"-flow\"] > *, [class*=\"-envelopes\"] > *, [class*=\"-panel\"] > *, .bsq-ws-playground > *, .bsq-jug-flow-box > *, .bsq-pm-bench-card > *, .bsq-hub-ds-frame > * { min-width: 0; max-width: 100%; }\n"
-    out.push(".bsq-bento-card, .bsq-bench-item, .bsq-terminal, .bsq-video-frame, .bsq-switcher, .bsq-ws-table-wrap, .bsq-jug-table-wrap, .bsq-hub-code-panel { min-width: 0; max-width: 100%; }\n")
+    let out = "/* bds-layer:polish:start */\n"
+    out.push(".bsq-hero-grid > *, .bsq-bento-grid > *, .bsq-bench-grid > *, .bsq-footer-inner > *, .bsq-nav-inner > *, .bsq-cta-row > *, [class*=\"-grid\"] > *, [class*=\"-flow\"] > *, [class*=\"-envelopes\"] > *, [class*=\"-panel\"] > *, .bsq-ws-playground > *, .bsq-jug-flow-box > *, .bsq-pm-bench-card > *, .bsq-hub-ds-frame > * { min-width: 0; max-width: 100%; }\n")
+    out.push(".bds-card, .bsq-bento-card, .bsq-bench-item, .bsq-terminal, .bsq-video-frame, .bds-switcher, .bsq-switcher, .bsq-ws-table-wrap, .bsq-jug-table-wrap, .bsq-hub-code-panel { min-width: 0; max-width: 100%; }\n")
     out.push(".bsq-video-stage .bsq-video-el { height: 100%; }\n")
-    out.push(".bsq-header .bsq-nav-inner { width: 100%; max-width: 100%; min-width: 0; }\n")
-    out.push(".bsq-header .bsq-switcher { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x proximity; }\n")
-    out.push(".bsq-header .bsq-switcher::-webkit-scrollbar { display: none; }\n")
-    out.push(".bsq-header .bsq-switcher-pill { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; box-shadow: var(--bsq-specular-top); }\n")
-    out.push("@media (max-width: 48rem) { .bsq-header .bsq-switcher { width: 100%; max-width: 100%; padding-right: 1.75rem; mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.75rem), transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.75rem), transparent 100%); } .bsq-pm-ecg-bar .bsq-pm-ecg-track { min-width: 0; flex-basis: 100%; width: 100%; max-width: 100%; } }\n")
+    out.push(".bds-header .bds-nav-inner, .bsq-header .bsq-nav-inner { width: 100%; max-width: 100%; min-width: 0; }\n")
+    out.push(".bds-header .bds-switcher, .bsq-header .bsq-switcher { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x proximity; }\n")
+    out.push(".bds-header .bds-switcher::-webkit-scrollbar, .bsq-header .bsq-switcher::-webkit-scrollbar { display: none; }\n")
+    out.push(".bds-header .bds-switcher-pill, .bsq-header .bsq-switcher-pill { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; box-shadow: var(--bsq-specular-top); }\n")
+    out.push("@media (max-width: 48rem) { .bds-header .bds-switcher, .bsq-header .bsq-switcher { width: 100%; max-width: 100%; padding-right: 1.75rem; mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.75rem), transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.75rem), transparent 100%); } .bsq-pm-ecg-bar .bsq-pm-ecg-track { min-width: 0; flex-basis: 100%; width: 100%; max-width: 100%; } }\n")
     out.push(".bsq-bench-grid .bsq-bench-item { display: flex; flex-direction: column; gap: var(--bsq-space-2); padding: 1.25rem; box-shadow: var(--bsq-specular-top), var(--bsq-surface-shadow); }\n")
     out.push(".bsq-bench-grid .bsq-bench-item > div:first-child { display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important; gap: 0.375rem !important; max-width: 100%; min-width: 0; }\n")
     out.push(".bsq-bench-grid .bsq-bench-item > div:first-child > .bsq-mono { font-size: var(--bsq-type-micro) !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bsq-text-muted) !important; line-height: 1.3; }\n")
     out.push(".bsq-bench-grid .bsq-bench-item .bsq-telemetry { font-size: clamp(1.0625rem, 1.45vw, 1.45rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--bsq-text-primary); max-width: 100%; overflow-wrap: anywhere; }\n")
     out.push("main .bsq-hero { background-image: var(--bsq-ambient-hero); }\n")
     out.push(".bsq-hero-subtitle { text-wrap: pretty; line-height: 1.6; }\n")
-    out.push(".bsq-bento-grid .bsq-bento-card, .bsq-terminal, .bsq-video-frame, .bsq-hub-ds-frame, .bsq-dm-stage, .bsq-dm-film, .bsq-jug-env-card, .bsq-pm-bench-card { box-shadow: var(--bsq-specular-top), var(--bsq-surface-shadow); }\n")
-    out.push(".bsq-btn { box-shadow: var(--bsq-specular-top); transition: transform var(--bsq-motion-acorn), border-color var(--bsq-motion-snappy), box-shadow var(--bsq-motion-snappy), background-color var(--bsq-motion-snappy); }\n")
-    out.push(".bsq-btn--primary { box-shadow: var(--bsq-specular-top-strong), 0 1px 2px oklch(0 0 0 / 0.5); }\n")
+    out.push(".bds-card, .bsq-bento-grid .bsq-bento-card, .bsq-terminal, .bsq-video-frame, .bsq-hub-ds-frame, .bsq-dm-stage, .bsq-dm-film, .bsq-jug-env-card, .bsq-pm-bench-card { box-shadow: var(--bsq-specular-top), var(--bsq-surface-shadow); }\n")
+    out.push(".bds-btn, .bsq-btn { box-shadow: var(--bsq-specular-top); transition: transform var(--bsq-motion-acorn), border-color var(--bsq-motion-snappy), box-shadow var(--bsq-motion-snappy), background-color var(--bsq-motion-snappy); }\n")
+    out.push(".bds-btn--primary, .bsq-btn--primary { box-shadow: var(--bsq-specular-top-strong), 0 1px 2px oklch(0 0 0 / 0.5); }\n")
     out.push(".bsq-cta-row .bsq-btn::after, .bsq-bento-card a.bsq-nav-link::after { content: \"→\"; display: inline-block; margin-left: 0.375rem; transition: transform var(--bsq-motion-snappy); }\n")
     out.push(".bsq-cta-row .bsq-btn:hover::after, .bsq-cta-row .bsq-btn:focus-visible::after, .bsq-bento-card a.bsq-nav-link:hover::after, .bsq-bento-card a.bsq-nav-link:focus-visible::after { transform: translateX(3px); }\n")
+    out.push("@container bds-layout (max-width: 40rem) { .bds-brand-pairing .bds-brand-by { display: none; } }\n")
+    out.push("/* bds-layer:polish:end */\n")
     out
 }
 
 /// Generates subtle industrial-noir squirrel brand motif styles and tactile micro-interactions.
 pub fn render_motif_css() -> str {
-    let out = ".bsq-watermark-obsidian {\n"
+    let out = ".bds-watermark-obsidian, .bsq-watermark-obsidian {\n"
     out.push("  position: relative;\n")
     out.push("  isolation: isolate;\n")
     out.push("}\n")
-    out.push(".bsq-watermark-obsidian::before {\n")
+    out.push(".bds-watermark-obsidian::before, .bsq-watermark-obsidian::before {\n")
     out.push("  content: \"\";\n")
     out.push("  position: fixed;\n")
     out.push("  inset: 0;\n")
     out.push("  pointer-events: none;\n")
     out.push("  z-index: -1;\n")
-    out.push("  opacity: var(--bsq-watermark-opacity);\n")
-    out.push("  background-image: radial-gradient(circle at 20% 25%, var(--bsq-text-primary) 0.75px, transparent 1px), linear-gradient(135deg, transparent 48%, var(--bsq-border-ui) 49%, transparent 51%);\n")
-    out.push("  background-size: var(--bsq-watermark-tile) var(--bsq-watermark-tile);\n")
+    out.push("  opacity: var(--bds-watermark-opacity);\n")
+    out.push("  background-image: radial-gradient(circle at 20% 25%, var(--bds-text-primary) 0.75px, transparent 1px), linear-gradient(135deg, transparent 48%, var(--bds-border-ui) 49%, transparent 51%);\n")
+    out.push("  background-size: var(--bds-watermark-tile) var(--bds-watermark-tile);\n")
     out.push("}\n")
-    out.push(".bsq-monogram { width: 1.5rem; height: 1.5rem; color: currentColor; flex-shrink: 0; transition: transform var(--bsq-motion-tail-flick), color var(--bsq-motion-snappy); transform-origin: 35% 80%; }\n")
-    out.push(".bsq-monogram:hover, a:focus-visible .bsq-monogram { transform: rotate(calc(var(--bsq-tail-flick-deg) * -1)) translateY(var(--bsq-acorn-lift)); color: var(--bsq-cyan-core); }\n")
-    out.push(".bsq-tail-divider { display: block; width: 100%; max-width: 15rem; height: 1rem; color: var(--bsq-border-ui); margin-block: var(--bsq-space-6); }\n")
-    out.push(".bsq-acorn-action { transition: transform var(--bsq-motion-acorn), border-color var(--bsq-motion-snappy), box-shadow var(--bsq-motion-snappy); }\n")
-    out.push(".bsq-acorn-action:hover { transform: translateY(var(--bsq-acorn-lift)); border-color: var(--bsq-crimson-ui); box-shadow: var(--bsq-glow-crimson); }\n")
+    out.push(".bds-monogram, .bsq-monogram { width: 1.5rem; height: 1.5rem; color: currentColor; flex-shrink: 0; transition: transform var(--bds-motion-spiral-flick), color var(--bds-motion-snappy); transform-origin: 35% 80%; }\n")
+    out.push(".bds-monogram:hover, .bsq-monogram:hover, a:focus-visible .bds-monogram, a:focus-visible .bsq-monogram { transform: rotate(calc(var(--bds-flick-deg) * -1)) translateY(var(--bds-lift)); color: var(--bds-accent-secondary); }\n")
+    out.push(".bds-tail-divider, .bsq-tail-divider { display: block; width: 100%; max-width: 15rem; height: 1rem; color: var(--bds-border-ui); margin-block: var(--bsq-space-6); }\n")
+    out.push(".bsq-acorn-action { transition: transform var(--bds-motion-press), border-color var(--bds-motion-snappy), box-shadow var(--bds-motion-snappy); }\n")
+    out.push(".bsq-acorn-action:hover { transform: translateY(var(--bds-lift)); border-color: var(--bsq-crimson-ui); box-shadow: var(--bsq-glow-crimson); }\n")
     out.push(".bsq-acorn-action:active { transform: translateY(0); }\n")
     out
 }
 
 /// Generates mandatory `prefers-reduced-motion: reduce` safety overrides.
+/// Always emitted VERY LAST in the cascade (after polish overrides and component rules).
 pub fn render_reduced_motion_css() -> str {
-    let out = "@media (prefers-reduced-motion: reduce) {\n"
+    let out = "/* bds-layer:reduced-motion:start */\n"
+    out.push("@media (prefers-reduced-motion: reduce) {\n")
     out.push("  *, *::before, *::after {\n")
     out.push("    animation-duration: 0.01ms !important;\n")
     out.push("    animation-iteration-count: 1 !important;\n")
     out.push("    transition-duration: 0.01ms !important;\n")
     out.push("    scroll-behavior: auto !important;\n")
     out.push("  }\n")
-    out.push("  .bsq-monogram:hover, a:focus-visible .bsq-monogram, .bsq-acorn-action:hover, .bsq-btn:hover, .bsq-cta-row .bsq-btn:hover::after, .bsq-bento-card a.bsq-nav-link:hover::after { transform: none !important; }\n")
+    out.push("  .bsq-ecg-path { animation: none !important; stroke-dashoffset: 0 !important; opacity: 0.85 !important; }\n")
+    out.push("  .bds-scroll-reveal, .bds-scroll-progress { animation: none !important; animation-timeline: auto !important; opacity: 1 !important; transform: none !important; }\n")
+    out.push("  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.01ms !important; }\n")
+    out.push("  .bds-monogram:hover, .bsq-monogram:hover, a:focus-visible .bds-monogram, a:focus-visible .bsq-monogram, .bds-btn:hover, .bsq-acorn-action:hover, .bsq-btn:hover, .bsq-tail-flick:hover, .bsq-tail-flick:focus-within, .bsq-cta-row .bsq-btn:hover::after, .bsq-bento-card a.bsq-nav-link:hover::after { transform: none !important; }\n")
     out.push("}\n")
+    out.push("/* bds-layer:reduced-motion:end */\n")
     out
 }
 
@@ -136,7 +225,22 @@ pub fn render_stylesheet() -> str {
     out
 }
 
-/// Renders the minimalist geometric squirrel silhouette monogram as an inline SVG mark.
+/// Renders the canonical 64×64 Border-Spiral monogram SVG matching `docs/assets/bordersquirrel-monogram.svg`.
+/// Escapes all attributes via `html.escape_attr` and treats empty labels as decorative (`aria-hidden="true"`).
+pub fn render_bds_monogram_svg(class_name: str, label: str) -> str {
+    let cls = html.escape_attr(class_name)
+    let vb = html.escape_attr(border_spiral_viewbox())
+    let frame = "M31 15H17L10 22V49L17 56H47L54 49V34H42"
+    let spiral = "M36 9V17L47 22L52 27L46 31H34C27 31 22 36 22 42C22 47.5 26.5 51 31.5 51C36.5 51 40 47.5 40 43C40 39.5 37.5 37 34 37C31.5 37 29.5 38.8 29.5 41"
+    let trimmed = label.trim()
+    if trimmed.is_empty() {
+        return "<svg class=\"${cls}\" viewBox=\"${vb}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"square\" stroke-linejoin=\"miter\" aria-hidden=\"true\" focusable=\"false\"><path d=\"${frame}\"/><path d=\"${spiral}\"/></svg>"
+    }
+    let lbl = html.escape_attr(trimmed)
+    "<svg class=\"${cls}\" viewBox=\"${vb}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"square\" stroke-linejoin=\"miter\" role=\"img\" aria-label=\"${lbl}\" focusable=\"false\"><title>${lbl}</title><path d=\"${frame}\"/><path d=\"${spiral}\"/></svg>"
+}
+
+/// Temporary `bsq.*` shim rendering the legacy 24×24 geometric squirrel monogram.
 /// Escapes all attributes via `html.escape_attr` and treats empty labels as decorative (`aria-hidden="true"`).
 pub fn render_monogram_svg(class_name: str, label: str) -> str {
     let motif = brand_motif()
