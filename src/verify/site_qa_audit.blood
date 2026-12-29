@@ -90,7 +90,7 @@ pub fn contains_word_ci(text: str, word: str) -> bool {
 pub fn find_legacy_tokens(content: str) -> Vec<str> {
     let hits: Vec<str> = []
     let lower = std.text.ascii_lower_str(content)
-    for tok in ["bsq-", "--bsq", "bsq_", "pacemaker", "wasmshark", "blood.demo", "blooddotdemo"] {
+    for tok in ["bsq-", "--bsq", "bsq_", "pacemaker", "wasmshark", "blood.demo", "blooddotdemo", "demo.bordersquirrel.io", "bdd_"] {
         if lower.contains(tok) { hits.push(tok.clone()) }
     }
     if contains_word_ci(content, "bdd") { hits.push("bdd") }

@@ -216,12 +216,38 @@ test "find_legacy_tokens detects every deprecated token and find_jugular_ip_leak
     assert(find_legacy_tokens("wasmshark").len() >= 1u64)
     assert(find_legacy_tokens("blood.demo").len() >= 1u64)
     assert(find_legacy_tokens("blooddotdemo").len() >= 1u64)
+    assert(find_legacy_tokens("demo.bordersquirrel.io").len() >= 1u64)
+    assert(find_legacy_tokens("bdd_runner").len() >= 1u64)
     assert(find_legacy_tokens("run bdd now").len() >= 1u64)
     assert(find_legacy_tokens("embedded system").len() == 0u64)
 
     assert(find_jugular_ip_leaks("Proprietary private-beta tooling.").len() == 0u64)
     assert(find_jugular_ip_leaks("Signed Ed25519 warrants inside Seatbelt.").len() >= 3u64)
     assert(find_jugular_ip_leaks("Check owned_files and MediaAssetWarrant.").len() >= 2u64)
+}
+
+test "site_qa rejects legacy names in HTML documents, script bundles, and _headers" {
+    for tok in ["bsq-card", "--bsq-accent", "bsq_init", "Pacemaker", "WASMShark", "blood.demo", "demo.bordersquirrel.io", "bdd", "bdd_flag"] {
+        let bad_doc = valid_fixture().replace("Calm teams", "Legacy ${tok} teams")
+        let report = audit_html_document("legacy-doc", bad_doc, initial_budget_bytes())
+        assert(!report.passed)
+        assert(format_report(report).contains("legacy-token"))
+    }
+    let bad_bundle = bsq.web.ScriptBundle {
+        filename: "hub.0123456789ab.js",
+        relative_path: "./assets/hub.0123456789ab.js",
+        blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        content: "const k = 'var(--bsq-ink)';",
+    }
+    let bundle_report = audit_site_with_bundles("hub", valid_fixture(), [bad_bundle], initial_budget_bytes())
+    assert(!bundle_report.passed)
+    assert(format_report(bundle_report).contains("legacy-token"))
+
+    let findings: Vec<QaFinding> = []
+    let bad_headers = "script-src 'self'; connect-src 'self' https://demo.bordersquirrel.io; Cross-Origin-Opener-Policy: same-origin; Cross-Origin-Resource-Policy: same-origin"
+    assert(!audit_headers_policy("hub", bad_headers, mut findings))
+    assert(findings.len() >= 1u64)
+    assert(findings[0].check == "legacy-token")
 }
 
 test "score_sloptotal_prose passes plain Australian prose and flags buzzword-heavy copy" {

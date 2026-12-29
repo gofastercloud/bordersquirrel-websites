@@ -2,7 +2,7 @@
 
 # BorderSquirrel Websites (`*.bordersquirrel.io`)
 
-Pure **Blood 0.0.25** shared design system and static product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
+Pure **Blood 0.0.26** shared design system and static product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
 
 - **`bordersquirrel.io`**: BorderSquirrel studio hub, live Ironbark and Obsidian design system gallery, and WorldBuilder.
 - **`jugular.bordersquirrel.io`**: Jugular by Bordersquirrel, a proprietary private-beta autonomous software factory.
@@ -12,7 +12,7 @@ Pure **Blood 0.0.25** shared design system and static product sites for the Bord
 - **`sightline.bordersquirrel.io`**: Visual and layout verification for any web stack with zero language lock-in.
 - **`bloodpool.bordersquirrel.io`**: Bounded connection pooling with explicit backpressure and zero Blood lock-in.
 
-Built with Blood `0.0.25`, `BloodHeroUI v0.2.0`, and staged studio artwork.
+Built with Blood `0.0.26`, `BloodHeroUI v0.2.0`, and staged studio artwork.
 
 ## Design System Package
 
@@ -40,7 +40,7 @@ Each site builds to `dist/<slug>/` with pre-rendered semantic HTML5, BLAKE3-hash
 
 - [Design System & QA Gates](docs/DESIGN_SYSTEM.md): OKLCH Ironbark and Obsidian tokens, WCAG AAA contrast invariants, component kit, portable exports, and Lighthouse-readiness gates.
 - [SlopTotal Voice Report](docs/SLOPTOTAL_REPORT.md): Prose audit scores and automated threshold policy across all seven sites and public docs.
-- Automated QA suite: `src/verify/site_qa.blood` and `src/verify/site_qa_tests.blood` check landmarks, single `<h1>`, `alt` text and explicit image dimensions, `<track kind="captions">` on videos, `prefers-reduced-motion` CSS, strict-CSP script hygiene, SEO/OpenGraph tags, and the `< 100 KiB` initial HTML+CSS budget across all seven sites.
+- Automated QA suite: `src/verify/site_qa.blood` and `src/verify/site_qa_tests.blood` check landmarks, single `<h1>`, `alt` text and explicit image dimensions, `<track kind="captions">` on videos, `prefers-reduced-motion` CSS, strict-CSP script hygiene, zero legacy names across HTML, JS bundles, and `_headers`, SEO/OpenGraph tags, and the `< 100 KiB` initial HTML+CSS budget across all seven sites.
 - Recursive build audit: `src/verify/site_qa_audit.blood` runs at the end of `blood run` to scan `dist/**`, `docs/**`, and `README.md` for legacy tokens, Jugular IP leaks in `dist/jugular/**`, and SlopTotal prose thresholds (`<= 25.0` average, `<= 35.0` peak).
 
 ```sh

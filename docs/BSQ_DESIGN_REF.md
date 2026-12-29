@@ -1,6 +1,6 @@
 # BorderSquirrel Design Reference (`bds`)
 
-Shared across `*.bordersquirrel.io`, Jugular by Bordersquirrel, Wireglass (`BloodHeroUI v0.2.0`), and Telltale. Pure Blood `0.0.25`. Australian English.
+Shared across `*.bordersquirrel.io`, Jugular by Bordersquirrel, Wireglass (`BloodHeroUI v0.2.0`), and Telltale. Pure Blood `0.0.26`. Australian English.
 
 ## Colours (`--bds-*`)
 - Obsidian Void `#07080B` (`oklch(0.135 0.007 269.0)`), Base `#0B0D12`, Card `#11141C`, Elevated `#171B26`, Overlay `#1E2331`
