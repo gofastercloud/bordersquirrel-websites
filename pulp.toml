@@ -60,7 +60,7 @@ assets_dir = "assets"
 deploy_target = "cloudflare_pages"
 
 [sites.sightline]
-title = "Sightline: Visual Verification | BorderSquirrel"
+title = "Sightline: Polyglot AST Symbol-Graph | BorderSquirrel"
 base_url = "https://sightline.bordersquirrel.io"
 content_dir = "sites/sightline/content"
 output_dir = "dist/sightline"
@@ -68,7 +68,7 @@ assets_dir = "assets"
 deploy_target = "cloudflare_pages"
 
 [sites.bloodpool]
-title = "Bloodpool: Bounded Connection Pooling | BorderSquirrel"
+title = "Bloodpool: Agent & LLM Multiplexer | BorderSquirrel"
 base_url = "https://bloodpool.bordersquirrel.io"
 content_dir = "sites/bloodpool/content"
 output_dir = "dist/bloodpool"
