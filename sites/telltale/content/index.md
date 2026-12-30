@@ -6,6 +6,7 @@ status = "published"
 author = "Dave Barton"
 locale = "en-AU"
 template = "home"
+eyebrow = "Agent-ready metrics engine"
 og_image = "https://telltale.bordersquirrel.io/hero/telltale_poster.jpg"
 canonical_url = "https://telltale.bordersquirrel.io/"
 tags = ["metrics", "telemetry", "mcp", "open-source"]
@@ -13,8 +14,6 @@ description = "MIT open-source metrics engine (v0.1.2): 1.45 MiB peak RAM across
 +++
 
 # Catch real service drift without heavy metrics clusters.
-
-Agent-ready metrics engine.
 
 Track service health inside a steady memory footprint. Warm-up stays quiet until traffic settles, giving your coding agent plain answers on drift.
 
@@ -32,7 +31,7 @@ Track service health inside a steady memory footprint. Warm-up stays quiet until
 - **1.68M/s anomaly ingest:** In-process scoring with rolling mean and variance.
 - **11 MCP tools:** Ingest, query, anomaly, learning, and health calls.
 
-## What the Numbers Actually Measure
+## What the Numbers Actually Measure {#benchmarks}
 
 Telltale v0.1.2 is MIT open source under [gofastercloud/telltale](https://github.com/gofastercloud/telltale). Every throughput figure depends on transport scope, so in-process and Unix Domain Socket caveats sit right beside the readings.
 
@@ -55,13 +54,32 @@ Verified run: zero-fork native probes, `--iters 512` under active load, 0 droppe
 
 **Measurement caveats:** In-process rates exclude socket framing, HTTP parsing, and context switches. Compare live daemon traffic using 0700 UDS `POST /v1/ingest` (54,301 req/s) and host probe plus `/metrics` scrape (29.2ms p50). Crossing a Unix Domain Socket adds framing, syscalls, and scheduler jitter; always batch writes over IPC. Results on Apple Silicon will vary on Linux, virtualised hosts, or busy remote links.
 
-## Tell Your Agent to Set Up Telltale
+## Tell Your Agent to Set Up Telltale {#agent-setup}
 
 Copy this prompt into your coding agent. Telltale is not suited for multi-year cold storage or petabyte SQL joins.
 
 ```text
 Set up Telltale in this repo: configure a bounded 1.45 MiB ring buffer, start Learning Mode on our core latency and error metrics, register the 11-tool Telltale MCP server over UDS, and confirm tt_health reports ok with zero dropped samples.
 ```
+
+### 60-Second Human CLI Quickstart
+
+Start `telltaled` over a private Unix Domain Socket, ingest one sample, and run a quick `/metrics` smoke test before registering your agent. See [gofastercloud/telltale](https://github.com/gofastercloud/telltale) for build steps and release artefacts.
+
+```sh
+telltaled --socket /tmp/telltale.sock &
+curl -sf --unix-socket /tmp/telltale.sock \
+  -H "content-type: application/json" \
+  -d '{"metric":"http_latency_ms","value":12.4}' \
+  http://localhost/v1/ingest
+curl -sf --unix-socket /tmp/telltale.sock \
+  http://localhost/metrics | head -n 5
+```
+
+**OS support matrix:**
+
+- **macOS (Apple Silicon, arm64):** Validated. Benchmark receipts above (commit `2209af5`) cover zero-fork native probes, bounded ring storage, and live `0700` UDS ingest.
+- **Linux:** Supported target. Run the `telltaled` smoke test on your host kernel and virtualisation layer before quoting throughput or RSS readings.
 
 ### Three-Phase Learning Mode
 
@@ -99,7 +117,7 @@ Set up Telltale in this repo: configure a bounded 1.45 MiB ring buffer, start Le
 - **Licence:** MIT open source at `github.com/gofastercloud/telltale` (release v0.1.2).
 - **Ring buffer vs live daemon:** 348M /s is in-process only. Live process RSS with native probes is 4.03 MiB, whereas 1.45 MiB is the isolated replay ring ceiling.
 - **Site policy:** `script-src 'self'`, HSTS, same-origin COOP/CORP, and `connect-src 'self'`.
-- **Analytics beacon:** Strict CSP blocks Cloudflare Insights, and Web Analytics should be switched off in the Cloudflare dashboard.
+- **Analytics beacon:** Strict CSP blocks external analytics beacons, keeping pages free of visitor tracking.
 - **Launch ready:** Bounded 1.45 MiB ring, three-phase Learning Mode, 11-tool MCP interface, and MIT release v0.1.2.
 - **Planned:** Broader multi-host UDS batched daemon benchmark suites.
 

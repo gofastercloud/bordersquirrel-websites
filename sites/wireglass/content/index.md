@@ -6,6 +6,7 @@ status = "published"
 author = "Dave Barton"
 locale = "en-AU"
 template = "home"
+eyebrow = "Private packet forensics"
 og_image = "https://wireglass.bordersquirrel.io/hero/wireglass_poster.jpg"
 canonical_url = "https://wireglass.bordersquirrel.io/"
 tags = ["packet-analyser", "ja4", "security", "open-source"]
@@ -13,8 +14,6 @@ description = "MIT open-source browser packet analyser (v0.1.1): zero-upload cap
 +++
 
 # Inspect private captures without uploading a byte.
-
-Private packet forensics.
 
 Open sensitive traffic logs on your own machine, filter conversations cleanly, decrypt sessions in memory, and keep optional assistant help offline.
 
@@ -32,7 +31,7 @@ Open sensitive traffic logs on your own machine, filter conversations cleanly, d
 - **Tab RAM session keys:** Cleared automatically when the browser tab closes.
 - **Loopback optional triage:** Local model only, fails cleanly offline.
 
-## JA4 and Display Filter Examples
+## JA4 and Display Filter Examples {#filter-playground}
 
 Draft Wireshark display filters and inspect JA4 TLS fingerprint structure locally. Tokenising and validation run offline with zero network requests.
 
@@ -41,6 +40,8 @@ Draft Wireshark display filters and inspect JA4 TLS fingerprint structure locall
 - **TCP SYN scan:** `tcp.flags.syn == 1 && tcp.flags.ack == 0` isolates SYN packets without ACK.
 - **HTTP and DNS errors:** `http.response.code >= 400 || dns.flags.rcode != 0` highlights HTTP faults and DNS error codes.
 - **JA4 QUIC and HTTP3:** `tls.handshake.ja4 == "q13d0311h3_55b375c5d22e_4117e2a0290d"` decodes as QUIC, TLS 1.3, Domain SNI, 3 ciphers, 11 extensions, ALPN `h3`.
+
+**Filter reference note:** Expressions follow standard Wireshark display filter syntax for TLS, JA4, TCP, HTTP, and DNS fields. Supported field tables and operator grammar live in [gofastercloud/wireglass](https://github.com/gofastercloud/wireglass).
 
 **Not for:** distributed fleet capture storage or multi-terabyte archival PCAP indexing.
 
@@ -55,7 +56,18 @@ Every stage stays inside your workstation boundary. Wireglass v0.1.1 is MIT open
 
 When enabling optional local triage, pin `OLLAMA_ORIGINS` strictly to `https://wireglass.bordersquirrel.io` (never wildcard `*`). If Ollama is stopped or absent, capture inspection continues cleanly offline.
 
-## Trust Dossier and Launch Readiness
+### Local WASM Launch Snippet
+
+Clone the repository and serve the local static bundle with zero backend collectors:
+
+```sh
+git clone https://github.com/gofastercloud/wireglass
+python3 -m http.server 8080 --directory wireglass/dist
+```
+
+Open `http://127.0.0.1:8080` in your browser to run the local WASM analyser offline; point `--directory` at your build output if compiling from source.
+
+## Trust Dossier and Launch Readiness {#trust}
 
 Auditable browser boundaries, zero-egress guarantees, and current launch readiness for Wireglass v0.1.1.
 
@@ -63,6 +75,7 @@ Auditable browser boundaries, zero-egress guarantees, and current launch readine
 - **Packet egress:** 0 bytes. PCAP and PCAPNG bytes stay in volatile tab memory with zero remote collector.
 - **Session keys:** Tab RAM only. `SSLKEYLOGFILE` secrets are never serialised to `localStorage`, `sessionStorage`, or `IndexedDB`.
 - **Script policy:** `script-src 'self'`, strict CSP, and zero inline script execution.
+- **Analytics beacon:** Strict CSP blocks external analytics beacons, keeping pages free of visitor tracking.
 - **Per-site `connect-src`:** Loopback Ollama access (`http://127.0.0.1:11434`) is isolated exclusively to `wireglass.bordersquirrel.io`.
 - **Cross-origin headers:** Same-origin COOP and CORP headers emitted on HTML documents and script assets.
 - **External packages:** 0 packages, with zero `node_modules` tree or third-party tracker scripts.
