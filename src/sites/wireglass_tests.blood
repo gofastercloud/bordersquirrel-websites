@@ -73,3 +73,14 @@ test "wireglass omits legacy branding and helper counts match expectations" {
     assert(wireglass_trust_receipts().len() == 7u64)
     assert(wireglass_status_rows().len() == 6u64)
 }
+
+test "wireglass reuses shared BDS shell, switcher, video island, and HistoryBuff trust dossier" {
+    let html = render_wireglass_page().into_str()
+    assert(html.contains("https://sightline.bordersquirrel.io/"))
+    assert(html.contains("https://bloodpool.bordersquirrel.io/"))
+    assert(html.contains("toggle-captions"))
+    assert(html.contains("ev.key==='k'"))
+    let hub_trust = bds.sites.trust.render_trust_page("hub").into_str()
+    assert(hub_trust.contains("HistoryBuff"))
+    assert(!hub_trust.contains("WorldBuilder"))
+}

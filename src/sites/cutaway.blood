@@ -108,67 +108,22 @@ pub fn cutaway_status_rows() -> Vec<CutawayStatusRow> {
 }
 
 fn cutaway_css() -> str {
-    let out = ":root{--bds-font-display:\"Bricolage Grotesque\",\"Instrument Sans\",system-ui,sans-serif;--bds-font-sans:\"Instrument Sans\",system-ui,sans-serif;--bds-font-mono:\"Commit Mono\",ui-monospace,Menlo,monospace;--bds-radius-xs:.25rem;--bds-radius-sm:.5rem;--bds-radius-md:.875rem;--bds-radius-pill:9999px;--bds-container-max:80rem;--bds-gutter:clamp(1rem,3vw,2.5rem);--bds-section-y:clamp(2.75rem,6vw,5.25rem);--bds-motion-snappy:140ms cubic-bezier(.22,1,.36,1);--bds-ib-paper:oklch(.959 .013 86.8);--bds-ib-card:oklch(.923 .021 85.9);--bds-ib-elev:oklch(.885 .029 84.6);--bds-ib-line:oklch(.807 .032 86.5);--bds-ib-ui:oklch(.448 .029 77.1);--bds-ib-ink:oklch(.195 .01 67.2);--bds-ib-ink2:oklch(.27 .016 67);--bds-ib-muted:oklch(.362 .021 70);--bds-ib-rust:oklch(.401 .127 31.6);--bds-ib-rust-t:oklch(.356 .113 31.1);--bds-ib-euc:oklch(.369 .07 164.8);--bds-ib-harbour:oklch(.368 .063 224.6);--bds-ob-void:oklch(.135 .007 269);--bds-ob-card:oklch(.192 .017 268.7);--bds-ob-elev:oklch(.223 .022 269);--bds-ob-line:oklch(.298 .031 266.2);--bds-ob-ui:oklch(.618 .041 268.6);--bds-ob-ink:oklch(.973 .006 264.5);--bds-ob-ink2:oklch(.856 .021 264.5);--bds-ob-muted:oklch(.73 .031 264.4);--bds-crimson:oklch(.514 .198 16.9);--bds-crimson-t:oklch(.775 .136 9.3);--bds-cyan:oklch(.797 .134 211.5);--bds-pacing:oklch(.773 .153 163.2);--bds-focus-ring:0 0 0 2px var(--bds-surface-canvas),0 0 0 4px var(--bds-focus-color)}\n"
-    out.push(":root,[data-bds-theme=\"obsidian\"]{color-scheme:dark;--bds-surface-canvas:var(--bds-ob-void);--bds-surface-card:var(--bds-ob-card);--bds-surface-elevated:var(--bds-ob-elev);--bds-border-subtle:var(--bds-ob-line);--bds-border-ui:var(--bds-ob-ui);--bds-text-primary:var(--bds-ob-ink);--bds-text-secondary:var(--bds-ob-ink2);--bds-text-muted:var(--bds-ob-muted);--bds-accent-primary:var(--bds-crimson);--bds-accent-text:var(--bds-crimson-t);--bds-accent-secondary:var(--bds-cyan);--bds-accent-ok:var(--bds-pacing);--bds-focus-color:var(--bds-cyan)}\n")
-    out.push("[data-bds-theme=\"ironbark\"]{color-scheme:light;--bds-surface-canvas:var(--bds-ib-paper);--bds-surface-card:var(--bds-ib-card);--bds-surface-elevated:var(--bds-ib-elev);--bds-border-subtle:var(--bds-ib-line);--bds-border-ui:var(--bds-ib-ui);--bds-text-primary:var(--bds-ib-ink);--bds-text-secondary:var(--bds-ib-ink2);--bds-text-muted:var(--bds-ib-muted);--bds-accent-primary:var(--bds-ib-rust);--bds-accent-text:var(--bds-ib-rust-t);--bds-accent-secondary:var(--bds-ib-harbour);--bds-accent-ok:var(--bds-ib-euc);--bds-focus-color:var(--bds-ib-harbour)}\n")
-    out.push("*,*::before,*::after{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;overflow-x:clip;background:var(--bds-surface-canvas);color:var(--bds-text-primary);font-family:var(--bds-font-sans);line-height:1.6}img,video,svg{max-width:100%;height:auto}:focus-visible{outline:none;box-shadow:var(--bds-focus-ring)}\n")
-    out.push(".bds-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.bds-skip{position:fixed;top:.75rem;left:.75rem;z-index:90;transform:translateY(-200%);padding:.6rem 1rem;border-radius:var(--bds-radius-sm);background:var(--bds-surface-elevated);color:var(--bds-text-primary);border:2px solid var(--bds-focus-color);font-family:var(--bds-font-mono);font-size:.8125rem;text-decoration:none}.bds-skip:focus-visible{transform:translateY(0);box-shadow:var(--bds-focus-ring)}\n")
-    out.push(".bds-container{width:100%;max-width:var(--bds-container-max);min-width:0;margin-inline:auto;padding-inline:var(--bds-gutter)}.bds-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--bds-border-subtle);background:color-mix(in oklch,var(--bds-surface-canvas) 92%,transparent);backdrop-filter:blur(12px)}.bds-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.75rem;flex-wrap:wrap;padding-block:.35rem}\n")
-    out.push(".bds-brand{display:inline-flex;align-items:center;gap:.5rem;color:var(--bds-text-primary);text-decoration:none;font-family:var(--bds-font-display);font-weight:700;white-space:nowrap}.bds-monogram{width:1.5rem;height:1.5rem;color:var(--bds-accent-text);flex-shrink:0}.bds-nav-list,.bds-switcher{display:flex;align-items:center;gap:.35rem;list-style:none;margin:0;padding:0;flex-wrap:wrap}\n")
-    out.push(".bds-nav-link,.bds-pill{color:var(--bds-text-secondary);text-decoration:none;font-size:.875rem;padding:.3rem .55rem;border-radius:var(--bds-radius-xs);white-space:nowrap;transition:color var(--bds-motion-snappy),background-color var(--bds-motion-snappy)}.bds-pill{font-family:var(--bds-font-mono);font-size:.75rem;border:1px solid var(--bds-border-subtle);border-radius:var(--bds-radius-pill);background:var(--bds-surface-card)}.bds-nav-link:hover,.bds-pill:hover,.bds-pill[aria-current=\"page\"]{color:var(--bds-text-primary);background:var(--bds-surface-elevated);border-color:var(--bds-accent-secondary)}\n")
-    out.push(".bds-theme-btn{padding:.3rem .65rem;border-radius:var(--bds-radius-pill);border:1px solid var(--bds-border-ui);background:var(--bds-surface-card);color:var(--bds-text-primary);font-family:var(--bds-font-mono);font-size:.75rem;cursor:pointer}.bds-eyebrow{margin:0 0 .75rem;font-family:var(--bds-font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--bds-accent-secondary)}\n")
-    out.push(".bds-display{margin:0;font-family:var(--bds-font-display);font-size:clamp(1.875rem,3.8vw,3.1rem);line-height:1.08;letter-spacing:-.03em;max-width:19ch;text-wrap:balance}.bds-subtitle{margin:1rem 0 1.5rem;color:var(--bds-text-secondary);font-size:clamp(1.02rem,1.3vw,1.18rem);max-width:56ch}.bds-cta-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.bds-btn{display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.15rem;border-radius:var(--bds-radius-sm);border:1px solid var(--bds-border-ui);background:var(--bds-surface-elevated);color:var(--bds-text-primary);font-weight:600;font-size:.9375rem;text-decoration:none;cursor:pointer}.bds-btn--primary{background:var(--bds-accent-primary);border-color:var(--bds-accent-primary);color:#FAF7F0}\n")
-    out.push(".bds-quiet-links{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;font-family:var(--bds-font-mono);font-size:.8125rem}.bds-quiet-links a{color:var(--bds-accent-secondary);text-decoration:underline;text-underline-offset:.2rem}.bds-ct-hero{padding-block:var(--bds-section-y) 2.5rem;border-bottom:1px solid var(--bds-border-subtle);background:radial-gradient(ellipse 68% 54% at 76% 24%,color-mix(in oklch,var(--bds-accent-secondary) 16%,transparent),transparent 68%),radial-gradient(ellipse 52% 46% at 18% 18%,color-mix(in oklch,var(--bds-accent-primary) 16%,transparent),transparent 72%),var(--bds-surface-canvas)}\n")
+    let out = bds.sites.trust.bds_base_css()
+    out.push(".bds-ct-hero{padding-block:var(--bds-section-y) 2.5rem;border-bottom:1px solid var(--bds-border-subtle);background:radial-gradient(ellipse 68% 54% at 76% 24%,color-mix(in oklch,var(--bds-accent-secondary) 16%,transparent),transparent 68%),radial-gradient(ellipse 52% 46% at 18% 18%,color-mix(in oklch,var(--bds-accent-primary) 16%,transparent),transparent 72%),var(--bds-surface-canvas)}\n")
     out.push(".bds-ct-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.5rem,4vw,3rem);align-items:center}@media(max-width:60rem){.bds-ct-hero-grid{grid-template-columns:minmax(0,1fr)}}.bds-ct-hero-media{margin:0;border-radius:var(--bds-radius-md);overflow:hidden;border:1px solid var(--bds-border-ui);background:var(--bds-surface-card)}.bds-ct-hero-media img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}\n")
-    out.push(".bds-ledger{padding-block:2rem;border-bottom:1px solid var(--bds-border-subtle)}.bds-ledger-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem;margin:0}@media(max-width:52rem){.bds-ledger-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:30rem){.bds-ledger-row{grid-template-columns:minmax(0,1fr)}}.bds-ledger-item{border-top:1px solid var(--bds-border-ui);padding-top:.85rem}.bds-ledger-val{margin:0;font-family:var(--bds-font-mono);font-size:clamp(1.35rem,2.2vw,1.85rem);font-weight:600;font-variant-numeric:tabular-nums}.bds-ledger-lbl{margin:.25rem 0 0;font-family:var(--bds-font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--bds-accent-secondary)}.bds-ledger-note{margin:.35rem 0 0;font-size:.875rem;color:var(--bds-text-secondary)}\n")
-    out.push(".bds-section{padding-block:var(--bds-section-y);border-bottom:1px solid var(--bds-border-subtle);background:var(--bds-surface-canvas);color:var(--bds-text-primary)}.bds-section h2{margin:0 0 .5rem;font-family:var(--bds-font-display);font-size:clamp(1.5rem,2.8vw,2.25rem);line-height:1.15}.bds-lead{margin:0 0 1.5rem;color:var(--bds-text-secondary);max-width:65ch}\n")
     out.push(".bds-ct-films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}@media(max-width:68rem){.bds-ct-films{grid-template-columns:minmax(0,1fr)}}.bds-ct-film{display:flex;flex-direction:column;border:1px solid var(--bds-border-ui);border-top:3px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);overflow:hidden}.bds-ct-film--rust{border-top-color:var(--bds-accent-primary)}.bds-ct-film--eucalyptus{border-top-color:var(--bds-accent-ok)}.bds-ct-film--harbour{border-top-color:var(--bds-accent-secondary)}\n")
     out.push(".bds-ct-film .bds-media-stage{border:0;border-bottom:1px solid var(--bds-border-subtle);border-radius:0}.bds-ct-film-body{padding:1rem;display:grid;gap:.45rem;flex:1;align-content:start}.bds-ct-film-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;font-family:var(--bds-font-mono);font-size:.75rem;color:var(--bds-text-muted)}.bds-ct-film-title{margin:0;font-size:1.125rem}.bds-ct-film-summary{margin:0;color:var(--bds-text-secondary);font-size:.9rem}.bds-ct-film-foot{padding:.65rem 1rem;border-top:1px solid var(--bds-border-subtle);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;font-family:var(--bds-font-mono);font-size:.75rem}.bds-ct-film-format{color:var(--bds-text-muted)}\n")
     out.push(".bds-ct-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}@media(max-width:56rem){.bds-ct-stages{grid-template-columns:minmax(0,1fr)}}.bds-ct-stage{padding:1.25rem;border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card)}.bds-ct-stage-eyebrow{margin:0 0 .35rem}.bds-ct-stage-eyebrow--accent{color:var(--bds-accent-text)}.bds-ct-stage-title{margin:0;font-size:1.15rem}.bds-ct-list{margin:.75rem 0 0;padding-left:1.15rem;color:var(--bds-text-secondary);display:grid;gap:.4rem}.bds-ct-contract{margin-top:1.25rem;padding:1rem;border:1px solid var(--bds-border-subtle);border-radius:var(--bds-radius-sm);background:var(--bds-surface-card);font-family:var(--bds-font-mono);font-size:.8125rem;overflow-wrap:anywhere}.bds-ct-contract-head{color:var(--bds-accent-secondary);margin-bottom:.35rem}\n")
-    out.push(".bds-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);margin-top:1.25rem}.bds-table{width:100%;border-collapse:collapse;min-width:36rem;font-size:.9375rem}.bds-table th,.bds-table td{padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--bds-border-subtle);vertical-align:top}.bds-table thead th{font-family:var(--bds-font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--bds-accent-secondary);background:var(--bds-surface-elevated)}.bds-table tbody tr:last-child th,.bds-table tbody tr:last-child td{border-bottom:0}\n")
-    out.push(".bds-status-pill{display:inline-flex;padding:.15rem .55rem;border-radius:var(--bds-radius-pill);border:1px solid var(--bds-border-ui);font-family:var(--bds-font-mono);font-size:.75rem;white-space:nowrap}.bds-status-pill--ready{color:var(--bds-accent-ok);border-color:var(--bds-accent-ok)}.bds-status-pill--planned{color:var(--bds-accent-text);border-color:var(--bds-accent-text)}.bds-ct-caveat{margin:1.25rem 0 0;font-size:.9rem}.bds-footer{padding-block:2.5rem;background:var(--bds-surface-card);color:var(--bds-text-secondary);font-size:.9rem}.bds-footer-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem}.bds-footer-note{margin:.35rem 0 0;max-width:44ch}\n")
-    out.push(bds.media.render_media_stage_css())
-    out.push("@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n")
+    out.push(".bds-ct-caveat{margin:1.25rem 0 0;font-size:.9rem}\n")
     out
 }
 
 fn cutaway_island_script() -> html.Js {
     let js = "(function(){"
     js.push("var tb=document.getElementById('bds-ct-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
-    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v||st.getAttribute('data-film-status')==='in-production')return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src],track[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.addEventListener('keydown',function(ev){var t=ev.target&&ev.target.tagName;if(t==='BUTTON'||t==='A'||t==='INPUT'||t==='VIDEO')return;if(ev.key===' '||ev.key==='k'){ev.preventDefault();hy();if(v.paused){v.play();if(s)s.textContent='Playing';}else{v.pause();if(s)s.textContent='Paused';}}else if(ev.key==='m'||ev.key==='M'){v.muted=!v.muted;if(s)s.textContent=v.muted?'Audio muted':'Audio unmuted';}else if(ev.key==='c'||ev.key==='C'){var tr=v.textTracks&&v.textTracks[0];if(tr){tr.mode=tr.mode==='showing'?'hidden':'showing';if(s)s.textContent=tr.mode==='showing'?'Captions on':'Captions off';}}});st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});})();")
+    js.push(bds.sites.trust.bds_video_stage_js())
+    js.push("})();")
     html.Js.raw_trusted(js)
-}
-
-fn render_cutaway_header() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("header", [("class", "bds-header"), ("role", "banner")])
-    b.open("div", [("class", "bds-container bds-nav-bar")])
-    b.raw_trusted("<a class=\"bds-brand\" href=\"/\"><svg class=\"bds-monogram\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"square\" stroke-linejoin=\"miter\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M31 15H17L10 22V49L17 56H47L54 49V34H42\"/><path d=\"M36 9V17L47 22L52 27L46 31H34C27 31 22 36 22 42C22 47.5 26.5 51 31.5 51C36.5 51 40 47.5 40 43C40 39.5 37.5 37 34 37C31.5 37 29.5 38.8 29.5 41\"/></svg><span>BorderSquirrel</span></a>")
-    b.open("nav", [("id", "primary-nav"), ("aria-label", "Primary navigation")])
-    b.open("ul", [("class", "bds-nav-list")])
-    for (label, href) in cutaway_nav_links() {
-        b.open("li", [])
-        b.element("a", [("class", "bds-nav-link"), ("href", href.clone())], label.clone())
-        b.close("li")
-    }
-    b.close("ul")
-    b.close("nav")
-    b.open("nav", [("class", "bds-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
-    for (slug, target) in [
-        ("hub", "https://bordersquirrel.io/"),
-        ("jugular", "https://jugular.bordersquirrel.io/"),
-        ("wireglass", "https://wireglass.bordersquirrel.io/"),
-        ("telltale", "https://telltale.bordersquirrel.io/"),
-        ("cutaway", "https://cutaway.bordersquirrel.io/"),
-    ] {
-        let attrs = if slug == "cutaway" { [("class", "bds-pill"), ("href", target.clone()), ("aria-current", "page")] } else { [("class", "bds-pill"), ("href", target.clone()), ("data-nav-site", "true")] }
-        b.element("a", attrs, slug.clone())
-    }
-    b.close("nav")
-    b.element("button", [("id", "bds-ct-theme-toggle"), ("type", "button"), ("class", "bds-theme-btn"), ("aria-pressed", "false")], "Ironbark view")
-    b.close("div")
-    b.close("header")
-    b.finish()
 }
 
 fn render_cutaway_hero() -> html.Html {
@@ -195,29 +150,6 @@ fn render_cutaway_hero() -> html.Html {
         ("width", "1920"), ("height", "1080"), ("loading", "eager"), ("fetchpriority", "high"),
     ])
     b.close("figure")
-    b.close("div")
-    b.close("section")
-    b.finish()
-}
-
-fn render_cutaway_ledger() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("section", [("class", "bds-ledger"), ("data-zone", "proof"), ("aria-label", "Cutaway studio receipts")])
-    b.open("div", [("class", "bds-container")])
-    b.open("dl", [("class", "bds-ledger-row")])
-    for (val, lbl, note) in [
-        ("3 films", "Planned cuts", "Jugular, Telltale, and Wireglass films in production"),
-        ("74s", "Target runtime", "Matched streams with Australian-English captions queued"),
-        ("2 stages", "Review passes", "Fast authoring followed by visual QA"),
-        ("0 embeds", "Third-party players", "Lazy native playback with explicit dimensions"),
-    ] {
-        b.open("div", [("class", "bds-ledger-item")])
-        b.element("dt", [("class", "bds-ledger-lbl")], lbl.clone())
-        b.element("dd", [("class", "bds-ledger-val")], val.clone())
-        b.element("dd", [("class", "bds-ledger-note")], note.clone())
-        b.close("div")
-    }
-    b.close("dl")
     b.close("div")
     b.close("section")
     b.finish()
@@ -288,52 +220,24 @@ fn render_cutaway_docs() -> html.Html {
 }
 
 fn render_cutaway_trust() -> html.Html {
+    let receipts: Vec<bds.sites.trust.TrustReceipt> = []
+    for r in cutaway_trust_receipts() {
+        receipts.push(bds.sites.trust.TrustReceipt { area: r.area.clone(), value: r.value.clone(), scope: r.scope.clone() })
+    }
+    let rows: Vec<bds.sites.trust.TrustStatusRow> = []
+    for row in cutaway_status_rows() {
+        rows.push(bds.sites.trust.TrustStatusRow { capability: row.capability.clone(), status: row.status.clone(), scope: row.scope.clone() })
+    }
     let b = html.Buffer.new()
     b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", "ct-trust-heading")])
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "Ironbark trust dossier")
     b.element("h2", [("id", "ct-trust-heading")], "Delivery receipts, headers, and MIT licence status.")
     b.element("p", [("class", "bds-lead")], "Cross-origin media rules, accessibility verification, and launch-readiness scope for Cutaway.")
-    b.open("div", [("class", "bds-table-wrap")])
-    b.open("table", [("class", "bds-table"), ("aria-label", "Cutaway verified trust receipts")])
-    b.raw_trusted("<thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Receipt</th><th scope=\"col\">Scope and caveat</th></tr></thead>")
-    b.open("tbody", [])
-    for r in cutaway_trust_receipts() {
-        b.open("tr", [])
-        b.element("th", [("scope", "row")], r.area.clone())
-        b.element("td", [], r.value.clone())
-        b.element("td", [], r.scope.clone())
-        b.close("tr")
-    }
-    b.close("tbody")
-    b.close("table")
-    b.close("div")
-    b.open("div", [("class", "bds-table-wrap")])
-    b.open("table", [("class", "bds-table"), ("aria-label", "Cutaway launch readiness and planned items")])
-    b.raw_trusted("<thead><tr><th scope=\"col\">Capability</th><th scope=\"col\">Status</th><th scope=\"col\">Scope</th></tr></thead>")
-    b.open("tbody", [])
-    for row in cutaway_status_rows() {
-        let cls = if row.status == "Planned" { "bds-status-pill bds-status-pill--planned" } else { "bds-status-pill bds-status-pill--ready" }
-        b.open("tr", [])
-        b.element("th", [("scope", "row")], row.capability.clone())
-        b.open("td", [])
-        b.element("span", [("class", cls)], row.status.clone())
-        b.close("td")
-        b.element("td", [], row.scope.clone())
-        b.close("tr")
-    }
-    b.close("tbody")
-    b.close("table")
-    b.close("div")
+    b.html(bds.sites.trust.render_trust_tables("Cutaway verified trust receipts", receipts, "Cutaway launch readiness and planned items", rows))
     b.element("p", [("class", "bds-lead bds-ct-caveat")], "Honest caveats: full release encodes require deliberate review during visual QA. Cutaway serves software walkthroughs rather than live-action film production, and automated desktop capture remains planned.")
     b.close("div")
     b.close("section")
-    b.finish()
-}
-
-fn render_cutaway_footer() -> html.Html {
-    let b = html.Buffer.new()
-    b.raw_trusted("<footer id=\"site-footer\" class=\"bds-footer\" role=\"contentinfo\"><div class=\"bds-container bds-footer-grid\"><div><strong>Cutaway by BorderSquirrel</strong><p class=\"bds-footer-note\">MIT open-source scripted demo studio engineered in Australia with Ironbark and Obsidian BDS.</p></div><nav aria-label=\"Cutaway footer links\"><ul class=\"bds-nav-list\"><li><a class=\"bds-nav-link\" href=\"${cutaway_repo_url()}\">MIT Source</a></li><li><a class=\"bds-nav-link\" href=\"https://bordersquirrel.io/\">Hub</a></li><li><a class=\"bds-nav-link\" href=\"https://wireglass.bordersquirrel.io/\">Wireglass</a></li></ul></nav></div></footer>")
     b.finish()
 }
 
@@ -341,7 +245,12 @@ fn render_cutaway_footer() -> html.Html {
 pub fn render_cutaway_body() -> html.Html {
     let b = html.Buffer.new()
     b.html(render_cutaway_hero())
-    b.html(render_cutaway_ledger())
+    b.html(bds.sites.trust.render_bds_ledger("Cutaway studio receipts", [
+        ("3 films", "Planned cuts", "Jugular, Telltale, and Wireglass films in production"),
+        ("74s", "Target runtime", "Matched streams with Australian-English captions queued"),
+        ("2 stages", "Review passes", "Fast authoring followed by visual QA"),
+        ("0 embeds", "Third-party players", "Lazy native playback with explicit dimensions"),
+    ]))
     b.html(render_cutaway_films())
     b.html(render_cutaway_docs())
     b.html(render_cutaway_trust())
@@ -368,16 +277,25 @@ pub fn render_cutaway_page() -> html.Html {
         og_description: "MIT open-source studio delivering scripted product demos with visual QA and captioned launch films.",
         twitter_title: "Cutaway: Scripted Demo Studio",
         twitter_description: "Three scripted launch films in production with matched WebM, MP4, and Australian-English caption slots.",
-        json_ld: "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Cutaway\",\"applicationCategory\":\"MultimediaApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/cutaway\",\"url\":\"https://cutaway.bordersquirrel.io/\",\"description\":\"MIT open-source scripted product demo studio delivering captioned launch films with two-stage fast authoring and visual QA.\"}",
+        json_ld: bds.sites.trust.add_json_ld_license(
+            bds.sites.trust.build_software_app_json_ld(bds.sites.trust.JsonLdApp {
+                app_name: "Cutaway",
+                app_category: "MultimediaApplication",
+                repo_url: cutaway_repo_url(),
+                url: cutaway_url(),
+                app_description: "MIT open-source scripted product demo studio delivering captioned launch films with two-stage fast authoring and visual QA.",
+            }),
+            "https://opensource.org/license/mit",
+        ),
     }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")
-    b.html(render_cutaway_header())
+    b.html(bds.sites.trust.render_bds_header("cutaway", cutaway_nav_links(), "BorderSquirrel", "bds-ct-theme-toggle"))
     b.open("main", [("id", "main-content"), ("tabindex", "-1")])
     b.html(render_cutaway_body())
     b.close("main")
-    b.html(render_cutaway_footer())
+    b.html(bds.sites.trust.render_bds_footer("Cutaway by BorderSquirrel", "MIT open-source scripted demo studio engineered in Australia with Ironbark and Obsidian BDS.", [("MIT Source", cutaway_repo_url()), ("Hub", "https://bordersquirrel.io/"), ("Wireglass", "https://wireglass.bordersquirrel.io/")]))
     b.script(cutaway_island_script())
     b.close("body")
     b.close("html")

@@ -56,35 +56,19 @@ pub fn wireglass_status_rows() -> Vec<WireglassStatusRow> {
 }
 
 fn wireglass_css() -> str {
-    let out = ":root{--bds-font-display:\"Bricolage Grotesque\",\"Instrument Sans\",system-ui,sans-serif;--bds-font-sans:\"Instrument Sans\",system-ui,sans-serif;--bds-font-mono:\"Commit Mono\",ui-monospace,Menlo,monospace;--bds-radius-xs:.25rem;--bds-radius-sm:.5rem;--bds-radius-md:.875rem;--bds-radius-pill:9999px;--bds-container-max:80rem;--bds-gutter:clamp(1rem,3vw,2.5rem);--bds-section-y:clamp(2.75rem,6vw,5.25rem);--bds-motion-snappy:140ms cubic-bezier(.22,1,.36,1);--bds-ib-paper:oklch(.959 .013 86.8);--bds-ib-card:oklch(.923 .021 85.9);--bds-ib-elev:oklch(.885 .029 84.6);--bds-ib-line:oklch(.807 .032 86.5);--bds-ib-ui:oklch(.448 .029 77.1);--bds-ib-ink:oklch(.195 .01 67.2);--bds-ib-ink2:oklch(.27 .016 67);--bds-ib-muted:oklch(.362 .021 70);--bds-ib-rust:oklch(.401 .127 31.6);--bds-ib-rust-t:oklch(.356 .113 31.1);--bds-ib-euc:oklch(.369 .07 164.8);--bds-ib-harbour:oklch(.368 .063 224.6);--bds-ob-void:oklch(.135 .007 269);--bds-ob-card:oklch(.192 .017 268.7);--bds-ob-elev:oklch(.223 .022 269);--bds-ob-line:oklch(.298 .031 266.2);--bds-ob-ui:oklch(.618 .041 268.6);--bds-ob-ink:oklch(.973 .006 264.5);--bds-ob-ink2:oklch(.856 .021 264.5);--bds-ob-muted:oklch(.73 .031 264.4);--bds-crimson:oklch(.514 .198 16.9);--bds-crimson-t:oklch(.775 .136 9.3);--bds-cyan:oklch(.797 .134 211.5);--bds-pacing:oklch(.773 .153 163.2);--bds-focus-ring:0 0 0 2px var(--bds-surface-canvas),0 0 0 4px var(--bds-focus-color)}\n"
-    out.push(":root,[data-bds-theme=\"obsidian\"]{color-scheme:dark;--bds-surface-canvas:var(--bds-ob-void);--bds-surface-card:var(--bds-ob-card);--bds-surface-elevated:var(--bds-ob-elev);--bds-border-subtle:var(--bds-ob-line);--bds-border-ui:var(--bds-ob-ui);--bds-text-primary:var(--bds-ob-ink);--bds-text-secondary:var(--bds-ob-ink2);--bds-text-muted:var(--bds-ob-muted);--bds-accent-primary:var(--bds-crimson);--bds-accent-text:var(--bds-crimson-t);--bds-accent-secondary:var(--bds-cyan);--bds-accent-ok:var(--bds-pacing);--bds-focus-color:var(--bds-cyan)}\n")
-    out.push("[data-bds-theme=\"ironbark\"]{color-scheme:light;--bds-surface-canvas:var(--bds-ib-paper);--bds-surface-card:var(--bds-ib-card);--bds-surface-elevated:var(--bds-ib-elev);--bds-border-subtle:var(--bds-ib-line);--bds-border-ui:var(--bds-ib-ui);--bds-text-primary:var(--bds-ib-ink);--bds-text-secondary:var(--bds-ib-ink2);--bds-text-muted:var(--bds-ib-muted);--bds-accent-primary:var(--bds-ib-rust);--bds-accent-text:var(--bds-ib-rust-t);--bds-accent-secondary:var(--bds-ib-harbour);--bds-accent-ok:var(--bds-ib-euc);--bds-focus-color:var(--bds-ib-harbour)}\n")
-    out.push("*,*::before,*::after{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;overflow-x:clip;background:var(--bds-surface-canvas);color:var(--bds-text-primary);font-family:var(--bds-font-sans);line-height:1.6}img,video,svg{max-width:100%;height:auto}:focus-visible{outline:none;box-shadow:var(--bds-focus-ring)}\n")
-    out.push(".bds-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.bds-skip{position:fixed;top:.75rem;left:.75rem;z-index:90;transform:translateY(-200%);padding:.6rem 1rem;border-radius:var(--bds-radius-sm);background:var(--bds-surface-elevated);color:var(--bds-text-primary);border:2px solid var(--bds-focus-color);font-family:var(--bds-font-mono);font-size:.8125rem;text-decoration:none}.bds-skip:focus-visible{transform:translateY(0);box-shadow:var(--bds-focus-ring)}\n")
-    out.push(".bds-container{width:100%;max-width:var(--bds-container-max);min-width:0;margin-inline:auto;padding-inline:var(--bds-gutter)}.bds-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--bds-border-subtle);background:color-mix(in oklch,var(--bds-surface-canvas) 92%,transparent);backdrop-filter:blur(12px)}.bds-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.75rem;flex-wrap:wrap;padding-block:.35rem}\n")
-    out.push(".bds-brand{display:inline-flex;align-items:center;gap:.5rem;color:var(--bds-text-primary);text-decoration:none;font-family:var(--bds-font-display);font-weight:700;white-space:nowrap}.bds-monogram{width:1.5rem;height:1.5rem;color:var(--bds-accent-text);flex-shrink:0}.bds-nav-list,.bds-switcher{display:flex;align-items:center;gap:.35rem;list-style:none;margin:0;padding:0;flex-wrap:wrap}\n")
-    out.push(".bds-nav-link,.bds-pill{color:var(--bds-text-secondary);text-decoration:none;font-size:.875rem;padding:.3rem .55rem;border-radius:var(--bds-radius-xs);white-space:nowrap;transition:color var(--bds-motion-snappy),background-color var(--bds-motion-snappy)}.bds-pill{font-family:var(--bds-font-mono);font-size:.75rem;border:1px solid var(--bds-border-subtle);border-radius:var(--bds-radius-pill);background:var(--bds-surface-card)}.bds-nav-link:hover,.bds-pill:hover,.bds-pill[aria-current=\"page\"]{color:var(--bds-text-primary);background:var(--bds-surface-elevated);border-color:var(--bds-accent-secondary)}\n")
-    out.push(".bds-theme-btn{padding:.3rem .65rem;border-radius:var(--bds-radius-pill);border:1px solid var(--bds-border-ui);background:var(--bds-surface-card);color:var(--bds-text-primary);font-family:var(--bds-font-mono);font-size:.75rem;cursor:pointer}.bds-eyebrow{margin:0 0 .75rem;font-family:var(--bds-font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--bds-accent-secondary)}\n")
-    out.push(".bds-display{margin:0;font-family:var(--bds-font-display);font-size:clamp(1.875rem,3.8vw,3.1rem);line-height:1.08;letter-spacing:-.03em;max-width:18ch;text-wrap:balance}.bds-subtitle{margin:1rem 0 1.5rem;color:var(--bds-text-secondary);font-size:clamp(1.02rem,1.3vw,1.18rem);max-width:56ch}.bds-cta-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.bds-btn{display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.15rem;border-radius:var(--bds-radius-sm);border:1px solid var(--bds-border-ui);background:var(--bds-surface-elevated);color:var(--bds-text-primary);font-weight:600;font-size:.9375rem;text-decoration:none;cursor:pointer}.bds-btn--primary{background:var(--bds-accent-primary);border-color:var(--bds-accent-primary);color:#FAF7F0}\n")
-    out.push(".bds-quiet-links{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;font-family:var(--bds-font-mono);font-size:.8125rem}.bds-quiet-links a{color:var(--bds-accent-secondary);text-decoration:underline;text-underline-offset:.2rem}.bds-wg-hero{padding-block:var(--bds-section-y) 2.5rem;border-bottom:1px solid var(--bds-border-subtle);background:radial-gradient(ellipse 68% 54% at 78% 18%,color-mix(in oklch,var(--bds-accent-secondary) 16%,transparent),transparent 68%),var(--bds-surface-canvas)}.bds-wg-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.5rem,4vw,3rem);align-items:center}@media(max-width:60rem){.bds-wg-hero-grid{grid-template-columns:minmax(0,1fr)}}\n")
-    out.push(".bds-ledger{padding-block:2rem;border-bottom:1px solid var(--bds-border-subtle)}.bds-ledger-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem;margin:0}@media(max-width:52rem){.bds-ledger-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:30rem){.bds-ledger-row{grid-template-columns:minmax(0,1fr)}}.bds-ledger-item{border-top:1px solid var(--bds-border-ui);padding-top:.85rem}.bds-ledger-val{margin:0;font-family:var(--bds-font-mono);font-size:clamp(1.35rem,2.2vw,1.85rem);font-weight:600;font-variant-numeric:tabular-nums}.bds-ledger-lbl{margin:.25rem 0 0;font-family:var(--bds-font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--bds-accent-secondary)}.bds-ledger-note{margin:.35rem 0 0;font-size:.875rem;color:var(--bds-text-secondary)}\n")
-    out.push(".bds-section{padding-block:var(--bds-section-y);border-bottom:1px solid var(--bds-border-subtle);background:var(--bds-surface-canvas);color:var(--bds-text-primary)}.bds-section h2{margin:0 0 .5rem;font-family:var(--bds-font-display);font-size:clamp(1.5rem,2.8vw,2.25rem);line-height:1.15}.bds-lead{margin:0 0 1.5rem;color:var(--bds-text-secondary);max-width:65ch}\n")
-    out.push(".bds-wg-panel{border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);padding:clamp(1.15rem,2.5vw,1.75rem);display:grid;gap:1rem}.bds-wg-presets,.bds-wg-tokens,.bds-wg-ja4{display:flex;flex-wrap:wrap;gap:.45rem}.bds-wg-preset{padding:.35rem .75rem;border-radius:var(--bds-radius-pill);border:1px solid var(--bds-border-ui);background:var(--bds-surface-elevated);color:var(--bds-text-secondary);font-family:var(--bds-font-mono);font-size:.75rem;cursor:pointer}.bds-wg-preset[aria-pressed=\"true\"]{background:var(--bds-accent-primary);border-color:var(--bds-accent-primary);color:#FAF7F0}\n")
+    let out = bds.sites.trust.bds_base_css()
+    out.push(".bds-wg-panel{border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);padding:clamp(1.15rem,2.5vw,1.75rem);display:grid;gap:1rem}.bds-wg-presets,.bds-wg-tokens,.bds-wg-ja4{display:flex;flex-wrap:wrap;gap:.45rem}\n")
     out.push(".bds-wg-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem}@media(max-width:44rem){.bds-wg-input-row{grid-template-columns:minmax(0,1fr)}}.bds-wg-input{width:100%;min-width:0;padding:.7rem .9rem;border-radius:var(--bds-radius-sm);border:1px solid var(--bds-border-ui);background:var(--bds-surface-canvas);color:var(--bds-text-primary);font-family:var(--bds-font-mono);font-size:.875rem}\n")
     out.push(".bds-wg-readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}@media(max-width:52rem){.bds-wg-readout{grid-template-columns:minmax(0,1fr)}}.bds-wg-box{padding:.875rem;border:1px solid var(--bds-border-subtle);border-radius:var(--bds-radius-sm);background:var(--bds-surface-canvas);display:grid;gap:.5rem;align-content:start}\n")
     out.push(".bds-wg-tok{padding:.2rem .5rem;border-radius:var(--bds-radius-xs);border:1px solid var(--bds-border-ui);background:var(--bds-surface-card);font-family:var(--bds-font-mono);font-size:.75rem;overflow-wrap:anywhere}.bds-wg-tok--field{border-color:var(--bds-accent-secondary);color:var(--bds-accent-secondary)}.bds-wg-tok--op{border-color:var(--bds-accent-text);color:var(--bds-accent-text)}.bds-wg-tok--val{border-color:var(--bds-accent-ok);color:var(--bds-accent-ok)}.bds-wg-ok{color:var(--bds-accent-ok);font-family:var(--bds-font-mono);font-size:.8125rem}.bds-wg-err{color:var(--bds-accent-text);font-family:var(--bds-font-mono);font-size:.8125rem}\n")
     out.push(".bds-flow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:1.25rem}@media(max-width:60rem){.bds-flow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:34rem){.bds-flow-grid{grid-template-columns:minmax(0,1fr)}}.bds-flow-step{padding:1rem;border:1px solid var(--bds-border-subtle);border-top:2px solid var(--bds-accent-secondary);background:var(--bds-surface-card);border-radius:var(--bds-radius-sm)}\n")
-    out.push(".bds-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--bds-border-ui);border-radius:var(--bds-radius-md);background:var(--bds-surface-card);margin-top:1.25rem}.bds-table{width:100%;border-collapse:collapse;min-width:36rem;font-size:.9375rem}.bds-table th,.bds-table td{padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--bds-border-subtle);vertical-align:top}.bds-table thead th{font-family:var(--bds-font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--bds-accent-secondary);background:var(--bds-surface-elevated)}.bds-table tbody tr:last-child th,.bds-table tbody tr:last-child td{border-bottom:0}\n")
-    out.push(".bds-status-pill{display:inline-flex;padding:.15rem .55rem;border-radius:var(--bds-radius-pill);border:1px solid var(--bds-border-ui);font-family:var(--bds-font-mono);font-size:.75rem;white-space:nowrap}.bds-status-pill--ready{color:var(--bds-accent-ok);border-color:var(--bds-accent-ok)}.bds-status-pill--planned{color:var(--bds-accent-text);border-color:var(--bds-accent-text)}.bds-footer{padding-block:2.5rem;background:var(--bds-surface-card);color:var(--bds-text-secondary);font-size:.9rem}.bds-footer-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem}\n")
-    out.push(bds.media.render_media_stage_css())
-    out.push("@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n")
     out
 }
 
 fn wireglass_island_script() -> html.Js {
     let js = "(function(){"
     js.push("var tb=document.getElementById('bds-wg-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
-    js.push("document.querySelectorAll('[data-video-stage]').forEach(function(st){var v=st.querySelector('video');if(!v||st.getAttribute('data-film-status')==='in-production')return;var s=st.querySelector('[data-video-status]');var hy=function(){v.querySelectorAll('source[data-src],track[data-src]').forEach(function(el){if(!el.getAttribute('src'))el.setAttribute('src',el.getAttribute('data-src'));});if(v.preload==='none'){v.preload='metadata';v.load();}};if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){hy();io.disconnect();}});io.observe(st);}st.querySelectorAll('[data-video-action]').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-video-action');hy();if(a==='toggle-play'){if(v.paused){v.play();b.textContent='Pause';if(s)s.textContent='Playing';}else{v.pause();b.textContent='Play';if(s)s.textContent='Paused';}}else if(a==='toggle-mute'){v.muted=!v.muted;b.textContent=v.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(v.muted));}else if(a==='toggle-captions'){var tr=v.textTracks&&v.textTracks[0];if(tr){var on=tr.mode!=='showing';tr.mode=on?'showing':'hidden';b.textContent=on?'Captions on':'Captions off';b.setAttribute('aria-pressed',String(on));}}});});});")
+    js.push(bds.sites.trust.bds_video_stage_js())
     js.push("var inp=document.getElementById('wg-filter-input'),tokEl=document.getElementById('wg-filter-tokens'),stEl=document.getElementById('wg-filter-status'),cntEl=document.getElementById('wg-filter-count'),ja4El=document.getElementById('wg-ja4-decode');")
     js.push("var presets=Array.prototype.slice.call(document.querySelectorAll('[data-wg-preset]'));var ops={'==':1,'!=':1,'>=':1,'<=':1,'>':1,'<':1,'&&':1,'||':1,'contains':1,'matches':1,'in':1};")
     js.push("var esc=function(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');};")
@@ -95,48 +79,10 @@ fn wireglass_island_script() -> html.Js {
     html.Js.raw_trusted(js)
 }
 
-fn render_wireglass_header() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("header", [("class", "bds-header"), ("role", "banner")])
-    b.open("div", [("class", "bds-container bds-nav-bar")])
-    b.open("a", [("class", "bds-brand"), ("href", "/")])
-    b.raw_trusted("<svg class=\"bds-monogram\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"square\" stroke-linejoin=\"miter\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M31 15H17L10 22V49L17 56H47L54 49V34H42\"/><path d=\"M36 9V17L47 22L52 27L46 31H34C27 31 22 36 22 42C22 47.5 26.5 51 31.5 51C36.5 51 40 47.5 40 43C40 39.5 37.5 37 34 37C31.5 37 29.5 38.8 29.5 41\"/></svg>")
-    b.element("span", [], "BorderSquirrel")
-    b.close("a")
-    b.open("nav", [("id", "primary-nav"), ("aria-label", "Primary navigation")])
-    b.open("ul", [("class", "bds-nav-list")])
-    for (label, href) in wireglass_nav_links() {
-        b.open("li", [])
-        b.element("a", [("class", "bds-nav-link"), ("href", href.clone())], label.clone())
-        b.close("li")
-    }
-    b.close("ul")
-    b.close("nav")
-    b.open("nav", [("class", "bds-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
-    for (slug, target) in [
-        ("hub", "https://bordersquirrel.io/"),
-        ("jugular", "https://jugular.bordersquirrel.io/"),
-        ("wireglass", "https://wireglass.bordersquirrel.io/"),
-        ("telltale", "https://telltale.bordersquirrel.io/"),
-        ("cutaway", "https://cutaway.bordersquirrel.io/"),
-    ] {
-        if slug == "wireglass" {
-            b.element("a", [("class", "bds-pill"), ("href", target.clone()), ("aria-current", "page")], slug.clone())
-        } else {
-            b.element("a", [("class", "bds-pill"), ("href", target.clone())], slug.clone())
-        }
-    }
-    b.close("nav")
-    b.element("button", [("id", "bds-wg-theme-toggle"), ("type", "button"), ("class", "bds-theme-btn"), ("aria-pressed", "false")], "Ironbark view")
-    b.close("div")
-    b.close("header")
-    b.finish()
-}
-
 fn render_wireglass_hero() -> html.Html {
     let b = html.Buffer.new()
-    b.open("section", [("class", "bds-wg-hero"), ("data-zone", "hero"), ("aria-labelledby", "wireglass-hero-title")])
-    b.open("div", [("class", "bds-container bds-wg-hero-grid")])
+    b.open("section", [("class", "bds-hero"), ("data-zone", "hero"), ("aria-labelledby", "wireglass-hero-title")])
+    b.open("div", [("class", "bds-container bds-hero-grid")])
     b.open("div", [])
     b.element("p", [("class", "bds-eyebrow")], "Private packet forensics")
     b.element("h1", [("id", "wireglass-hero-title"), ("class", "bds-display")], "Inspect private captures without uploading a byte.")
@@ -176,11 +122,11 @@ fn render_filter_playground() -> html.Html {
     b.element("p", [("class", "bds-lead")], "Draft display filters and inspect JA4 TLS fingerprint structure locally. Tokenising and validation run offline with zero network requests, matching the Wireglass grammar.")
     b.open("div", [("class", "bds-wg-panel")])
     b.open("div", [("class", "bds-wg-presets"), ("role", "group"), ("aria-label", "Filter and JA4 presets")])
-    b.element("button", [("type", "button"), ("class", "bds-wg-preset"), ("aria-pressed", "true"), ("data-wg-preset", "tls.handshake.ja4 == \"t13d1516h2_8daaf6152771_e5627efa2ab1\"")], "JA4 TLS 1.3")
-    b.element("button", [("type", "button"), ("class", "bds-wg-preset"), ("aria-pressed", "false"), ("data-wg-preset", "tls.handshake.type == 1 && tls.handshake.extensions_server_name contains \"bordersquirrel\"")], "TLS ClientHello SNI")
-    b.element("button", [("type", "button"), ("class", "bds-wg-preset"), ("aria-pressed", "false"), ("data-wg-preset", "tcp.flags.syn == 1 && tcp.flags.ack == 0")], "TCP SYN scan")
-    b.element("button", [("type", "button"), ("class", "bds-wg-preset"), ("aria-pressed", "false"), ("data-wg-preset", "http.response.code >= 400 || dns.flags.rcode != 0")], "HTTP/DNS errors")
-    b.element("button", [("type", "button"), ("class", "bds-wg-preset"), ("aria-pressed", "false"), ("data-wg-preset", "tls.handshake.ja4 == \"q13d0311h3_55b375c5d22e_4117e2a0290d\"")], "JA4 QUIC / HTTP3")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("aria-pressed", "true"), ("data-wg-preset", "tls.handshake.ja4 == \"t13d1516h2_8daaf6152771_e5627efa2ab1\"")], "JA4 TLS 1.3")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("aria-pressed", "false"), ("data-wg-preset", "tls.handshake.type == 1 && tls.handshake.extensions_server_name contains \"bordersquirrel\"")], "TLS ClientHello SNI")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("aria-pressed", "false"), ("data-wg-preset", "tcp.flags.syn == 1 && tcp.flags.ack == 0")], "TCP SYN scan")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("aria-pressed", "false"), ("data-wg-preset", "http.response.code >= 400 || dns.flags.rcode != 0")], "HTTP/DNS errors")
+    b.element("button", [("type", "button"), ("class", "bds-chip-btn"), ("aria-pressed", "false"), ("data-wg-preset", "tls.handshake.ja4 == \"q13d0311h3_55b375c5d22e_4117e2a0290d\"")], "JA4 QUIC / HTTP3")
     b.close("div")
     b.element("label", [("for", "wg-filter-input"), ("style", "font-family:var(--bds-font-mono);font-size:.75rem;color:var(--bds-text-secondary);")], "Wireshark display filter or JA4 expression")
     b.open("div", [("class", "bds-wg-input-row")])
@@ -244,72 +190,24 @@ fn render_wireglass_docs() -> html.Html {
 }
 
 fn render_wireglass_trust() -> html.Html {
+    let receipts: Vec<bds.sites.trust.TrustReceipt> = []
+    for r in wireglass_trust_receipts() {
+        receipts.push(bds.sites.trust.TrustReceipt { area: r.area.clone(), value: r.value.clone(), scope: r.scope.clone() })
+    }
+    let rows: Vec<bds.sites.trust.TrustStatusRow> = []
+    for row in wireglass_status_rows() {
+        rows.push(bds.sites.trust.TrustStatusRow { capability: row.capability.clone(), status: row.status.clone(), scope: row.scope.clone() })
+    }
     let b = html.Buffer.new()
     b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", "wg-trust-heading")])
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "Ironbark trust dossier")
     b.element("h2", [("id", "wg-trust-heading")], "Verified security, header, and MIT licence receipts.")
     b.element("p", [("class", "bds-lead")], "Auditable browser boundaries, zero-egress guarantees, and current launch readiness for Wireglass.")
-    b.open("div", [("class", "bds-table-wrap")])
-    b.open("table", [("class", "bds-table"), ("aria-label", "Wireglass verified trust receipts")])
-    b.raw_trusted("<thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Receipt</th><th scope=\"col\">Scope and caveat</th></tr></thead>")
-    b.open("tbody", [])
-    for r in wireglass_trust_receipts() {
-        b.open("tr", [])
-        b.element("th", [("scope", "row")], r.area.clone())
-        b.element("td", [], r.value.clone())
-        b.element("td", [], r.scope.clone())
-        b.close("tr")
-    }
-    b.close("tbody")
-    b.close("table")
-    b.close("div")
-    b.open("div", [("class", "bds-table-wrap")])
-    b.open("table", [("class", "bds-table"), ("aria-label", "Wireglass launch readiness and planned items")])
-    b.raw_trusted("<thead><tr><th scope=\"col\">Capability</th><th scope=\"col\">Status</th><th scope=\"col\">Scope</th></tr></thead>")
-    b.open("tbody", [])
-    for row in wireglass_status_rows() {
-        let cls = if row.status == "Planned" { "bds-status-pill bds-status-pill--planned" } else { "bds-status-pill bds-status-pill--ready" }
-        b.open("tr", [])
-        b.element("th", [("scope", "row")], row.capability.clone())
-        b.open("td", [])
-        b.element("span", [("class", cls)], row.status.clone())
-        b.close("td")
-        b.element("td", [], row.scope.clone())
-        b.close("tr")
-    }
-    b.close("tbody")
-    b.close("table")
-    b.close("div")
+    b.html(bds.sites.trust.render_trust_tables("Wireglass verified trust receipts", receipts, "Wireglass launch readiness and planned items", rows))
     b.element("p", [("class", "bds-lead"), ("style", "margin:1.25rem 0 0;font-size:.9rem;")], "Honest caveats: HTTP headers cannot defend against a compromised endpoint or malicious browser extensions holding broad host permissions. Local model triage relies on a user-managed Ollama daemon.")
     b.close("div")
     b.close("section")
-    b.finish()
-}
-
-fn render_wireglass_footer() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("footer", [("id", "site-footer"), ("class", "bds-footer"), ("role", "contentinfo")])
-    b.open("div", [("class", "bds-container bds-footer-grid")])
-    b.open("div", [])
-    b.element("strong", [], "Wireglass by BorderSquirrel")
-    b.element("p", [("style", "margin:.35rem 0 0;max-width:44ch;")], "MIT open-source private packet analyser engineered in Australia with Ironbark and Obsidian BDS.")
-    b.close("div")
-    b.open("nav", [("aria-label", "Wireglass footer links")])
-    b.open("ul", [("class", "bds-nav-list")])
-    b.open("li", [])
-    b.element("a", [("class", "bds-nav-link"), ("href", wireglass_repo_url())], "MIT Source")
-    b.close("li")
-    b.open("li", [])
-    b.element("a", [("class", "bds-nav-link"), ("href", "https://cutaway.bordersquirrel.io/#film-wireglass")], "Launch film")
-    b.close("li")
-    b.open("li", [])
-    b.element("a", [("class", "bds-nav-link"), ("href", "https://bordersquirrel.io/")], "Hub")
-    b.close("li")
-    b.close("ul")
-    b.close("nav")
-    b.close("div")
-    b.close("footer")
     b.finish()
 }
 
@@ -349,16 +247,25 @@ pub fn render_wireglass_page() -> html.Html {
         og_description: "MIT open-source browser packet analyser with local PCAP inspection, JA4 decoding, SSLKEYLOGFILE decryption, and loopback Ollama triage.",
         twitter_title: "Wireglass: Private Packet Analyser",
         twitter_description: "Inspect private captures locally with JA4 decoding, SSLKEYLOGFILE decryption, and loopback Ollama.",
-        json_ld: "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Wireglass\",\"applicationCategory\":\"SecurityApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/wireglass\",\"url\":\"https://wireglass.bordersquirrel.io/\",\"description\":\"MIT open-source browser packet analyser with zero-egress capture parsing, JA4 TLS fingerprinting, Wireshark display filters, and loopback Ollama triage.\"}",
+        json_ld: bds.sites.trust.add_json_ld_license(
+            bds.sites.trust.build_software_app_json_ld(bds.sites.trust.JsonLdApp {
+                app_name: "Wireglass",
+                app_category: "SecurityApplication",
+                repo_url: wireglass_repo_url(),
+                url: wireglass_url(),
+                app_description: "MIT open-source browser packet analyser with zero-egress capture parsing, JA4 TLS fingerprinting, Wireshark display filters, and loopback Ollama triage.",
+            }),
+            "https://opensource.org/license/mit",
+        ),
     }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")
-    b.html(render_wireglass_header())
+    b.html(bds.sites.trust.render_bds_header("wireglass", wireglass_nav_links(), "BorderSquirrel", "bds-wg-theme-toggle"))
     b.open("main", [("id", "main-content"), ("tabindex", "-1")])
     b.html(render_wireglass_body())
     b.close("main")
-    b.html(render_wireglass_footer())
+    b.html(bds.sites.trust.render_bds_footer("Wireglass by BorderSquirrel", "MIT open-source private packet analyser engineered in Australia with Ironbark and Obsidian BDS.", [("MIT Source", wireglass_repo_url()), ("Launch film", "https://cutaway.bordersquirrel.io/#film-wireglass"), ("Hub", "https://bordersquirrel.io/")]))
     b.script(wireglass_island_script())
     b.close("body")
     b.close("html")

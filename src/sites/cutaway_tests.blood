@@ -75,3 +75,13 @@ test "cutaway omits legacy branding and helper counts match expectations" {
     assert(cutaway_trust_receipts().len() == 7u64)
     assert(cutaway_status_rows().len() == 6u64)
 }
+
+test "cutaway reuses shared BDS shell, switcher, video island, and MIT JSON-LD helper" {
+    let html = render_cutaway_page().into_str()
+    assert(html.contains("https://sightline.bordersquirrel.io/"))
+    assert(html.contains("https://bloodpool.bordersquirrel.io/"))
+    assert(html.contains("\"operatingSystem\":\"macOS, Linux\""))
+    assert(html.contains("\"license\":\"https://opensource.org/license/mit\""))
+    assert(html.contains("toggle-captions"))
+    assert(html.contains("ev.key==='k'"))
+}

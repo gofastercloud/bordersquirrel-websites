@@ -139,12 +139,7 @@ pub fn render_bds_ledger(aria_label: str, items: Vec<(str, str, str)>) -> html.H
 }
 
 /// Renders verified receipts and launch-readiness status tables.
-pub fn render_trust_tables(
-    receipts_label: str,
-    receipts: Vec<TrustReceipt>,
-    status_label: str,
-    rows: Vec<TrustStatusRow>,
-) -> html.Html {
+pub fn render_trust_tables(receipts_label: str, receipts: Vec<TrustReceipt>, status_label: str, rows: Vec<TrustStatusRow>) -> html.Html {
     let b = html.Buffer.new()
     b.open("div", [("class", "bds-table-wrap")])
     b.open("table", [("class", "bds-table"), ("aria-label", receipts_label.clone())])
@@ -222,6 +217,12 @@ pub fn build_software_app_json_ld(app: JsonLdApp) -> str {
     out
 }
 
+/// Inserts a script-safe `"license"` URL property into a `SoftwareApplication` JSON-LD payload.
+pub fn add_json_ld_license(json_ld: str, license_url: str) -> str {
+    if license_url.is_empty() { return json_ld.clone() }
+    json_ld.replace("{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",", "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"license\":${encode_json_ld_string(license_url)},")
+}
+
 /// Shared Open Graph, Twitter Card, analytics opt-out, and optional JSON-LD metadata.
 pub struct SeoHead {
     pub url: str
@@ -255,13 +256,7 @@ pub fn render_bds_seo_head(meta: SeoHead) -> html.Html {
 }
 
 /// Renders a shared Ironbark trust dossier section with receipts and readiness tables.
-pub fn render_bds_trust_section(
-    slug: str,
-    heading_id: str,
-    heading_text: str,
-    receipts_label: str,
-    status_label: str,
-) -> html.Html {
+pub fn render_bds_trust_section(slug: str, heading_id: str, heading_text: str, receipts_label: str, status_label: str) -> html.Html {
     let b = html.Buffer.new()
     b.open("section", [("id", "trust"), ("class", "bds-section"), ("data-bds-theme", "ironbark"), ("aria-labelledby", heading_id.clone())])
     b.open("div", [("class", "bds-container")])
@@ -331,7 +326,7 @@ pub fn trust_receipts_for(slug: str) -> Vec<TrustReceipt> {
             TrustReceipt { area: "Ironbark contrast", value: ">= 7.0:1", scope: "Warm editorial paper palette audited for WCAG 2.2 AAA body readability." },
             TrustReceipt { area: "Payload budget", value: "< 100 KiB", scope: "Combined initial HTML and CSS enforced automatically on every build." },
             TrustReceipt { area: "External packages", value: "0 packages", scope: "Static delivery with zero node_modules tree or client SPA runtime." },
-            TrustReceipt { area: "Licence clarity", value: "Explicit split", scope: "Jugular by Bordersquirrel is proprietary private beta; Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and BDS are MIT open source." },
+            TrustReceipt { area: "Licence clarity", value: "Explicit split", scope: "Jugular by Bordersquirrel is proprietary private beta; Telltale, Wireglass, Cutaway, Sightline, Bloodpool, HistoryBuff, and BDS are MIT open source." },
             TrustReceipt { area: "Site policy", value: "script-src 'self'", scope: "External hashed bundles, same-origin COOP/CORP, and connect-src 'self'." },
             TrustReceipt { area: "Analytics beacon", value: "Blocked by CSP", scope: "Blocks Cloudflare Insights beacon; disable Web Analytics in the Cloudflare dashboard." },
         ],
@@ -396,7 +391,7 @@ fn trust_meta(slug: str) -> (str, str, str, str, str) {
         "cutaway" => ("cutaway.bordersquirrel.io", "BorderSquirrel", "Cutaway trust dossier | BorderSquirrel", "Captioned delivery receipts, cross-origin media headers, MIT licence, and launch readiness for Cutaway.", "MIT open source at github.com/gofastercloud/cutaway."),
         "sightline" => ("sightline.bordersquirrel.io", "BorderSquirrel", "Sightline trust dossier | BorderSquirrel", "Polyglot AST symbol-graph, ChangeContract neutrality receipts, MIT licence, and launch readiness for Sightline.", "MIT open source at github.com/gofastercloud/sightline."),
         "bloodpool" => ("bloodpool.bordersquirrel.io", "BorderSquirrel", "Bloodpool trust dossier | BorderSquirrel", "Layer-1 guard posture, multi-provider routing receipts, optional Telltale telemetry, MIT licence, and launch readiness for Bloodpool.", "MIT open source at github.com/gofastercloud/bloodpool."),
-        _ => ("bordersquirrel.io", "BorderSquirrel", "BorderSquirrel trust dossier", "Contrast receipts, security headers, explicit licence matrix, and launch readiness across BorderSquirrel.", "Jugular by Bordersquirrel is proprietary private beta; Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and BDS are MIT open source."),
+        _ => ("bordersquirrel.io", "BorderSquirrel", "BorderSquirrel trust dossier", "Contrast receipts, security headers, explicit licence matrix, and launch readiness across BorderSquirrel.", "Jugular by Bordersquirrel is proprietary private beta; Telltale, Wireglass, Cutaway, Sightline, Bloodpool, HistoryBuff, and BDS are MIT open source."),
     }
 }
 
