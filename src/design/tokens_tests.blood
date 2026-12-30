@@ -79,8 +79,24 @@ test "stylesheet includes oklch tokens, mobile overflow fixes, specular surfaces
     assert(css.contains(".bds-acorn-action"))
     assert(!css.contains("--bsq-"))
     assert(!css.contains(".bsq-"))
+    assert(!css.contains("0.0.26"))
+    assert(css.contains("--bds-surface-card: oklch(0.192 0.017 268.7);"))
+    assert(!css.contains("--bds-surface-card: var(--bds-surface-card);"))
+    assert(!css.contains("--bds-surface-elevated: var(--bds-surface-elevated);"))
+    assert(!css.contains("--bds-border-subtle: var(--bds-border-subtle);"))
+    assert(!css.contains("--bds-border-ui: var(--bds-border-ui);"))
+    assert(!css.contains("--bds-text-primary: var(--bds-text-primary);"))
+    assert(!css.contains("--bds-text-secondary: var(--bds-text-secondary);"))
+    assert(!css.contains("--bds-text-muted: var(--bds-text-muted);"))
     assert(css.contains("@media (prefers-reduced-motion: reduce)"))
     assert(css.contains("transition-duration: 0.01ms !important;"))
+    let stage_css = bds.media.render_media_stage_css()
+    assert(stage_css.contains("var(--bds-border-ui)"))
+    assert(stage_css.contains("var(--bds-surface-canvas)"))
+    assert(stage_css.contains("var(--bds-text-primary)"))
+    assert(stage_css.contains("var(--bds-accent-secondary)"))
+    assert(!stage_css.contains("--bds-ob-"))
+    assert(!stage_css.contains("var(--bds-cyan)"))
 }
 
 test "portable theme exports encode valid json and BloodHeroUI v0.2.0 ThemeDocument" {
@@ -105,6 +121,9 @@ test "portable theme exports encode valid json and BloodHeroUI v0.2.0 ThemeDocum
     let pd = std.json.decode<ThemeBundleJson>(p)?
     assert(pd.id == "telltale-webui-noir")
     assert(pd.accent_secondary == "#34D399")
+    let th = export_blood_hero_theme(.TelltaleWebUi)
+    assert(th.contains("link: .Some(hero.core.oklch(0.773, 0.153, 163.2)),"))
+    assert(th.contains("success: .Some(hero.core.oklch(0.773, 0.153, 163.2)),"))
 
     let s = portable_theme(.StaticSite)
     assert(s.reduced_motion_required)

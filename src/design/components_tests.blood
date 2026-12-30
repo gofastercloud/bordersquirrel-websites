@@ -160,6 +160,10 @@ test "lazy video hero stage renders data-zone hero, poster, mp4, webm, track cap
     let js = render_island_script().into_str()
     assert(js.contains("tag==='BUTTON'"))
     assert(js.contains("navBtn.closest('.bds-header')"))
+    assert(js.contains("source[data-src],track[data-src]"))
+    assert(js.contains(".catch(function(){var live="))
+    assert(js.contains("kp&&kp.catch"))
+    assert(js.contains("bp&&bp.catch"))
 }
 
 test "terminal and copy-prompt cards escape html via pkg/html and include aria-live feedback" {
@@ -231,6 +235,7 @@ test "components css enforces BUG-01 cascade order, bds tokens, container querie
     assert(css.contains("--bds-surface-void:"))
     assert(!css.contains("--bsq-"))
     assert(!css.contains(".bsq-"))
+    assert(!css.contains("0.0.26"))
     assert(css.contains("[popover].bds-popover"))
     assert(css.contains("@container bds-bento"))
     assert(css.contains("@container bds-layout"))

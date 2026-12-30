@@ -18,6 +18,16 @@ fn bds_var_ref(name: str) -> str {
     "var(${bds_var(name)})"
 }
 
+fn token_oklch(tokens: Vec<ColorToken>, name: str) -> Oklch {
+    for t in tokens {
+        if t.name == name {
+            return t.oklch
+        }
+    }
+    assert(false)
+    Oklch { l: 0.0, c: 0.0, h: 0.0 }
+}
+
 fn push_bds_semantic_aliases(polarity: ThemePolarity) -> str {
     match polarity {
         .Ironbark => {
@@ -37,15 +47,16 @@ fn push_bds_semantic_aliases(polarity: ThemePolarity) -> str {
             out
         }
         .Obsidian => {
+            let obs = obsidian_palette()
             let out = "  color-scheme: dark;\n"
             out.push("  ${bds_var("surface-canvas")}: ${bds_var_ref("surface-void")};\n")
-            out.push("  ${bds_var("surface-card")}: ${bds_var_ref("surface-card")};\n")
-            out.push("  ${bds_var("surface-elevated")}: ${bds_var_ref("surface-elevated")};\n")
-            out.push("  ${bds_var("border-subtle")}: ${bds_var_ref("border-subtle")};\n")
-            out.push("  ${bds_var("border-ui")}: ${bds_var_ref("border-ui")};\n")
-            out.push("  ${bds_var("text-primary")}: ${bds_var_ref("text-primary")};\n")
-            out.push("  ${bds_var("text-secondary")}: ${bds_var_ref("text-secondary")};\n")
-            out.push("  ${bds_var("text-muted")}: ${bds_var_ref("text-muted")};\n")
+            out.push("  ${bds_var("surface-card")}: ${format_oklch(token_oklch(obs, "obsidian-surface"))};\n")
+            out.push("  ${bds_var("surface-elevated")}: ${format_oklch(token_oklch(obs, "obsidian-elevated"))};\n")
+            out.push("  ${bds_var("border-subtle")}: ${format_oklch(token_oklch(obs, "border-subtle"))};\n")
+            out.push("  ${bds_var("border-ui")}: ${format_oklch(token_oklch(obs, "border-ui"))};\n")
+            out.push("  ${bds_var("text-primary")}: ${format_oklch(token_oklch(obs, "text-primary"))};\n")
+            out.push("  ${bds_var("text-secondary")}: ${format_oklch(token_oklch(obs, "text-secondary"))};\n")
+            out.push("  ${bds_var("text-muted")}: ${format_oklch(token_oklch(obs, "text-muted"))};\n")
             out.push("  ${bds_var("accent-primary")}: ${bds_var_ref("crimson-action")};\n")
             out.push("  ${bds_var("accent-text")}: ${bds_var_ref("crimson-text")};\n")
             out.push("  ${bds_var("accent-secondary")}: ${bds_var_ref("cyan-core")};\n")
@@ -267,9 +278,10 @@ pub fn render_reduced_motion_css() -> str {
     out
 }
 
-/// Renders the complete canonical BorderSquirrel Design System stylesheet.
+/// Renders the base BorderSquirrel Design System stylesheet (tokens, base, motifs, polish, reduced-motion).
+/// Excludes the component kit; use `render_full_stylesheet()` to include component styles.
 pub fn render_stylesheet() -> str {
-    let out = "/* BorderSquirrel Design System — Canonical Pure-Blood 0.0.26 Stylesheet */\n"
+    let out = "/* BorderSquirrel Design System — Canonical Pure-Blood 0.0.28 Base Stylesheet */\n"
     out.push(render_css_variables())
     out.push(render_base_css())
     out.push(render_motif_css())
@@ -337,9 +349,16 @@ pub fn export_blood_hero_theme(target: ThemeTarget) -> str {
     let obs = obsidian_palette()
     let acc = accent_palette()
     let tel = telemetry_palette()
+    let fg_primary = format_hero_oklch(token_oklch(obs, "text-primary"))
+    let fg_muted = format_hero_oklch(token_oklch(obs, "text-muted"))
+    let bg_base = format_hero_oklch(token_oklch(obs, "obsidian-base"))
+    let bg_elevated = format_hero_oklch(token_oklch(obs, "obsidian-elevated"))
+    let border_ui = format_hero_oklch(token_oklch(obs, "border-ui"))
+    let cyan_core = format_hero_oklch(token_oklch(acc, "cyan-core"))
+    let pacing = format_hero_oklch(token_oklch(tel, "telemetry-pacing"))
     let link_oklch = match target {
-        .TelltaleWebUi => format_hero_oklch(tel[3].oklch),
-        _ => format_hero_oklch(acc[5].oklch),
+        .TelltaleWebUi => pacing.clone(),
+        _ => cyan_core.clone(),
     }
     let out = "// BloodHeroUI v0.2.0 ThemeDocument — ${t.id} (${t.display_name})\n"
     out.push("// Reduced motion: enforce via Surface.open(..., reduced_motion: true)\n")
@@ -349,32 +368,32 @@ pub fn export_blood_hero_theme(target: ThemeTarget) -> str {
     out.push("  vibrant: false,\n")
     out.push("  cursor_policy: .Auto,\n")
     out.push("  scroll_behavior: .Smooth,\n")
-    out.push("  background: .Some(${format_hero_oklch(obs[0].oklch)}),\n")
-    out.push("  foreground: .Some(${format_hero_oklch(obs[8].oklch)}),\n")
-    out.push("  muted: .Some(${format_hero_oklch(obs[10].oklch)}),\n")
-    out.push("  surface: .Some(${format_hero_oklch(obs[2].oklch)}),\n")
-    out.push("  surface_foreground: .Some(${format_hero_oklch(obs[8].oklch)}),\n")
-    out.push("  surface_secondary: .Some(${format_hero_oklch(obs[1].oklch)}),\n")
-    out.push("  surface_tertiary: .Some(${format_hero_oklch(obs[3].oklch)}),\n")
-    out.push("  overlay: .Some(${format_hero_oklch(obs[4].oklch)}),\n")
-    out.push("  overlay_foreground: .Some(${format_hero_oklch(obs[8].oklch)}),\n")
-    out.push("  overlay_hairline: .Some(hero.core.with_alpha(${format_hero_oklch(obs[8].oklch)}, 0.08)),\n")
-    out.push("  default: .Some(${format_hero_oklch(obs[3].oklch)}),\n")
-    out.push("  default_foreground: .Some(${format_hero_oklch(obs[8].oklch)}),\n")
-    out.push("  accent: .Some(${format_hero_oklch(acc[1].oklch)}),\n")
-    out.push("  accent_foreground: .Some(${format_hero_oklch(obs[8].oklch)}),\n")
-    out.push("  accent_hover: .Some(${format_hero_oklch(acc[0].oklch)}),\n")
-    out.push("  success: .Some(${format_hero_oklch(tel[3].oklch)}),\n")
-    out.push("  warning: .Some(${format_hero_oklch(tel[4].oklch)}),\n")
-    out.push("  danger: .Some(${format_hero_oklch(tel[5].oklch)}),\n")
-    out.push("  field: .Some(${format_hero_oklch(obs[1].oklch)}),\n")
-    out.push("  field_foreground: .Some(${format_hero_oklch(obs[8].oklch)}),\n")
-    out.push("  field_placeholder: .Some(${format_hero_oklch(obs[10].oklch)}),\n")
-    out.push("  field_border: .Some(${format_hero_oklch(obs[6].oklch)}),\n")
+    out.push("  background: .Some(${format_hero_oklch(token_oklch(obs, "obsidian-void"))}),\n")
+    out.push("  foreground: .Some(${fg_primary}),\n")
+    out.push("  muted: .Some(${fg_muted}),\n")
+    out.push("  surface: .Some(${format_hero_oklch(token_oklch(obs, "obsidian-surface"))}),\n")
+    out.push("  surface_foreground: .Some(${fg_primary}),\n")
+    out.push("  surface_secondary: .Some(${bg_base}),\n")
+    out.push("  surface_tertiary: .Some(${bg_elevated}),\n")
+    out.push("  overlay: .Some(${format_hero_oklch(token_oklch(obs, "obsidian-overlay"))}),\n")
+    out.push("  overlay_foreground: .Some(${fg_primary}),\n")
+    out.push("  overlay_hairline: .Some(hero.core.with_alpha(${fg_primary}, 0.08)),\n")
+    out.push("  default: .Some(${bg_elevated}),\n")
+    out.push("  default_foreground: .Some(${fg_primary}),\n")
+    out.push("  accent: .Some(${format_hero_oklch(token_oklch(acc, "crimson-action"))}),\n")
+    out.push("  accent_foreground: .Some(${fg_primary}),\n")
+    out.push("  accent_hover: .Some(${format_hero_oklch(token_oklch(acc, "crimson-core"))}),\n")
+    out.push("  success: .Some(${pacing}),\n")
+    out.push("  warning: .Some(${format_hero_oklch(token_oklch(tel, "telemetry-arrhythmia"))}),\n")
+    out.push("  danger: .Some(${format_hero_oklch(token_oklch(tel, "telemetry-flatline"))}),\n")
+    out.push("  field: .Some(${bg_base}),\n")
+    out.push("  field_foreground: .Some(${fg_primary}),\n")
+    out.push("  field_placeholder: .Some(${fg_muted}),\n")
+    out.push("  field_border: .Some(${border_ui}),\n")
     out.push("  field_border_width: .Some(1.0),\n")
-    out.push("  border: .Some(${format_hero_oklch(obs[6].oklch)}),\n")
-    out.push("  separator: .Some(${format_hero_oklch(obs[5].oklch)}),\n")
-    out.push("  focus: .Some(${format_hero_oklch(acc[5].oklch)}),\n")
+    out.push("  border: .Some(${border_ui}),\n")
+    out.push("  separator: .Some(${format_hero_oklch(token_oklch(obs, "border-subtle"))}),\n")
+    out.push("  focus: .Some(${cyan_core}),\n")
     out.push("  link: .Some(${link_oklch}),\n")
     out.push("  spacing: .Some(4.0),\n")
     out.push("  radius: .Some(8.0),\n")
