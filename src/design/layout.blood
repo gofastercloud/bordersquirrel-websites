@@ -1,4 +1,4 @@
-/// BorderSquirrel Design System AAA accessibility shell & page layout in pure Blood 0.0.26.
+/// BorderSquirrel Design System AAA accessibility shell & page layout in pure Blood 0.0.28.
 ///
 /// Built on `pkg/html` with skip-links, semantic landmarks, responsive navbar with the
 /// Border-Spiral geometric monogram, live ecosystem switcher across `*.bordersquirrel.io`,
@@ -45,19 +45,6 @@ pub struct LayoutSpec {
     pub copyright_line: str
 }
 
-/// Returns the canonical live ecosystem switcher links across `*.bordersquirrel.io`.
-///
-/// Pill sequence: `hub · jugular · wireglass · telltale · cutaway`.
-pub fn default_ecosystem_links() -> Vec<EcosystemLink> {
-    [
-        EcosystemLink { site: .Hub, label: "hub", href: "https://bordersquirrel.io/", status_label: "Online", is_crimson: false },
-        EcosystemLink { site: .Jugular, label: "jugular", href: "https://jugular.bordersquirrel.io/", status_label: "Online", is_crimson: true },
-        EcosystemLink { site: .Wireglass, label: "wireglass", href: "https://wireglass.bordersquirrel.io/", status_label: "Online", is_crimson: false },
-        EcosystemLink { site: .Telltale, label: "telltale", href: "https://telltale.bordersquirrel.io/", status_label: "Online", is_crimson: false },
-        EcosystemLink { site: .Cutaway, label: "cutaway", href: "https://cutaway.bordersquirrel.io/", status_label: "Live films", is_crimson: true },
-    ]
-}
-
 /// Builds a default Obsidian Noir layout specification with Australian English copy.
 pub fn default_layout_spec(
     title: str,
@@ -74,25 +61,20 @@ pub fn default_layout_spec(
         brand_href: "/",
         active_site: active_site,
         nav_links: nav_links.clone(),
-        ecosystem_links: default_ecosystem_links(),
-        footer_tagline: "Engineered in Australia with Blood 0.0.26, high-contrast dark surfaces, and small progressive scripts.",
+        ecosystem_links: [
+            EcosystemLink { site: .Hub, label: "hub", href: "https://bordersquirrel.io/", status_label: "Online", is_crimson: false },
+            EcosystemLink { site: .Jugular, label: "jugular", href: "https://jugular.bordersquirrel.io/", status_label: "Online", is_crimson: true },
+            EcosystemLink { site: .Wireglass, label: "wireglass", href: "https://wireglass.bordersquirrel.io/", status_label: "Online", is_crimson: false },
+            EcosystemLink { site: .Telltale, label: "telltale", href: "https://telltale.bordersquirrel.io/", status_label: "Online", is_crimson: false },
+            EcosystemLink { site: .Cutaway, label: "cutaway", href: "https://cutaway.bordersquirrel.io/", status_label: "Live films", is_crimson: true },
+        ],
+        footer_tagline: "Engineered in Australia with Blood 0.0.28, high-contrast dark surfaces, and small progressive scripts.",
         copyright_line: "© 2026 BorderSquirrel. All colours verified against WCAG AAA contrast.",
     }
 }
 
-/// Renders keyboard-accessible skip-links revealed on `:focus-visible`.
-pub fn render_skip_links() -> html.Html {
-    let b = html.Buffer.new()
-    b.open("div", [("class", "bds-skip-links")])
-    b.element("a", [("class", "bds-skip-link"), ("href", "#main-content")], "Skip to main content")
-    b.element("a", [("class", "bds-skip-link"), ("href", "#primary-nav")], "Skip to navigation")
-    b.element("a", [("class", "bds-skip-link"), ("href", "#site-footer")], "Skip to footer")
-    b.close("div")
-    b.finish()
-}
-
 /// Renders the brand lockup, emitting the "Jugular by Bordersquirrel" pairing on Jugular.
-pub fn render_brand_pairing(active: EcosystemSite, brand_name: str) -> html.Html {
+fn render_brand_pairing(active: EcosystemSite, brand_name: str) -> html.Html {
     let b = html.Buffer.new()
     if active == .Jugular {
         b.open("span", [("class", "bds-brand-pairing")])
@@ -106,7 +88,7 @@ pub fn render_brand_pairing(active: EcosystemSite, brand_name: str) -> html.Html
 }
 
 /// Renders the ecosystem switcher pills connecting all `*.bordersquirrel.io` properties.
-pub fn render_ecosystem_switcher(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
+fn render_ecosystem_switcher(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
     let b = html.Buffer.new()
     b.open("nav", [("class", "bds-switcher"), ("aria-label", "BorderSquirrel ecosystem switcher")])
     let i: u64 = 0u64
@@ -131,7 +113,7 @@ pub fn render_ecosystem_switcher(active: EcosystemSite, links: Vec<EcosystemLink
 }
 
 /// Renders the zero-JS native `popover="auto"` ecosystem switcher drawer panel.
-pub fn render_ecosystem_popover(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
+fn render_ecosystem_popover(active: EcosystemSite, links: Vec<EcosystemLink>) -> html.Html {
     let b = html.Buffer.new()
     b.open("div", [("id", "bds-ecosystem-popover"), ("class", "bds-popover"), ("popover", "auto"), ("role", "region"), ("aria-label", "BorderSquirrel ecosystem menu")])
     let heading = if active == .Jugular { "Jugular by Bordersquirrel" } else { "BorderSquirrel ecosystem" }
@@ -160,7 +142,7 @@ pub fn render_navbar(spec: LayoutSpec) -> html.Html {
     b.open("header", [("class", "bds-header"), ("role", "banner"), ("data-open", "false")])
     b.open("div", [("class", "bds-container bds-nav-inner")])
     b.open("a", [("class", "bds-brand"), ("href", spec.brand_href.clone())])
-    b.raw_trusted(render_bds_monogram_svg("bds-monogram", spec.brand_name.clone()))
+    b.raw_trusted(render_bds_monogram_svg("bds-monogram", spec.brand_name))
     b.html(render_brand_pairing(spec.active_site, spec.brand_name))
     b.close("a")
     b.element("button", [("type", "button"), ("class", "bds-nav-toggle"), ("data-nav-toggle", "true"), ("aria-expanded", "false"), ("aria-controls", "primary-nav-list"), ("aria-label", "Toggle navigation menu")], "☰")
@@ -169,15 +151,15 @@ pub fn render_navbar(spec: LayoutSpec) -> html.Html {
     for item in spec.nav_links {
         b.open("li", [])
         if item.is_current {
-            b.element("a", [("class", "bds-nav-link"), ("href", item.href.clone()), ("aria-current", "page")], item.label.clone())
+            b.element("a", [("class", "bds-nav-link"), ("href", item.href.clone()), ("aria-current", "page")], item.label)
         } else {
-            b.element("a", [("class", "bds-nav-link"), ("href", item.href.clone())], item.label.clone())
+            b.element("a", [("class", "bds-nav-link"), ("href", item.href.clone())], item.label)
         }
         b.close("li")
     }
     b.close("ul")
     b.close("nav")
-    b.html(render_ecosystem_switcher(spec.active_site, spec.ecosystem_links.clone()))
+    b.html(render_ecosystem_switcher(spec.active_site, spec.ecosystem_links))
     b.element("button", [("type", "button"), ("class", "bds-popover-trigger"), ("popovertarget", "bds-ecosystem-popover"), ("aria-label", "Open ecosystem menu")], "Sites")
     b.close("div")
     b.html(render_ecosystem_popover(spec.active_site, spec.ecosystem_links))
@@ -193,7 +175,7 @@ pub fn render_footer(spec: LayoutSpec) -> html.Html {
     b.open("div", [("class", "bds-container bds-footer-inner")])
     b.open("div", [])
     b.open("div", [("class", "bds-brand")])
-    b.raw_trusted(render_bds_monogram_svg("bds-monogram", spec.brand_name.clone()))
+    b.raw_trusted(render_bds_monogram_svg("bds-monogram", spec.brand_name))
     b.html(render_brand_pairing(spec.active_site, spec.brand_name))
     b.close("div")
     b.raw_trusted(render_tail_divider_svg())
@@ -205,7 +187,7 @@ pub fn render_footer(spec: LayoutSpec) -> html.Html {
     b.open("ul", [("class", "bds-footer-list")])
     for link in spec.ecosystem_links {
         b.open("li", [])
-        b.element("a", [("class", "bds-nav-link"), ("href", link.href.clone())], link.label.clone())
+        b.element("a", [("class", "bds-nav-link"), ("href", link.href.clone())], link.label)
         b.close("li")
     }
     b.close("ul")
@@ -235,7 +217,11 @@ pub fn render_page_shell(spec: LayoutSpec, body: html.Html) -> html.Html {
     b.close("head")
     b.open("body", [("class", "bds-watermark-obsidian"), ("data-bds-theme", "obsidian")])
     b.element("div", [("class", "bds-scroll-progress"), ("aria-hidden", "true")], "")
-    b.html(render_skip_links())
+    b.open("div", [("class", "bds-skip-links")])
+    b.element("a", [("class", "bds-skip-link"), ("href", "#main-content")], "Skip to main content")
+    b.element("a", [("class", "bds-skip-link"), ("href", "#primary-nav")], "Skip to navigation")
+    b.element("a", [("class", "bds-skip-link"), ("href", "#site-footer")], "Skip to footer")
+    b.close("div")
     b.html(render_navbar(spec))
     b.open("main", [("id", "main-content"), ("tabindex", "-1")])
     b.html(body)
