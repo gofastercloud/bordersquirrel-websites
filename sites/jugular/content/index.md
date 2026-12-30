@@ -6,6 +6,7 @@ status = "published"
 author = "Dave Barton"
 locale = "en-AU"
 template = "home"
+eyebrow = "Autonomous software factory"
 og_image = "https://jugular.bordersquirrel.io/hero/jugular_poster.jpg"
 canonical_url = "https://jugular.bordersquirrel.io/"
 tags = ["autonomous-factory", "software-delivery", "private-beta"]
@@ -13,8 +14,6 @@ description = "Jugular by Bordersquirrel: proprietary private-beta autonomous so
 +++
 
 # Delegate coding tasks without waking to broken builds.
-
-Autonomous software factory.
 
 Set a clear goal, explicit scope boundaries, and automated pass checks. Every patch faces independent review, capped retries, and clean stops for judgement.
 
@@ -27,11 +26,11 @@ Set a clear goal, explicit scope boundaries, and automated pass checks. Every pa
 ## Review Guarantees
 
 - **2 cycles:** Hard review ceiling covering maximum author and reviewer rounds before escalation.
-- **0 overrides:** Failing checks halt progress until fixed, with zero bypassed red gates.
+- **Zero bypassed red checks:** Failing checks halt progress until fixed, leaving no route around a red gate.
 - **Strict scope:** Unrelated files stay untouched inside each task boundary.
 - **Private beta:** Proprietary software available via guided early access.
 
-## Bounded Workflow
+## Bounded Workflow {#workflow}
 
 Unbounded agent loops burn budget and drift off brief. Jugular by Bordersquirrel caps every task at two author and reviewer rounds before recording a single escalation ruling.
 
@@ -59,27 +58,29 @@ An independent escalation approver reviews the diff and both logs. One written r
 
 No single role holds both the pen and the approval stamp. Automated checks stay mandatory from draft through merge readiness.
 
-- **Strict per-task scope:** Each task stays inside its assigned set of files and an isolated working environment. Unrelated paths remain untouched when a change runs.
-- **Independent review:** The role writing a patch never holds the approval stamp. Separate author, reviewer, and escalation roles prevent quiet self-approval.
-- **Fail-closed quality gates:** Failing checks halt progress automatically until resolved. Red builds stay shut with zero manual waivers or skipped tests.
-- **Capped two-cycle retries:** Tasks stop after two review rounds and produce one written escalation decision instead of looping endlessly over the same disagreement.
+- **Contained working scope:** Assigned file lists bind every run inside an isolated workspace, so neighbouring modules stay untouched.
+- **Separate review authority:** Authors write patches, while distinct reviewer and escalation roles inspect diffs and settle disputes.
+- **Fail-closed checks:** A failing suite or audit stops promotion immediately, leaving red builds unmergeable without waivers or skipped assertions.
+- **Bounded retry ceiling:** After two rounds without consensus, work pauses for a single written escalation decision rather than burning budget in circles.
 
 ### Role Separation Matrix
 
-- **Author:** Modifies assigned task files only. Cannot approve changes or break deadlocks.
-- **Reviewer (read-only):** Cannot modify files. Approves patches only when checks pass.
-- **Escalation approver:** Cannot modify files. Records the final written ruling on deadlocks.
-- **Gate enforcement:** Cannot modify files. Blocks every failing check automatically.
+- **Author:** Edits assigned files only, with no path to self-approval or deadlock rulings.
+- **Reviewer (read-only):** Inspects diffs and logs, granting clearance strictly once automated checks pass.
+- **Escalation approver:** Resolves persistent disagreements through one recorded ruling while keeping source read-only.
+- **Gate enforcement:** Automated enforcement that stops failing checks cold and never alters repository code.
 
-## Proprietary Private Beta
+## Proprietary Private Beta {#early-access}
 
-Evaluate Jugular by Bordersquirrel on real tasks. This software is proprietary and source-closed initially, available via guided early access with no public source repository.
+Start with a **14-day guided pilot** on one repository that already has automated checks in place. Together we set explicit scope boundaries and acceptance criteria, inspect every cycle log alongside the reviewer notes, and finish day 14 with a clear keep-or-stop call for your team.
+
+This software is proprietary and source-closed initially, available via guided early access with no public source repository.
 
 Bring a repository with clear acceptance criteria and strict verification checks. Vague tasks are held for clarification instead of pushed through blindly.
 
 **Not for:** teams without automated tests or clear task definitions who want open-ended prototyping loops without review checkpoints.
 
-[Request Early Access](mailto:hello@bordersquirrel.io?subject=Jugular%20Early%20Access)
+[Request Early Access](mailto:info@bordersquirrel.io?subject=Jugular%2014-Day%20Guided%20Pilot)
 [BorderSquirrel Hub](https://bordersquirrel.io/)
 
 ## Trust Dossier and Launch Readiness
@@ -87,10 +88,10 @@ Bring a repository with clear acceptance criteria and strict verification checks
 - **Access and licence:** Proprietary private beta, source-closed initially under early-access terms, with no public source repository.
 - **Review ceiling:** Two author and reviewer rounds maximum before a written escalation ruling.
 - **Role separation:** Author, reviewer, and escalation approver hold separate authority with zero self-approval.
-- **Verification gates:** Fail closed automatically on red checks with zero manual overrides.
+- **Verification gates:** Failing checks block progression automatically until the underlying defect is repaired.
 - **Scope containment:** Each task stays inside an isolated boundary restricted to its assigned scope.
 - **Site policy:** `script-src 'self'`, HSTS, same-origin COOP/CORP, and `connect-src 'self'`.
-- **Analytics beacon:** Strict CSP blocks Cloudflare Insights, and Web Analytics should be switched off in the Cloudflare dashboard.
+- **Analytics beacon:** Strict CSP blocks external analytics beacons, keeping pages free of visitor tracking.
 
 Readiness status:
 

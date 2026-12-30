@@ -6,15 +6,14 @@ status = "published"
 author = "Dave Barton"
 locale = "en-AU"
 template = "home"
+eyebrow = "BorderSquirrel workshop"
 og_image = "https://bordersquirrel.io/hero/hub_hero.jpg"
 canonical_url = "https://bordersquirrel.io/"
 tags = ["engineering", "open-source", "design-system", "historybuff", "pulpcms"]
 description = "Independent workshop for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, PulpCMS, HistoryBuff, and the Obsidian and Ironbark design system."
 +++
 
-# Find sharp engineering tools in one place.
-
-BorderSquirrel workshop.
+# Ship gated code, local diagnostics, and Git-backed worlds.
 
 Dave Barton builds focused software for shipping code, watching services, inspecting captures, recording product demos, publishing static sites, and keeping long-running fictional worlds consistent without clutter.
 
@@ -31,7 +30,7 @@ Dave Barton builds focused software for shipping code, watching services, inspec
 - **18.51:1 body contrast:** Primary text (`#F4F6FA`) over Obsidian canvas (`#07080B`), exceeding WCAG 2.2 AAA.
 - **Under 100 KiB page budget:** Combined HTML and CSS ceiling checked on every build.
 
-## Focused Tool Index
+## Focused Tool Index {#ecosystem}
 
 Pick the tool that fits today's job. Jugular by Bordersquirrel is proprietary private-beta software. Telltale, PulpCMS, Wireglass, Cutaway, Sightline, Bloodpool, and HistoryBuff are MIT open source.
 
@@ -45,7 +44,7 @@ Host flight recorder and agent-first metrics engine. Catch token spirals, swap p
 
 ### PulpCMS v0.1.3 (MIT open source)
 
-Git-native static CMS compiling TOML-frontmatter Markdown into static HTML, strict security headers, feeds, sitemaps, and `llms.txt` indexes. Powers all nine BorderSquirrel properties.
+Git-native static CMS compiling TOML-frontmatter Markdown into static HTML, strict security headers, feeds, sitemaps, and `llms.txt` indexes. Powers all nine BorderSquirrel properties. [Open PulpCMS](https://pulpcms.bordersquirrel.io/) and inspect source at [gofastercloud/pulpcms](https://github.com/gofastercloud/pulpcms).
 
 ### Wireglass v0.1.1 (MIT open source)
 
@@ -80,9 +79,9 @@ Canonical OKLCH and hex tokens live in `design/tokens.toml` and `design/DESIGN.m
 - **`ironbark-paper` (`#F5F1E8`):** Light editorial canvas (`oklch(0.959 0.013 86.8)`).
 - **`ironbark-rust` (`#7E2416`):** Primary light editorial accent.
 
-Master emblem asset: [bordersquirrel_logo_master.jpg](brand/bordersquirrel_logo_master.jpg) (1024x1024 obsidian studio mark).
+Master emblem asset: [bordersquirrel_logo_master.jpg](brand/bordersquirrel_logo_master.jpg) (512x512 obsidian studio mark).
 
-## HistoryBuff v0.1.0 (MIT open source)
+## HistoryBuff v0.1.0 (MIT open source) {#historybuff}
 
 Fictional worlds that remember their history. Keep settings in Git-versioned Markdown and YAML for Antigravity, Claude Code, and Codex. Diff a continent, catch timeline contradictions early, and print table-ready briefs.
 
@@ -105,7 +104,7 @@ Honest launch readiness across the workshop.
 - **External packages (0):** Static delivery with zero `node_modules` tree or client SPA runtime.
 - **Licence clarity (explicit split):** Jugular by Bordersquirrel is proprietary private beta. Telltale, PulpCMS, Wireglass, Cutaway, Sightline, Bloodpool, HistoryBuff, and BDS are MIT open source.
 - **Site policy (`script-src 'self'`):** Strict CSP, HSTS, same-origin COOP/CORP, and zero inline executable scripts.
-- **Analytics beacon:** Strict CSP blocks Cloudflare Insights, and Web Analytics should be switched off in the Cloudflare dashboard.
+- **Analytics beacon:** Strict CSP blocks external analytics beacons, keeping pages free of visitor tracking.
 
 Readiness status:
 
