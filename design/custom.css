@@ -1,0 +1,237 @@
+/* BorderSquirrel Design System (BDS) — PulpCMS custom stylesheet.
+ * Self-hosted WOFF2 typography, Obsidian Noir & Ironbark editorial polarity,
+ * mobile overflow guards, and WCAG 2.2 AA/AAA contrast polish.
+ * Australian English throughout.
+ */
+
+/* Self-hosted WOFF2 typography */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Commit Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/commit-mono-400-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Commit Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/commit-mono-500-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/newsreader-italic-latin.woff2") format("woff2");
+}
+
+:root {
+  --bds-font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --bds-font-sans: "Instrument Sans", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --bds-font-mono: "Commit Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --bds-font-editorial: "Newsreader", Georgia, "Times New Roman", serif;
+
+  /* Obsidian Noir accents aligned with design/tokens.toml */
+  --bds-accent-action: #991136;
+  --bds-accent-text: #FF8FA3;
+  --bds-accent-ink: #F4F6FA;
+  --bds-crimson-core: #E11D48;
+  --bds-crimson-ui: #F43F5E;
+  --bds-cyan-core: #22D3EE;
+  --bds-focus-color: #22D3EE;
+
+  /* Ironbark editorial warm-paper primitives */
+  --bds-ib-surface-paper: oklch(0.959 0.013 86.8);
+  --bds-ib-surface-cream: oklch(0.977 0.010 87.5);
+  --bds-ib-surface-card: oklch(0.923 0.021 85.9);
+  --bds-ib-surface-elevated: oklch(0.885 0.029 84.6);
+  --bds-ib-border-subtle: oklch(0.807 0.032 86.5);
+  --bds-ib-border-ui: oklch(0.448 0.029 77.1);
+  --bds-ib-border-strong: oklch(0.369 0.025 76.9);
+  --bds-ib-text-primary: oklch(0.195 0.010 67.2);
+  --bds-ib-text-secondary: oklch(0.270 0.016 67.0);
+  --bds-ib-text-muted: oklch(0.362 0.021 70.0);
+  --bds-ib-rust-core: oklch(0.401 0.127 31.6);
+  --bds-ib-rust-text: oklch(0.356 0.113 31.1);
+  --bds-ib-rust-ui: oklch(0.438 0.132 31.6);
+  --bds-ib-eucalyptus-text: oklch(0.369 0.070 164.8);
+  --bds-ib-harbour-text: oklch(0.368 0.063 224.6);
+  --bds-ib-timber: oklch(0.351 0.047 55.2);
+  --bds-ib-brass-ui: oklch(0.448 0.084 86.6);
+
+  /* Specular edge and ambient Obsidian surface polish */
+  --bds-specular-top: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.08);
+  --bds-specular-top-strong: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.16);
+  --bds-surface-shadow: 0 1px 2px oklch(0 0 0 / 0.48), 0 12px 32px -12px oklch(0 0 0 / 0.56);
+  --bds-ambient-hero:
+    radial-gradient(ellipse 68% 48% at 50% -8%, color-mix(in oklab, var(--bds-cyan-core) 10%, transparent), transparent 68%),
+    radial-gradient(ellipse 46% 38% at 14% 6%, color-mix(in oklab, var(--bds-crimson-core) 8%, transparent), transparent 72%);
+  --bds-focus-ring: 0 0 0 2px #07080B, 0 0 0 4px var(--bds-focus-color);
+
+  --bds-motion-snappy: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  --bds-motion-acorn: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Ironbark light editorial polarity (WCAG AAA body and accent text) */
+[data-bds-theme="ironbark"],
+[data-theme="ironbark"] {
+  color-scheme: light;
+  --bg: #F5F1E8;
+  --surface: #ECE5D6;
+  --surface-alt: #E2D8C4;
+  --text: #181410;
+  --text-muted: #453C32;
+  --accent: #7E2416;
+  --accent-text: #6B1D12;
+  --accent-ink: #FAF7F0;
+  --border: #5E5343;
+
+  --bds-surface-canvas: var(--bds-ib-surface-paper);
+  --bds-surface-card: var(--bds-ib-surface-card);
+  --bds-surface-elevated: var(--bds-ib-surface-elevated);
+  --bds-border-subtle: var(--bds-ib-border-subtle);
+  --bds-border-ui: var(--bds-ib-border-ui);
+  --bds-text-primary: var(--bds-ib-text-primary);
+  --bds-text-secondary: var(--bds-ib-text-secondary);
+  --bds-text-muted: var(--bds-ib-text-muted);
+  --bds-accent-action: var(--bds-ib-rust-core);
+  --bds-accent-text: var(--bds-ib-rust-text);
+  --bds-accent-secondary: var(--bds-ib-eucalyptus-text);
+  --bds-focus-color: var(--bds-ib-harbour-text);
+  --bds-focus-ring: 0 0 0 2px #F5F1E8, 0 0 0 4px #0E4658;
+  --bds-specular-top: inset 0 1px 0 0 oklch(1 0 0 / 0.45);
+  --bds-surface-shadow: 0 1px 2px oklch(0.2 0.02 65 / 0.08), 0 10px 24px -14px oklch(0.2 0.02 65 / 0.16);
+  --bds-ambient-hero:
+    radial-gradient(ellipse 68% 48% at 50% -8%, color-mix(in oklab, var(--bds-ib-harbour-text) 7%, transparent), transparent 68%),
+    radial-gradient(ellipse 46% 38% at 14% 6%, color-mix(in oklab, var(--bds-ib-rust-core) 6%, transparent), transparent 72%);
+}
+
+/* Base layout hygiene and 390px mobile overflow guards */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main,
+header,
+section,
+footer,
+article,
+pre,
+code,
+.bds-card,
+.bds-bento-card,
+.bds-terminal {
+  min-width: 0;
+  max-width: 100%;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+li,
+td,
+th,
+figcaption {
+  overflow-wrap: break-word;
+}
+
+/* Typography & tabular numerals */
+h1,
+h2,
+h3,
+.bds-display {
+  font-family: var(--bds-font-display);
+  text-wrap: balance;
+}
+
+code,
+pre,
+kbd,
+samp,
+table,
+.bds-mono,
+.bds-telemetry {
+  font-family: var(--bds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.bds-editorial {
+  font-family: var(--bds-font-editorial);
+  font-style: italic;
+}
+
+/* High-contrast keyboard focus ring */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--bds-focus-ring);
+}
+
+/* Ironbark & Obsidian surface polish */
+main .bds-hero,
+.hero {
+  background-image: var(--bds-ambient-hero);
+}
+
+.bds-card,
+.bds-bento-card,
+.bds-terminal,
+pre {
+  box-shadow: var(--bds-specular-top), var(--bds-surface-shadow);
+}
+
+.bds-btn--primary,
+a.button-primary,
+button.primary {
+  background-color: var(--bds-accent-action);
+  color: var(--bds-accent-ink);
+  box-shadow: var(--bds-specular-top-strong);
+  transition: transform var(--bds-motion-acorn), background-color var(--bds-motion-snappy), border-color var(--bds-motion-snappy), box-shadow var(--bds-motion-snappy);
+}
+
+/* Reduced-motion safety rule must remain last in the cascade */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

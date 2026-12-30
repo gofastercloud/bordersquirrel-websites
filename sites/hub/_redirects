@@ -1,0 +1,6 @@
+# Legacy RSS and retired blog URL redirects for bordersquirrel.io
+/rss.xml /feed.xml 301
+/blog/benchmarking-agent-sandboxes/ /blog/ 301
+/blog/benchmarking-agent-sandboxes /blog/ 301
+/blog/v1-8-0-release.html /blog/ 301
+/blog/* /blog/ 301

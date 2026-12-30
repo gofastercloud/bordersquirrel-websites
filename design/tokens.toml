@@ -8,15 +8,16 @@
 name = "bordersquirrel-obsidian-noir"
 
 # Obsidian Noir, Arterial Crimson, and Cherenkov Cyan semantic colours.
-# `accent` uses crimson-action (#BE123C) so primary buttons meet WCAG AA
-# (5.81:1) against accent_ink (#F4F6FA).
+# `accent` (#991136) meets WCAG AAA (7.80:1) against accent_ink (#F4F6FA).
+# `accent_text` (#FF8FA3) meets WCAG AAA on bg (9.26:1) and surface (8.51:1).
 [colours]
 bg = "#07080B"
 surface = "#11141C"
 surface_alt = "#171B26"
 text = "#F4F6FA"
 text_muted = "#9EA8BC"
-accent = "#BE123C"
+accent = "#991136"
+accent_text = "#FF8FA3"
 accent_ink = "#F4F6FA"
 border = "#7B859F"
 

@@ -4,7 +4,7 @@
 
 Pure **Blood 0.0.27** shared design system and static product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
 
-- **`bordersquirrel.io`**: BorderSquirrel studio hub, live Ironbark and Obsidian design system gallery, and WorldBuilder.
+- **`bordersquirrel.io`**: BorderSquirrel studio hub, live Ironbark and Obsidian design system gallery, and HistoryBuff.
 - **`jugular.bordersquirrel.io`**: Jugular by Bordersquirrel, a proprietary private-beta autonomous software factory.
 - **`telltale.bordersquirrel.io`**: AI-first metrics engine written in Blood with Learning Mode and an 11-tool MCP server.
 - **`wireglass.bordersquirrel.io`**: Pure-Blood WebAssembly local packet analyser with zero upload egress.
@@ -28,7 +28,7 @@ The shared BorderSquirrel Design System lives in `packages/bordersquirrel_design
 
 Each site builds to `dist/<slug>/` with pre-rendered semantic HTML5, BLAKE3-hashed CSS/JS/font/poster assets, `asset-manifest.json`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt`, `404.html`, `favicon.svg`, `trust/index.html`, and strict per-site Cloudflare `_headers`.
 
-- `bordersquirrel.io` presents the studio hub, design system specimen, and WorldBuilder overview.
+- `bordersquirrel.io` presents the studio hub, design system specimen, and HistoryBuff overview.
 - `jugular.bordersquirrel.io` presents Jugular by Bordersquirrel with early-access workflow previews, strict public boundaries, and its lazy-hydrated 30-second Cutaway launch film.
 - `telltale.bordersquirrel.io` presents Telltale verified replay and Apple Silicon commit `2209af5` benchmark receipts below the fold, agent setup guidance, Learning Mode, the 11-tool MCP Explorer, and its lazy-hydrated 20-second Cutaway launch film.
 - `wireglass.bordersquirrel.io` presents Wireglass packet forensics, the JA4 filter playground, explicit loopback Ollama isolation, and its lazy-hydrated 24-second Cutaway launch film.
