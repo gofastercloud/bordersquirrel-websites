@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration for historybuff.bordersquirrel.io
+{
+  "name": "bordersquirrel-historybuff",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/historybuff",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "historybuff.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}

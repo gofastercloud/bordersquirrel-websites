@@ -9,7 +9,7 @@ template = "home"
 og_image = "https://bloodpool.bordersquirrel.io/hero/bloodpool_poster.jpg"
 canonical_url = "https://bloodpool.bordersquirrel.io/"
 tags = ["llm-router", "multiplexer", "dlp", "open-source"]
-description = "MIT open-source warm multi-provider agent and LLM multiplexer daemon (v0.1.0) with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in."
+description = "MIT open-source warm multi-provider agent and LLM multiplexer daemon (v0.1.1) with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in."
 +++
 
 # Route multi-provider agent traffic with strict local guardrails.
@@ -26,7 +26,7 @@ Route warm agent calls behind one local daemon. Enforce privacy, network, and re
 
 ## Core Guarantees
 
-- **v0.1.0 current release:** MIT open source at `github.com/gofastercloud/bloodpool`.
+- **v0.1.1 current release:** MIT open source at `github.com/gofastercloud/bloodpool`.
 - **Layer-1 local guard:** DLP, SSRF, and residency screening before outbound dispatch.
 - **Warm prefix caching:** Canonicalised prompts pin repeat turns to warm provider routes.
 - **Zero lock-in:** Standard HTTP endpoints work beside any coding agent, CLI, or service.
@@ -66,12 +66,12 @@ Planned workloads (all pending run):
 
 ## Trust Dossier and Launch Readiness
 
-- **Licence:** MIT open source at `github.com/gofastercloud/bloodpool` (release v0.1.0).
+- **Licence:** MIT open source at `github.com/gofastercloud/bloodpool` (release v0.1.1).
 - **Language lock-in:** None. Any coding agent or HTTP client connects with zero Blood lock-in.
 - **Guard posture:** Fail-closed Layer 1 DLP, SSRF, and residency policies reject non-compliant calls locally.
 - **Telemetry:** Optional native Telltale export when configured. Standalone runs need no collector.
 - **Site policy:** `script-src 'self'`, strict CSP, and zero third-party trackers.
-- **Launch ready:** Layer-1 guard, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and MIT release v0.1.0.
+- **Launch ready:** Layer-1 guard, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and MIT release v0.1.1.
 - **Planned:** Published local and multi-provider benchmark suite with reproducible runs.
 
 Honest caveat: a local multiplexer cannot fix weak upstream models or leaked secrets sent outside its boundary. Test DLP and residency policies against real payload behaviour before production cutover.

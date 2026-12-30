@@ -9,7 +9,7 @@ template = "home"
 og_image = "https://sightline.bordersquirrel.io/hero/sightline_poster.jpg"
 canonical_url = "https://sightline.bordersquirrel.io/"
 tags = ["ast", "symbol-graph", "code-intelligence", "open-source"]
-description = "MIT open-source polyglot AST symbol-graph (v0.1.0), change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in."
+description = "MIT open-source polyglot AST symbol-graph (v0.1.1), change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in."
 +++
 
 # Give coding agents exact code scope before they edit.
@@ -26,7 +26,7 @@ Index polyglot syntax trees into one local symbol-graph, compute minimal change-
 
 ## Core Guarantees
 
-- **v0.1.0 current release:** MIT open source at `github.com/gofastercloud/sightline`.
+- **v0.1.1 current release:** MIT open source at `github.com/gofastercloud/sightline`.
 - **Under 2 KiB signature capsule:** Strict byte cap for compact contract context.
 - **Offline execution posture:** Local syntax parsing without running build scripts.
 - **Zero language lock-in:** Works across mixed-language repositories without an LSP.
@@ -77,11 +77,11 @@ Planned workloads (all pending run):
 
 ## Trust Dossier and Launch Readiness
 
-- **Licence:** MIT open source at `github.com/gofastercloud/sightline` (release v0.1.0).
+- **Licence:** MIT open source at `github.com/gofastercloud/sightline` (release v0.1.1).
 - **Stack lock-in:** None. Indexes polyglot repositories locally with zero runtime framework dependency.
 - **Data handling:** Symbol graphs, capsules, and cached artefacts stay on your workstation or CI runner.
 - **Site policy:** `script-src 'self'`, strict CSP, and zero third-party trackers.
-- **Launch ready:** Polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, AST ChangeContract verifier, and MIT release v0.1.0.
+- **Launch ready:** Polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, AST ChangeContract verifier, and MIT release v0.1.1.
 - **Planned:** Published AST benchmark suite with reproducible hardware receipts.
 
 Honest caveat: AST symbol-graphs and ChangeContracts catch structural scope breaks quickly. They do not replace runtime tests, fuzzing, or human review of business logic.

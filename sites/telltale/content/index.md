@@ -9,7 +9,7 @@ template = "home"
 og_image = "https://telltale.bordersquirrel.io/hero/telltale_poster.jpg"
 canonical_url = "https://telltale.bordersquirrel.io/"
 tags = ["metrics", "telemetry", "mcp", "open-source"]
-description = "MIT open-source metrics engine (v0.1.1): 1.45 MiB peak RAM across 1.1B records, 1.68M/s anomaly ingest, Learning Mode, and 11 MCP tools."
+description = "MIT open-source metrics engine (v0.1.2): 1.45 MiB peak RAM across 1.1B records, 1.68M/s anomaly ingest, Learning Mode, and 11 MCP tools."
 +++
 
 # Catch real service drift without heavy metrics clusters.
@@ -26,7 +26,7 @@ Track service health inside a steady memory footprint. Warm-up stays quiet until
 
 ## Replay Proof Strip
 
-- **v0.1.1 current release:** MIT open source at `github.com/gofastercloud/telltale`.
+- **v0.1.2 current release:** MIT open source at `github.com/gofastercloud/telltale`.
 - **1.45 MiB peak resident RAM:** Fixed ring ceiling overwriting older slots in place.
 - **1.1B records replayed:** Sustained replay run confirming flat memory growth.
 - **1.68M/s anomaly ingest:** In-process scoring with rolling mean and variance.
@@ -34,7 +34,7 @@ Track service health inside a steady memory footprint. Warm-up stays quiet until
 
 ## What the Numbers Actually Measure
 
-Telltale v0.1.1 is MIT open source under [gofastercloud/telltale](https://github.com/gofastercloud/telltale). Every throughput figure depends on transport scope, so in-process and Unix Domain Socket caveats sit right beside the readings.
+Telltale v0.1.2 is MIT open source under [gofastercloud/telltale](https://github.com/gofastercloud/telltale). Every throughput figure depends on transport scope, so in-process and Unix Domain Socket caveats sit right beside the readings.
 
 - **Ring buffer write (in-process), 348M /s:** Pre-warmed ring write inside the same process without parsing, socket hops, or context switches.
 - **Full anomaly ingest (stats + drift), 1.68M /s:** In-process rolling mean, variance, drift checks, and scoring per record.
@@ -96,11 +96,11 @@ Set up Telltale in this repo: configure a bounded 1.45 MiB ring buffer, start Le
 
 ## Trust Dossier and Launch Readiness
 
-- **Licence:** MIT open source at `github.com/gofastercloud/telltale` (release v0.1.1).
+- **Licence:** MIT open source at `github.com/gofastercloud/telltale` (release v0.1.2).
 - **Ring buffer vs live daemon:** 348M /s is in-process only. Live process RSS with native probes is 4.03 MiB, whereas 1.45 MiB is the isolated replay ring ceiling.
 - **Site policy:** `script-src 'self'`, HSTS, same-origin COOP/CORP, and `connect-src 'self'`.
 - **Analytics beacon:** Strict CSP blocks Cloudflare Insights, and Web Analytics should be switched off in the Cloudflare dashboard.
-- **Launch ready:** Bounded 1.45 MiB ring, three-phase Learning Mode, 11-tool MCP interface, and MIT release v0.1.1.
+- **Launch ready:** Bounded 1.45 MiB ring, three-phase Learning Mode, 11-tool MCP interface, and MIT release v0.1.2.
 - **Planned:** Broader multi-host UDS batched daemon benchmark suites.
 
 [MIT Source](https://github.com/gofastercloud/telltale)

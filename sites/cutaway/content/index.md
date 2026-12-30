@@ -9,7 +9,7 @@ template = "home"
 og_image = "https://cutaway.bordersquirrel.io/hero/cutaway_hero.jpg"
 canonical_url = "https://cutaway.bordersquirrel.io/"
 tags = ["demo-studio", "launch-films", "captions", "open-source"]
-description = "MIT open-source scripted product demo studio (v0.1.0) delivering captioned launch films with two-stage visual QA and zero third-party embeds."
+description = "MIT open-source scripted product demo studio (v0.1.3) delivering captioned launch films with two-stage visual QA and zero third-party embeds."
 +++
 
 # Script product demos that verify cleanly before launch.
@@ -26,7 +26,7 @@ Turn real app sessions into captioned launch films from versioned scripts. Adjus
 
 ## Studio Receipts
 
-- **v0.1.0 current release:** MIT open source at `github.com/gofastercloud/cutaway`.
+- **v0.1.3 current release:** MIT open source at `github.com/gofastercloud/cutaway`.
 - **3 planned cuts:** Jugular, Telltale, and Wireglass films in production.
 - **74s target runtime:** Matched streams with Australian-English captions queued.
 - **2 review passes:** Fast authoring followed by deliberate visual QA.
@@ -50,7 +50,7 @@ MIT open source. Walks through local capture loading, JA4 fingerprint filtering,
 
 ## Two-Stage Fast Authoring and Visual QA
 
-Cutaway v0.1.0 is MIT open source under [gofastercloud/cutaway](https://github.com/gofastercloud/cutaway). Split quick scene drafts from final visual inspection so updates ship without brittle timeline editors.
+Cutaway v0.1.3 is MIT open source under [gofastercloud/cutaway](https://github.com/gofastercloud/cutaway). Split quick scene drafts from final visual inspection so updates ship without brittle timeline editors.
 
 ### Stage 1: Fast Authoring
 
@@ -74,13 +74,13 @@ Cutaway v0.1.0 is MIT open source under [gofastercloud/cutaway](https://github.c
 
 ## Trust Dossier and Launch Readiness
 
-- **Licence:** MIT open source at `github.com/gofastercloud/cutaway` (release v0.1.0).
+- **Licence:** MIT open source at `github.com/gofastercloud/cutaway` (release v0.1.3).
 - **Rendered films:** Three cuts in production. Poster plates remain live until WebM, MP4, and en-AU WebVTT files publish.
 - **Layout stability:** Explicit 1280x720 dimensions with lazy `preload="none"` playback.
 - **Cross-origin media:** `CORP: cross-origin` set strictly on WebM, MP4, and VTT routes so sibling sites embed safely.
 - **Script policy:** `script-src 'self'`, strict CSP, and `connect-src 'self'` only.
 - **External packages:** 0 packages, with zero `node_modules` tree.
-- **Launch ready:** Scripted scene authoring, two-stage visual QA, strict headers, and MIT release v0.1.0.
+- **Launch ready:** Scripted scene authoring, two-stage visual QA, strict headers, and MIT release v0.1.3.
 - **Planned:** Final film gallery encodes and a native desktop live-session capture engine.
 
 Honest caveat: full release encodes require deliberate review during visual QA. Automated desktop capture remains planned.

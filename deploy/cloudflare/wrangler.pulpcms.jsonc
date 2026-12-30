@@ -1,0 +1,16 @@
+// Cloudflare Workers Static Assets configuration for pulpcms.bordersquirrel.io
+{
+  "name": "bordersquirrel-pulpcms",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "../../dist/pulpcms",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "pulpcms.bordersquirrel.io",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,11 +1,11 @@
-# PulpCMS workspace configuration for the seven public BorderSquirrel properties.
-# Schema: pulpcms v0.1.0 (release_mode = "yolo", Cloudflare Pages deployment).
+# PulpCMS workspace configuration for the nine public BorderSquirrel properties.
+# Schema: pulpcms v0.1.3 (release_mode = "yolo", Cloudflare Workers Static Assets).
 
 [workspace]
 name = "bordersquirrel"
 content_dir = "sites/hub/content"
 output_dir = "dist"
-assets_dir = "assets"
+assets_dir = "sites/hub/assets"
 release_mode = "yolo"
 
 [design]
@@ -20,11 +20,11 @@ lighthouse_min = 90
 slop_max = 20
 
 [sites.hub]
-title = "BorderSquirrel - Pure-Blood Open Source & WorldBuilder"
+title = "BorderSquirrel - Pure-Blood Open Source & HistoryBuff"
 base_url = "https://bordersquirrel.io"
 content_dir = "sites/hub/content"
 output_dir = "dist/hub"
-assets_dir = "assets"
+assets_dir = "sites/hub/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.jugular]
@@ -32,7 +32,7 @@ title = "Jugular by Bordersquirrel - Autonomous Software Factory"
 base_url = "https://jugular.bordersquirrel.io"
 content_dir = "sites/jugular/content"
 output_dir = "dist/jugular"
-assets_dir = "assets"
+assets_dir = "sites/jugular/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.telltale]
@@ -40,7 +40,7 @@ title = "Telltale - AI-First Metrics Engine in Pure Blood"
 base_url = "https://telltale.bordersquirrel.io"
 content_dir = "sites/telltale/content"
 output_dir = "dist/telltale"
-assets_dir = "assets"
+assets_dir = "sites/telltale/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.wireglass]
@@ -48,7 +48,7 @@ title = "Wireglass - Local Packet Forensics in Pure Blood WASM"
 base_url = "https://wireglass.bordersquirrel.io"
 content_dir = "sites/wireglass/content"
 output_dir = "dist/wireglass"
-assets_dir = "assets"
+assets_dir = "sites/wireglass/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.cutaway]
@@ -56,7 +56,7 @@ title = "Cutaway - Scripted Product Films in Pure Blood"
 base_url = "https://cutaway.bordersquirrel.io"
 content_dir = "sites/cutaway/content"
 output_dir = "dist/cutaway"
-assets_dir = "assets"
+assets_dir = "sites/cutaway/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.sightline]
@@ -64,7 +64,7 @@ title = "Sightline: Polyglot AST Symbol-Graph | BorderSquirrel"
 base_url = "https://sightline.bordersquirrel.io"
 content_dir = "sites/sightline/content"
 output_dir = "dist/sightline"
-assets_dir = "assets"
+assets_dir = "sites/sightline/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.bloodpool]
@@ -72,5 +72,21 @@ title = "Bloodpool: Agent & LLM Multiplexer | BorderSquirrel"
 base_url = "https://bloodpool.bordersquirrel.io"
 content_dir = "sites/bloodpool/content"
 output_dir = "dist/bloodpool"
-assets_dir = "assets"
+assets_dir = "sites/bloodpool/assets"
+deploy_target = "cloudflare_pages"
+
+[sites.pulpcms]
+title = "PulpCMS: Git-Native Static CMS | BorderSquirrel"
+base_url = "https://pulpcms.bordersquirrel.io"
+content_dir = "sites/pulpcms/content"
+output_dir = "dist/pulpcms"
+assets_dir = "sites/pulpcms/assets"
+deploy_target = "cloudflare_pages"
+
+[sites.historybuff]
+title = "HistoryBuff: Causal Worldbuilding Engine | BorderSquirrel"
+base_url = "https://historybuff.bordersquirrel.io"
+content_dir = "sites/historybuff/content"
+output_dir = "dist/historybuff"
+assets_dir = "sites/historybuff/assets"
 deploy_target = "cloudflare_pages"

@@ -9,7 +9,7 @@ template = "home"
 og_image = "https://wireglass.bordersquirrel.io/hero/wireglass_poster.jpg"
 canonical_url = "https://wireglass.bordersquirrel.io/"
 tags = ["packet-analyser", "ja4", "security", "open-source"]
-description = "MIT open-source browser packet analyser (v0.1.0): zero-upload capture inspection, JA4 filter syntax, SSLKEYLOGFILE decryption, and loopback Ollama triage."
+description = "MIT open-source browser packet analyser (v0.1.1): zero-upload capture inspection, JA4 filter syntax, SSLKEYLOGFILE decryption, and loopback Ollama triage."
 +++
 
 # Inspect private captures without uploading a byte.
@@ -26,7 +26,7 @@ Open sensitive traffic logs on your own machine, filter conversations cleanly, d
 
 ## Privacy Invariants
 
-- **v0.1.0 current release:** MIT open source at `github.com/gofastercloud/wireglass`.
+- **v0.1.1 current release:** MIT open source at `github.com/gofastercloud/wireglass`.
 - **0 bytes packet egress:** Captures stay inside volatile browser memory.
 - **0 external packages:** Static delivery without heavy client frameworks.
 - **Tab RAM session keys:** Cleared automatically when the browser tab closes.
@@ -46,7 +46,7 @@ Draft Wireshark display filters and inspect JA4 TLS fingerprint structure locall
 
 ## Local Data Flow and Loopback Model Setup
 
-Every stage stays inside your workstation boundary. Wireglass v0.1.0 is MIT open source under [gofastercloud/wireglass](https://github.com/gofastercloud/wireglass) and requires no collector server.
+Every stage stays inside your workstation boundary. Wireglass v0.1.1 is MIT open source under [gofastercloud/wireglass](https://github.com/gofastercloud/wireglass) and requires no collector server.
 
 1. **Capture:** Read PCAP and PCAPNG files directly via the File API into volatile linear browser memory.
 2. **Decrypt:** Match `CLIENT_RANDOM` secrets from `SSLKEYLOGFILE` in RAM to unwrap TLS 1.2 and 1.3 frames.
@@ -57,16 +57,16 @@ When enabling optional local triage, pin `OLLAMA_ORIGINS` strictly to `https://w
 
 ## Trust Dossier and Launch Readiness
 
-Auditable browser boundaries, zero-egress guarantees, and current launch readiness for Wireglass v0.1.0.
+Auditable browser boundaries, zero-egress guarantees, and current launch readiness for Wireglass v0.1.1.
 
-- **Licence:** MIT open source at `github.com/gofastercloud/wireglass` (release v0.1.0).
+- **Licence:** MIT open source at `github.com/gofastercloud/wireglass` (release v0.1.1).
 - **Packet egress:** 0 bytes. PCAP and PCAPNG bytes stay in volatile tab memory with zero remote collector.
 - **Session keys:** Tab RAM only. `SSLKEYLOGFILE` secrets are never serialised to `localStorage`, `sessionStorage`, or `IndexedDB`.
 - **Script policy:** `script-src 'self'`, strict CSP, and zero inline script execution.
 - **Per-site `connect-src`:** Loopback Ollama access (`http://127.0.0.1:11434`) is isolated exclusively to `wireglass.bordersquirrel.io`.
 - **Cross-origin headers:** Same-origin COOP and CORP headers emitted on HTML documents and script assets.
 - **External packages:** 0 packages, with zero `node_modules` tree or third-party tracker scripts.
-- **Launch ready:** Volatile in-tab parsing, strict script policy, loopback isolation, same-origin headers, and MIT release v0.1.0.
+- **Launch ready:** Volatile in-tab parsing, strict script policy, loopback isolation, same-origin headers, and MIT release v0.1.1.
 - **Planned:** `COEP: require-corp` for future threaded worker memory.
 
 Honest caveat: HTTP headers cannot defend against a compromised endpoint or malicious browser extensions holding broad host permissions. Local model triage relies on a user-managed Ollama daemon.
