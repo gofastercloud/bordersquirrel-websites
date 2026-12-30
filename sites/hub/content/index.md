@@ -1,5 +1,5 @@
 +++
-title = "BorderSquirrel: Sharp Engineering Tools & HistoryBuff"
+title = "Sharp Local-First Engineering Tools"
 slug = "index"
 date = "2026-12-30"
 status = "published"

@@ -1,5 +1,5 @@
 +++
-title = "Blog | BorderSquirrel"
+title = "Blog"
 slug = "blog"
 date = "2026-12-30"
 status = "published"
@@ -15,7 +15,7 @@ description = "Field notes, release summaries, and engineering write-ups from Da
 
 # Blog and Field Notes
 
-Older BorderSquirrel blog URLs redirect here so bookmarks stay intact. Longer essays and engineering field notes now live on [davebarton.cc](https://davebarton.cc), and site updates publish through the Atom/RSS feed at [/feed.xml](/feed.xml).
+Older BorderSquirrel blog URLs redirect here so bookmarks stay intact. Longer essays and engineering field notes now live on [davebarton.cc](https://davebarton.cc), and site updates publish through the Atom/RSS feed at [/feed.xml](https://bordersquirrel.io/feed.xml).
 
 ## Current Releases
 
@@ -30,6 +30,6 @@ Older BorderSquirrel blog URLs redirect here so bookmarks stay intact. Longer es
 
 ## Where to Follow Updates
 
-- Subscribe via [/feed.xml](/feed.xml).
+- Subscribe via [/feed.xml](https://bordersquirrel.io/feed.xml).
 - Read longer notes at [davebarton.cc](https://davebarton.cc).
-- Return to the [BorderSquirrel workshop hub](/).
+- Return to the [BorderSquirrel workshop hub](https://bordersquirrel.io/).

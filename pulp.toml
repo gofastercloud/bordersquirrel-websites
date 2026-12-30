@@ -34,7 +34,7 @@ assets_dir = "sites/hub/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.jugular]
-title = "Jugular by Bordersquirrel - Autonomous Software Factory"
+title = "Jugular by Bordersquirrel: Autonomous Software Factory"
 base_url = "https://jugular.bordersquirrel.io"
 content_dir = "sites/jugular/content"
 output_dir = "dist/jugular"
@@ -42,7 +42,7 @@ assets_dir = "sites/jugular/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.telltale]
-title = "Telltale - AI-First Metrics Engine"
+title = "Telltale: Lightweight Metrics Engine | BorderSquirrel"
 base_url = "https://telltale.bordersquirrel.io"
 content_dir = "sites/telltale/content"
 output_dir = "dist/telltale"
@@ -50,7 +50,7 @@ assets_dir = "sites/telltale/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.wireglass]
-title = "Wireglass - Local WASM Packet Forensics"
+title = "Wireglass: Private Packet Analyser | BorderSquirrel"
 base_url = "https://wireglass.bordersquirrel.io"
 content_dir = "sites/wireglass/content"
 output_dir = "dist/wireglass"
@@ -58,7 +58,7 @@ assets_dir = "sites/wireglass/assets"
 deploy_target = "cloudflare_pages"
 
 [sites.cutaway]
-title = "Cutaway - Scripted Product Films"
+title = "Cutaway: Scripted Demo Studio | BorderSquirrel"
 base_url = "https://cutaway.bordersquirrel.io"
 content_dir = "sites/cutaway/content"
 output_dir = "dist/cutaway"
