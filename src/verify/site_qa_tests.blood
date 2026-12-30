@@ -2,21 +2,13 @@
 namespace bds.verify
 
 fn valid_fixture() -> str {
-    let doc = "<!DOCTYPE html><html lang=\"en-AU\"><head>"
-    doc.push("<meta charset=\"utf-8\">")
-    doc.push("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-    doc.push("<meta name=\"description\" content=\"Test fixture\">")
-    doc.push("<link rel=\"canonical\" href=\"https://bordersquirrel.io/\">")
-    doc.push("<meta property=\"og:title\" content=\"Fixture\">")
-    doc.push("<meta property=\"og:description\" content=\"Fixture desc\">")
-    doc.push("<meta property=\"og:url\" content=\"https://bordersquirrel.io/\">")
-    doc.push("<meta property=\"og:image\" content=\"https://bordersquirrel.io/hero.jpg\">")
-    doc.push("<meta name=\"twitter:card\" content=\"summary_large_image\">")
-    doc.push("<title>Fixture</title>")
-    doc.push("<style>@media (prefers-reduced-motion: reduce) { * { transition: none; } }</style>")
-    doc.push("</head><body>")
-    doc.push("<a href=\"#main-content\">Skip to main content</a>")
-    doc.push("<header role=\"banner\"><nav aria-label=\"Primary\"></nav></header>")
+    let doc = "<!DOCTYPE html><html lang=\"en-AU\"><head><meta charset=\"utf-8\">"
+    doc.push("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"description\" content=\"Test fixture\">")
+    doc.push("<link rel=\"canonical\" href=\"https://bordersquirrel.io/\"><meta property=\"og:title\" content=\"Fixture\">")
+    doc.push("<meta property=\"og:description\" content=\"Fixture desc\"><meta property=\"og:url\" content=\"https://bordersquirrel.io/\">")
+    doc.push("<meta property=\"og:image\" content=\"https://bordersquirrel.io/hero.jpg\"><meta name=\"twitter:card\" content=\"summary_large_image\">")
+    doc.push("<title>Fixture</title><style>@media (prefers-reduced-motion: reduce) { * { transition: none; } }</style></head><body>")
+    doc.push("<a href=\"#main-content\">Skip to main content</a><header role=\"banner\"><nav aria-label=\"Primary\"></nav></header>")
     doc.push("<main id=\"main-content\"><section data-zone=\"hero\"><h1>One heading</h1><p>Calm teams ship films for systems.</p></section>")
     doc.push("<img src=\"/assets/hero.jpg\" alt=\"Obsidian bay\" width=\"1920\" height=\"1080\">")
     doc.push("<video controls width=\"1280\" height=\"720\"><track kind=\"captions\" srclang=\"en-AU\" src=\"/a.vtt\"></video>")
@@ -26,44 +18,22 @@ fn valid_fixture() -> str {
 
 test "all seven bordersquirrel sites pass HTML, a11y, SEO, CSP, Page-Zone, bundle, and _headers checks" {
     let reports = verify_all_sites()
-    assert(reports.len() == 7u64)
-    assert(all_reports_passed(reports.clone()))
+    assert(reports.len() == 7u64); assert(all_reports_passed(reports))
     for r in reports {
-        assert(r.passed)
-        assert(r.findings.len() == 0u64)
-        assert(r.metrics.bytes_total < initial_budget_bytes())
-        assert(r.metrics.h1_count == 1u64)
-        assert(r.metrics.img_missing_alt == 0u64)
-        assert(r.metrics.img_missing_dims == 0u64)
-        assert(r.metrics.video_missing_track == 0u64)
-        assert(r.metrics.inline_event_handlers == 0u64)
-        assert(r.metrics.javascript_uris == 0u64)
-        assert(r.metrics.unsafe_js_calls == 0u64)
-        assert(r.metrics.external_script_violations == 0u64)
-        assert(r.metrics.inline_script_blocks == 0u64)
-        assert(r.metrics.has_landmarks)
-        assert(r.metrics.has_reduced_motion_css)
-        assert(r.metrics.has_seo_meta)
+        assert(r.passed && r.findings.len() == 0u64 && r.metrics.bytes_total < initial_budget_bytes())
+        assert(r.metrics.h1_count == 1u64 && r.metrics.img_missing_alt == 0u64 && r.metrics.img_missing_dims == 0u64 && r.metrics.video_missing_track == 0u64)
+        assert(r.metrics.inline_event_handlers == 0u64 && r.metrics.javascript_uris == 0u64 && r.metrics.unsafe_js_calls == 0u64)
+        assert(r.metrics.external_script_violations == 0u64 && r.metrics.inline_script_blocks == 0u64)
+        assert(r.metrics.has_landmarks && r.metrics.has_reduced_motion_css && r.metrics.has_seo_meta)
     }
 }
 
 test "media counts match expected hero images and captioned videos across sites" {
-    let reports = verify_all_sites()
-    for r in reports {
-        if r.site_slug == "hub" {
-            assert(r.metrics.img_count >= 2u64)
-        }
-        if r.site_slug == "cutaway" {
-            assert(r.metrics.img_count >= 1u64)
-            assert(r.metrics.video_count == 3u64)
-        }
-        if r.site_slug == "jugular" || r.site_slug == "telltale" || r.site_slug == "wireglass" {
-            assert(r.metrics.video_count == 1u64)
-        }
-        if r.site_slug == "sightline" || r.site_slug == "bloodpool" {
-            assert(r.metrics.img_count >= 1u64)
-            assert(r.metrics.video_count == 0u64)
-        }
+    for r in verify_all_sites() {
+        if r.site_slug == "hub" { assert(r.metrics.img_count >= 2u64) }
+        if r.site_slug == "cutaway" { assert(r.metrics.img_count >= 1u64); assert(r.metrics.video_count == 3u64) }
+        if r.site_slug == "jugular" || r.site_slug == "telltale" || r.site_slug == "wireglass" { assert(r.metrics.video_count == 1u64) }
+        if r.site_slug == "sightline" || r.site_slug == "bloodpool" { assert(r.metrics.img_count >= 1u64); assert(r.metrics.video_count == 0u64) }
     }
 }
 
@@ -135,25 +105,12 @@ test "CTO ORIGIN FIX: is_allowed_script_src_url parses host strictly and rejects
 }
 
 test "CTO BUNDLE-AUDIT FIX: ScriptBundle containing eval( or javascript: fails closed" {
-    let eval_bundle = bds.web.ScriptBundle {
-        filename: "hub.0123456789ab.js",
-        relative_path: "./assets/hub.0123456789ab.js",
-        blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-        content: "(function(){eval('1+1');})();",
-    }
+    let eval_bundle = bds.web.ScriptBundle { filename: "hub.0123456789ab.js", relative_path: "./assets/hub.0123456789ab.js", blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", content: "(function(){eval('1+1');})();" }
     let eval_report = audit_site_with_bundles("hub", valid_fixture(), [eval_bundle], initial_budget_bytes())
-    assert(!eval_report.passed)
-    assert(eval_report.metrics.unsafe_js_calls == 1u64)
-
-    let uri_bundle = bds.web.ScriptBundle {
-        filename: "jugular.0123456789ab.js",
-        relative_path: "./assets/jugular.0123456789ab.js",
-        blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-        content: "location='JaVaScRiPt:alert(1)';",
-    }
+    assert(!eval_report.passed); assert(eval_report.metrics.unsafe_js_calls == 1u64)
+    let uri_bundle = bds.web.ScriptBundle { filename: "jugular.0123456789ab.js", relative_path: "./assets/jugular.0123456789ab.js", blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", content: "location='JaVaScRiPt:alert(1)';" }
     let uri_report = audit_site_with_bundles("jugular", valid_fixture(), [uri_bundle], initial_budget_bytes())
-    assert(!uri_report.passed)
-    assert(uri_report.metrics.javascript_uris == 1u64)
+    assert(!uri_report.passed); assert(uri_report.metrics.javascript_uris == 1u64)
 }
 
 test "Page-Zone Spec Budget rejects forbidden hero tokens, exclamation marks, double-escapes, and empty-label SVGs" {
@@ -233,15 +190,9 @@ test "site_qa rejects legacy names in HTML documents, script bundles, and _heade
         assert(!report.passed)
         assert(format_report(report).contains("legacy-token"))
     }
-    let bad_bundle = bds.web.ScriptBundle {
-        filename: "hub.0123456789ab.js",
-        relative_path: "./assets/hub.0123456789ab.js",
-        blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-        content: "const k = 'var(--bsq-ink)';",
-    }
+    let bad_bundle = bds.web.ScriptBundle { filename: "hub.0123456789ab.js", relative_path: "./assets/hub.0123456789ab.js", blake3_full: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", content: "const k = 'var(--bsq-ink)';" }
     let bundle_report = audit_site_with_bundles("hub", valid_fixture(), [bad_bundle], initial_budget_bytes())
-    assert(!bundle_report.passed)
-    assert(format_report(bundle_report).contains("legacy-token"))
+    assert(!bundle_report.passed); assert(format_report(bundle_report).contains("legacy-token"))
 
     let findings: Vec<QaFinding> = []
     let bad_headers = "script-src 'self'; connect-src 'self' https://demo.bordersquirrel.io; Cross-Origin-Opener-Policy: same-origin; Cross-Origin-Resource-Policy: same-origin"
@@ -489,30 +440,52 @@ test "build_site cleans stale dist/<slug>/assets before writing fresh hashed bun
     }
 }
 
-test "hyphenated jugular leak terms, skills/ audit scan, and hub LCP hero preload" {
-    for term in ["Jugular-Cloud", "jugular-red", "JUGULAR-BLUE", "jugular-app"] {
-        let leaks = find_jugular_ip_leaks("Internal ${term} codename.")
-        assert(leaks.len() >= 1u64)
-    }
-
+test "hyphenated jugular leak terms, no implicit skills/ scan, and hub LCP hero preload" {
+    for term in ["Jugular-Cloud", "jugular-red", "JUGULAR-BLUE", "jugular-app"] { assert(find_jugular_ip_leaks("Internal ${term} codename.").len() >= 1u64) }
     provide { std.sys.MemFs } {
-        std.sys.Fs.make_dir_all("dist/hub")?
-        std.sys.Fs.make_dir_all("docs")?
-        std.sys.Fs.make_dir_all("skills/sample")?
+        std.sys.Fs.make_dir_all("dist/hub")?; std.sys.Fs.make_dir_all("docs")?; std.sys.Fs.make_dir_all("skills/sample")?
         std.sys.write_text("dist/hub/index.html", "<html><body><h1>Hub</h1><p>Calm engineering tools built for reliable local checks.</p></body></html>")?
-        std.sys.write_text("docs/DESIGN.md", "# Design\n\nPlain prose explains the design rules clearly.\n")?
-        std.sys.write_text("skills/sample/SKILL.md", "# Sample\n\nPlain prose for writing clean copy.\n")?
-        let ok = audit_dist_and_docs("dist", "docs", "")?
-        assert(ok.passed)
-        assert(ok.files_scanned == 3u64)
-
         std.sys.write_text("skills/sample/SKILL.md", "# Sample\n\nLegacy pacemaker and wasmshark names.\n")?
-        let bad = audit_dist_and_docs("dist", "docs", "")?
-        assert(!bad.passed)
-        assert(format_build_audit_report(bad).contains("legacy-token"))
+        let empty_docs = audit_dist_and_docs("dist", "docs", "")?
+        assert(!empty_docs.passed && empty_docs.files_scanned == 1u64 && format_build_audit_report(empty_docs).contains("audit-empty"))
+        assert(!format_build_audit_report(empty_docs).contains("legacy-token"))
     }
-
     let hub_html = bds.sites.hub.render_hub_page().into_str()
     assert(hub_html.contains("<link rel=\"preload\" as=\"image\" href=\"./assets/hero/hub_hero.jpg\" type=\"image/jpeg\">"))
     assert(!hub_html.contains("<link rel=\"preload\" as=\"image\" href=\"./assets/hero/design_system_specimen.jpg\""))
+}
+
+test "W2B-3 hardened script, header, video, svg, handler, slop code-fence, and self-ref CSS var checks" {
+    let empty_script = valid_fixture().replace("</main>", "<script></script><p>after</p></main>")
+    assert(audit_html_document("empty-js", empty_script, initial_budget_bytes()).metrics.inline_script_blocks == 0u64)
+    let utf8_script = valid_fixture().replace("</main>", "<script>—</script></main>")
+    assert(audit_html_document("utf8-js", utf8_script, initial_budget_bytes()).metrics.inline_script_blocks == 1u64)
+    let unclosed_script = valid_fixture().replace("</main>", "<script>alert(1)</main>")
+    assert(audit_html_document("unclosed-js", unclosed_script, initial_budget_bytes()).metrics.inline_script_blocks == 1u64)
+    assert(!is_allowed_script_src_url("https://bücher.bordersquirrel.io/a.js"))
+    let fh: Vec<QaFinding> = []
+    assert(!audit_headers_policy("hub", "/*\n  Content-Security-Policy: script-src 'unsafe-inline' 'self'\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n", mut fh))
+    assert(!audit_headers_policy("hub", "/*\n  Content-Security-Policy: script-src 'self' https://evil.example\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n", mut fh))
+    assert(!audit_headers_policy("hub", "/*\n  X-Fake: script-src 'self'\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n", mut fh))
+    assert(!audit_headers_policy("wireglass", "/*\n  Content-Security-Policy: script-src 'self'; connect-src 'self'\n  X-Note: 127.0.0.1:11434\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n", mut fh))
+    let fh_ok: Vec<QaFinding> = []
+    assert(audit_headers_policy("cutaway", "/*\n  Content-Security-Policy: script-src   'self'; connect-src 'self'\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n/*.webm\n  Cross-Origin-Resource-Policy: cross-origin\n", mut fh_ok))
+    let no_src_track = valid_fixture().replace("<track kind=\"captions\" srclang=\"en-AU\" src=\"/a.vtt\">", "<track kind=\"captions\"><track src=\"/a.vtt\">")
+    assert(audit_html_document("bad-track", no_src_track, initial_budget_bytes()).metrics.video_missing_track == 1u64)
+    let data_src_track = valid_fixture().replace("<track kind=\"captions\" srclang=\"en-AU\" src=\"/a.vtt\">", "<track kind=\"captions\" data-src=\"/a.vtt\">")
+    assert(audit_html_document("data-track", data_src_track, initial_budget_bytes()).metrics.video_missing_track == 0u64)
+    let prev_hidden_svg = valid_fixture().replace("</main>", "<div aria-hidden=\"true\"><svg role=\"img\"></svg></div></main>")
+    assert(!audit_html_document("svg-bypass", prev_hidden_svg, initial_budget_bytes()).passed)
+    let ws_handler = valid_fixture().replace("</main>", "<button\nonclick=\"x\">A</button><img\tONERROR = \"y\" alt=\"a\" width=\"1\" height=\"1\"></main>")
+    assert(audit_html_document("ws-handler", ws_handler, initial_budget_bytes()).metrics.inline_event_handlers == 2u64)
+    let base_md = "Calm tools ship reliable builds. Each check runs locally. Errors point clearly."
+    let fenced_md = "${base_md} `— ·`\n\n```\n— — — — — · · ·\n```\n"
+    let prose_dash_md = "${base_md} — — — — —"
+    assert(score_sloptotal_prose("f.md", fenced_md, true).score == score_sloptotal_prose("b.md", base_md, true).score)
+    assert(score_sloptotal_prose("d.md", prose_dash_md, true).score > score_sloptotal_prose("b.md", base_md, true).score)
+    let fc: Vec<QaFinding> = []
+    assert(!audit_defined_bds_vars("", ":root{--bds-surface-card: var(--bds-surface-card);}", mut fc))
+    assert(fc.len() == 1u64 && fc[0].check == "css-self-ref-var")
+    let fc_ok: Vec<QaFinding> = []
+    assert(audit_defined_bds_vars("", ":root{--bds-foo-bar:#fff;--bds-foo:var(--bds-foo-bar);}", mut fc_ok))
 }
