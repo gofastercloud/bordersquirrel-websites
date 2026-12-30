@@ -1,6 +1,6 @@
 # BorderSquirrel Websites Architecture
 
-Architecture reference for the `bordersquirrel-websites` repository (`*.bordersquirrel.io`). All seven public sites and the shared design system run on pure **Blood 0.0.26** with zero React, Next.js, Vite, or npm dependencies, deployed to **Cloudflare Workers Static Assets** (Free Tier).
+Architecture reference for the `bordersquirrel-websites` repository (`*.bordersquirrel.io`). All seven public sites and the shared design system run on pure **Blood 0.0.27** with zero React, Next.js, Vite, or npm dependencies, deployed to **Cloudflare Workers Static Assets** (Free Tier).
 
 ## 1. System Overview
 
@@ -35,15 +35,15 @@ flowchart LR
 Pure-Blood packages live in this repository, pinned with BLAKE3 hashes in lockfiles:
 
 1. **Root static generator (`package.blood`):**
-   - Package name: `bordersquirrel_websites`, toolchain `0.0.26`.
+   - Package name: `bordersquirrel_websites`, toolchain `0.0.27`.
    - Declared capabilities: `[.Fs, .Stdio, .Clock]`.
-   - Single dependency: `html` (`pkg/html` from `anomalyco/blood@v0.0.26`, commit `5e39bf1df33b6f948a10ad29dc8060682bf0233d`).
+   - Single dependency: `html` (`pkg/html` from `anomalyco/blood@v0.0.27`, commit `5e39bf1df33b6f948a10ad29dc8060682bf0233d`).
 2. **Canonical 1P design package (`packages/bordersquirrel_design/package.blood`):**
    - Package name: `bordersquirrel_design`, version `0.1.0`, capabilities `[]` (pure zero-FFI library).
-   - Dependencies: `color`, `html`, `ui.tokens` (Blood `0.0.26`, commit `5e39bf1df33b6f948a10ad29dc8060682bf0233d`).
+   - Dependencies: `color`, `html`, `ui.tokens` (Blood `0.0.27`, commit `5e39bf1df33b6f948a10ad29dc8060682bf0233d`).
    - Exports `bds.*` tokens, motifs, primitives, `web_kit`, and `native_kit` across Ironbark (light) and Obsidian (dark) polarities.
 3. **Interactive `BloodHeroUI v0.2.0` theme package:**
-   - Consumes `Porabuild/BloodHeroUI@v0.2.0` (`hero.core`, `hero.theme`, `hero`, commit `9ba142db506c52d034abbe92f3d2b79d4418cfe3`) plus `ui`, `ui.web`, and `color` (Blood `0.0.26`).
+   - Consumes `Porabuild/BloodHeroUI@v0.2.0` (`hero.core`, `hero.theme`, `hero`, commit `9ba142db506c52d034abbe92f3d2b79d4418cfe3`) plus `ui`, `ui.web`, and `color` (Blood `0.0.27`).
    - FFI boundary: `ui` declares `allow_ffi: true` and `allow_callbacks: ["blood_ui_live_relayout_cb"]`.
 
 ## 3. Repository Layout
@@ -61,7 +61,7 @@ Pure-Blood packages live in this repository, pinned with BLAKE3 hashes in lockfi
 | `src/sites/*.blood` | Site modules (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`, `trust_pages`) with paired `*_tests.blood` |
 | `src/verify/site_qa.blood` | Automated QA auditor for landmarks, heading hierarchy, `alt`/dimensions, `<track kind="captions">`, reduced motion, CSP script hygiene, Page-Zone budget, headers policy, zero legacy names, SEO, and payload budget |
 | `src/verify/site_qa_audit.blood` | Recursive post-build scanner over `dist/**`, `docs/**`, and `README.md` enforcing zero legacy tokens, Jugular IP isolation, Sightline/Bloodpool neutrality, and SlopTotal thresholds (`<= 25.0` avg, `<= 35.0` peak) |
-| `packages/bordersquirrel_design/src/` | Pure 1P Blood `0.0.26` design tokens (`tokens.blood`), motifs (`motifs.blood`), primitives (`primitives.blood`), web adapter (`web_kit.blood`), and zero-FFI native adapter (`native_kit.blood`) |
+| `packages/bordersquirrel_design/src/` | Pure 1P Blood `0.0.27` design tokens (`tokens.blood`), motifs (`motifs.blood`), primitives (`primitives.blood`), web adapter (`web_kit.blood`), and zero-FFI native adapter (`native_kit.blood`) |
 | `assets/hero/` | Staged Nano Banana 3 hero JPEGs (`hub_hero.jpg`, `design_system_specimen.jpg`, `jugular_poster.jpg`, `telltale_poster.jpg`, `wireglass_poster.jpg`, `cutaway_hero.jpg`, `sightline_poster.jpg`, `bloodpool_poster.jpg`) |
 | `assets/fonts/` | Self-hosted WOFF2 fonts (`bricolage-grotesque-latin.woff2`, `instrument-sans-latin.woff2`, `commit-mono-400-latin.woff2`, `commit-mono-500-latin.woff2`, `newsreader-italic-latin.woff2`) |
 | `deploy/cloudflare/` | Wrangler v4-compatible Static Assets configs (`.jsonc`) for all seven properties and baseline `_headers` |
@@ -129,7 +129,7 @@ All seven properties deploy independently to Cloudflare Workers Static Assets wi
 
 Every change passes three mechanical gates before merge:
 
-- `blood check`: type-checks packages under Blood `0.0.26`.
+- `blood check`: type-checks packages under Blood `0.0.27`.
 - `BLOOD_DB=/tmp/bt-38 blood test`: executes unit tests for tokens, contrast, components, all seven sites, build output, `src/verify/site_qa.blood`, and `src/verify/site_qa_audit.blood`.
 - `bandage audit`: enforces `bandage.toml` rules (`unused-variant = "error"`, `duplicate-function = "error"`, `new-access = "error"`, `[complexity] max = 25`).
 

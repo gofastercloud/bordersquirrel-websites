@@ -2,7 +2,7 @@
 
 # BorderSquirrel Websites (`*.bordersquirrel.io`)
 
-Pure **Blood 0.0.26** shared design system and static product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
+Pure **Blood 0.0.27** shared design system and static product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
 
 - **`bordersquirrel.io`**: BorderSquirrel studio hub, live Ironbark and Obsidian design system gallery, and WorldBuilder.
 - **`jugular.bordersquirrel.io`**: Jugular by Bordersquirrel, a proprietary private-beta autonomous software factory.
@@ -12,7 +12,7 @@ Pure **Blood 0.0.26** shared design system and static product sites for the Bord
 - **`sightline.bordersquirrel.io`**: Polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.
 - **`bloodpool.bordersquirrel.io`**: Warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in.
 
-Built with Blood `0.0.26`, `BloodHeroUI v0.2.0`, and staged studio artwork.
+Built with Blood `0.0.27`, `BloodHeroUI v0.2.0`, and staged studio artwork.
 
 ## Design System Package
 
