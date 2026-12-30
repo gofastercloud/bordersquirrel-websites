@@ -2,51 +2,58 @@
 
 # BorderSquirrel Websites (`*.bordersquirrel.io`)
 
-Pure **Blood 0.0.27** shared design system and static product sites for the BorderSquirrel ecosystem, hosted on **Cloudflare Free Tier**:
+Pure **Blood 0.0.28** shared design system and static product sites for the nine BorderSquirrel web properties, deployed to **Cloudflare Workers Static Assets** (Free Tier):
 
-- **`bordersquirrel.io`**: BorderSquirrel studio hub, live Ironbark and Obsidian design system gallery, and HistoryBuff.
+- **`bordersquirrel.io`**: Studio hub, Ironbark and Obsidian design system showcase, and ecosystem index.
 - **`jugular.bordersquirrel.io`**: Jugular by Bordersquirrel, a proprietary private-beta autonomous software factory.
-- **`telltale.bordersquirrel.io`**: AI-first metrics engine written in Blood with Learning Mode and an 11-tool MCP server.
-- **`wireglass.bordersquirrel.io`**: Pure-Blood WebAssembly local packet analyser with zero upload egress.
-- **`cutaway.bordersquirrel.io`**: Scripted product demo studio delivering captioned launch films.
-- **`sightline.bordersquirrel.io`**: Polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.
-- **`bloodpool.bordersquirrel.io`**: Warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in.
+- **`telltale.bordersquirrel.io`**: MIT AI-first metrics engine with Learning Mode and an 11-tool MCP server.
+- **`wireglass.bordersquirrel.io`**: MIT browser-native WebAssembly packet analyser with zero upload egress.
+- **`cutaway.bordersquirrel.io`**: MIT scripted product demo studio delivering captioned launch films (poster plates live while final renders are in production).
+- **`sightline.bordersquirrel.io`**: MIT polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier.
+- **`bloodpool.bordersquirrel.io`**: MIT warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards.
+- **`pulpcms.bordersquirrel.io`**: MIT Git-native static CMS ([`gofastercloud/pulpcms`](https://github.com/gofastercloud/pulpcms)) powering all nine properties in `pulp.toml`.
+- **`historybuff.bordersquirrel.io`**: MIT offline-first causal worldbuilding engine ([`gofastercloud/historybuff`](https://github.com/gofastercloud/historybuff)) with dual-era calendars and bounded map layers.
 
-Built with Blood `0.0.27`, `BloodHeroUI v0.2.0`, and staged studio artwork.
+Root `package.blood` targets Blood `0.0.28` (`html` pinned to `refs/tags/v0.0.28`). The standalone design package `packages/bordersquirrel_design/` still declares Blood `0.0.26` until its lockfile advances.
+
+## Dual Build Pipeline
+
+This repository currently carries two static build layers:
+
+1. **Primary nine-site fleet (`pulp.toml`):** Built and gated by **PulpCMS** (`pulpcms --repo . build` and `pulpcms --repo . gate`) from `sites/<slug>/content/index.md`, `sites/<slug>/_headers`, `design/tokens.toml`, and `design/custom.css`. Covers all nine `*.bordersquirrel.io` properties, including `pulpcms` and `historybuff`.
+2. **Legacy pure-Blood generator (`src/main.blood`):** Built by `blood run`. Generates seven properties (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`) with BLAKE3-hashed CSS/JS/WOFF2/hero assets, `asset-manifest.json`, `trust/index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt`, and `_headers`. It does not yet emit `pulpcms` or `historybuff`, and some inline source strings inside `src/` still carry older `0.0.26` and legacy worldbuilding names pending a separate `.blood` code pass.
 
 ## Design System Package
 
-The shared BorderSquirrel Design System lives in `packages/bordersquirrel_design/` and exports canonical `bds.*` modules with `--bds-*` CSS custom properties and `.bds-*` classes:
+The shared BorderSquirrel Design System lives in `packages/bordersquirrel_design/` (`caps: []`, zero FFI, Blood `0.0.26` lockfile):
 
-- `src/tokens.blood`: Dual Ironbark (light editorial AAA) and Obsidian (dark telemetry AAA) OKLCH palettes with 1P `pkg/color` contrast checks and `pkg/ui.tokens` polarity mapping.
+- `src/tokens.blood`: Dual Ironbark (light editorial AAA) and Obsidian (dark telemetry AAA) OKLCH palettes with `pkg/color` contrast checks and `pkg/ui.tokens` polarity mapping.
 - `src/primitives.blood`: Semantic HTML and CSS primitives with `prefers-reduced-motion: reduce` safety rules.
 - `src/motifs.blood`: Geometric Border-Spiral brand marks with strict attribute escaping.
-- `src/web_kit.blood`: Pure 1P web adapter (`color`, `html`, `ui.tokens`) for accessible landmarks, meta tags, navigation, hero zones, and theme sheets.
-- `src/native_kit.blood`: Zero-FFI native/desktop adapter (`color`, `ui.tokens`) exporting resolved `color.Rgba` palettes, packed `0xRRGGBBAA` colours, window chrome, and widget styles for `pkg/ui` and `pkg/ui.desktop` hosts.
+- `src/web_kit.blood`: Pure 1P web adapter (`color`, `html`, `ui.tokens`) for accessible landmarks, metadata, navigation, hero zones, and theme sheets.
+- `src/native_kit.blood`: Zero-FFI native adapter exporting resolved `color.Rgba` palettes, packed `0xRRGGBBAA` colours, window chrome, and widget styles.
 
-## Properties, Benchmarks, and Media Slots
+## Documentation & Quickstart
 
-Each site builds to `dist/<slug>/` with pre-rendered semantic HTML5, BLAKE3-hashed CSS/JS/font/poster assets, `asset-manifest.json`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt`, `404.html`, `favicon.svg`, `trust/index.html`, and strict per-site Cloudflare `_headers`.
-
-- `bordersquirrel.io` presents the studio hub, design system specimen, and HistoryBuff overview.
-- `jugular.bordersquirrel.io` presents Jugular by Bordersquirrel with early-access workflow previews, strict public boundaries, and its lazy-hydrated 30-second Cutaway launch film.
-- `telltale.bordersquirrel.io` presents Telltale verified replay and Apple Silicon commit `2209af5` benchmark receipts below the fold, agent setup guidance, Learning Mode, the 11-tool MCP Explorer, and its lazy-hydrated 20-second Cutaway launch film.
-- `wireglass.bordersquirrel.io` presents Wireglass packet forensics, the JA4 filter playground, explicit loopback Ollama isolation, and its lazy-hydrated 24-second Cutaway launch film.
-- `cutaway.bordersquirrel.io` hosts all three rendered launch films (`jugular`, `telltale`, `wireglass`, 74 seconds total) with Australian-English WebVTT captions and cross-origin media headers.
-- `sightline.bordersquirrel.io` presents Sightline AST symbol-graph profiles, neutrality receipts, a pending below-the-fold benchmark matrix (workstation and CI runner caveats, zero unverified timings), and a poster-only `MediaStage` slot ready to upgrade when a Cutaway film ships.
-- `bloodpool.bordersquirrel.io` presents Bloodpool multiplexer routing modes, Layer-1 guard posture, neutrality receipts, a pending below-the-fold benchmark matrix (local daemon and live provider caveats, zero unverified numbers), and a poster-only `MediaStage` slot ready to upgrade when a Cutaway film ships.
-
-## Documentation & Verification
-
-- [Architecture Reference](ARCHITECTURE.md): Seven-site topology, dependency pins, verified benchmark table, Cutaway `MediaStage` slot matrix, and Cloudflare caching policy.
-- [Design System & QA Gates](docs/DESIGN_SYSTEM.md): OKLCH Ironbark and Obsidian tokens, WCAG AAA contrast invariants, component kit, `MediaStage` video contract, portable exports, and Lighthouse-readiness gates.
-- [SlopTotal Voice Report](docs/SLOPTOTAL_REPORT.md): Prose audit scores and automated threshold policy across all seven sites and public docs.
-- Automated QA suite: `src/verify/site_qa.blood` and `src/verify/site_qa_tests.blood` check landmarks, single `<h1>`, `alt` text and explicit image dimensions, `<track kind="captions">` on videos, `prefers-reduced-motion` CSS, strict-CSP script hygiene, zero legacy names across HTML, JS bundles, and `_headers`, SEO/OpenGraph tags, and the `< 100 KiB` initial HTML+CSS budget across all seven sites.
-- Recursive build audit: `src/verify/site_qa_audit.blood` runs at the end of `blood run` to scan `dist/**`, `docs/**`, and `README.md` for legacy tokens, Jugular IP leaks in `dist/jugular/**`, Sightline/Bloodpool neutrality breaches, and SlopTotal prose thresholds (`<= 25.0` average, `<= 35.0` peak).
+- [QUICKSTART.md](QUICKSTART.md): Local preview, Blood and PulpCMS commands, exact CLI flags, and troubleshooting.
+- [ARCHITECTURE.md](ARCHITECTURE.md): Nine-site topology, dual pipeline, Shipped vs Staged status, benchmark caveats, `MediaStage` slot matrix, and Cloudflare caching policy.
+- [SECURITY.md](SECURITY.md): Security headers across PulpCMS and the Blood generator, plus Shipped (wired) vs Staged (unwired) controls.
+- [CONTRIBUTING.md](CONTRIBUTING.md): Code, copy, accessibility, privacy, and verification rules.
+- [AGENTS.md](AGENTS.md): Repository rules and mandatory fail-closed PulpCMS release checklist.
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): OKLCH Ironbark and Obsidian tokens, WCAG AAA contrast invariants, component kit, and `MediaStage` contract.
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): Accessibility, Core Web Vitals, prose, security, and maintainability gates.
+- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md): STRIDE catalogue with Shipped (wired) vs Staged (unwired) mitigations.
+- [docs/SLOPTOTAL_REPORT.md](docs/SLOPTOTAL_REPORT.md): Prose scoring rubric and historical scorecard.
 
 ```sh
-blood run
 blood check
-BLOOD_DB=/tmp/bt-38 blood test
+BLOOD_DB=/tmp/bt-58 blood test
 bandage audit
+pulpcms --repo . build
+pulpcms --repo . gate
+python3 scripts/verify_live_fleet.py
 ```
+
+## Licence
+
+Public repository code and the BorderSquirrel Design System are MIT licensed ([LICENSE](LICENSE)). Jugular by Bordersquirrel is proprietary private-beta software.

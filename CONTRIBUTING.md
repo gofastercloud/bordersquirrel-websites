@@ -1,33 +1,38 @@
 # Contributing to BorderSquirrel Websites & BDS
 
-Thank you for contributing to the public `bordersquirrel-websites` repository and the shared **BorderSquirrel Design System (BDS)**.
+Thank you for contributing to `bordersquirrel-websites` and the shared **BorderSquirrel Design System (BDS)**.
 
-This repository generates the seven `*.bordersquirrel.io` static sites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`) in pure **Blood 0.0.26**, with zero React, Next.js, Vite, or npm dependencies.
+This repository manages all nine `*.bordersquirrel.io` properties (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`, `pulpcms`, `historybuff`) with **PulpCMS** (`pulp.toml`) and **Blood 0.0.28** (`package.blood`), with zero React, Next.js, Vite, or npm dependencies.
 
-For a fast local setup, start with [QUICKSTART.md](QUICKSTART.md).
+Start with [QUICKSTART.md](QUICKSTART.md) for local commands.
 
 ## 1. Repository Layout
 
 | Path | Responsibility |
 | --- | --- |
-| `src/main.blood` | Static site generator CLI, bundle extraction, manifest, crawler files, and per-site `_headers` |
-| `src/site_meta.blood` | `llms.txt` and RFC 9116 `.well-known/security.txt` emitters |
+| `pulp.toml` | Nine-site PulpCMS workspace definition, gates, robots policy, and security contact |
+| `sites/<slug>/` | Content Markdown, per-site `_headers`, media manifests, and staged assets for all nine sites |
+| `design/` | PulpCMS theme subset (`tokens.toml`, `custom.css`, `DESIGN.md`) |
+| `src/main.blood` | Seven-site pure-Blood generator CLI, BLAKE3 asset/bundle extraction, crawler files, and `_headers` |
+| `src/site_meta.blood` | Seven-site `llms.txt` and RFC 9116 `.well-known/security.txt` emitters |
 | `src/design/` | Site tokens, CSS emission, page shell, shared components, and `MediaStage` |
-| `src/sites/` | Content modules and paired `*_tests.blood` suites for all seven properties |
+| `src/sites/` | Seven site modules, `trust_pages.blood`, `github_releases_gen.blood`, and paired `*_tests.blood` |
 | `src/verify/` | Automated HTML/a11y/CSP QA checks and recursive post-build audit |
-| `packages/bordersquirrel_design/` | Zero-FFI pure 1P Blood `0.0.26` BDS package (`caps: []`) |
+| `packages/bordersquirrel_design/` | Zero-FFI pure 1P BDS package (`caps: []`, currently pinned to Blood `0.0.26`) |
+| `scripts/` | `verify_live_fleet.py` (9-site live verifier) and `sync_github_releases.py` (5-repo MIT sync) |
 | `assets/` | Staged hero artwork (`assets/hero/`) and self-hosted WOFF2 fonts (`assets/fonts/`) |
-| `deploy/cloudflare/` | Wrangler Static Assets configs (`.jsonc`) and baseline `_headers` |
-| `docs/` | Design system reference, architecture decisions, security decisions, and prose reports |
+| `deploy/cloudflare/` | Nine Wrangler Static Assets configs (`wrangler.<slug>.jsonc`) and baseline `_headers` |
+| `docs/` | Design reference, requirements, threat model, ADRs, SDR, and SlopTotal report |
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full pipeline diagram and caching policy.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the dual build pipeline and Shipped vs Staged status.
 
 ## 2. Prerequisites
 
-- **Blood `0.0.26`** (`blood --version`)
+- **Blood `0.0.28`** (`blood --version`)
 - **Bandage `0.2.0` or newer** (`bandage --version`)
-- **Python 3** (optional, for local static preview with `python3 -m http.server`)
-- **Wrangler** (optional, for previewing Cloudflare Workers Static Assets and `_headers`)
+- **PulpCMS** (`pulpcms --version`; installed workspace binary reports `0.1.0`)
+- **Python 3** (local preview and `scripts/*.py`)
+- **Wrangler** (optional, for Cloudflare Workers Static Assets preview and deploy)
 
 Optional pre-push hook:
 
@@ -35,44 +40,41 @@ Optional pre-push hook:
 git config core.hooksPath .githooks
 ```
 
-## 3. Making Changes
+## 3. Code, Copy & Boundary Rules
 
-Keep pull requests small, readable, and focused on one change.
+### Code & Tests
 
-### Code & Test Rules
+- **Pure Blood only:** Zero Node, npm, React, Next.js, Vite, or unpinned dependencies. Keep `package.lock` (Blood `0.0.28`) and `packages/bordersquirrel_design/package.lock` (currently `0.0.26`) pinned by Git commit SHA and `blake3:` digest.
+- **Complexity & size:** Respect [bandage.toml](bandage.toml) (`unused-variant = "error"`, `duplicate-function = "error"`, `new-access = "error"`, cognitive complexity `<= 25`). Production files must stay `<= 600` non-blank LOC; test files must stay `<= 800` non-blank LOC with zero `pub` items.
+- **Deterministic tests:** Pair code changes with focused `*_tests.blood` coverage. Zero wall-clock sleeps or elapsed-duration assertions in unit tests.
+- **Hero artwork:** Use staged imagery under `assets/hero/` (or `sites/<slug>/assets/hero/`). No hand-crafted SVGs for hero art.
 
-- **Pure Blood `0.0.26` only:** Do not introduce Node, npm, React, Next.js, Vite, or unpinned dependencies. Dependencies in `package.lock` and `packages/bordersquirrel_design/package.lock` must stay pinned by Git commit SHA and `blake3:` digest.
-- **Complexity & size:** Respect [bandage.toml](bandage.toml) (`unused-variant = "error"`, `duplicate-function = "error"`, `new-access = "error"`, cognitive complexity `<= 25`). Keep production files at or below 600 non-blank lines and test files at or below 800 non-blank lines with zero `pub` items.
-- **Deterministic tests:** Pair code changes with focused `*_tests.blood` coverage. Do not use wall-clock sleeps or elapsed-duration assertions in unit tests.
-- **Zero hand-crafted hero SVGs:** Store staged hero imagery under `assets/hero/` and reuse `bds.media.render_media_stage` for poster and captioned video slots.
+### Copy, Accessibility & Privacy
 
-### Copy, Accessibility & Privacy Rules
-
-- **Australian English:** Use Australian spelling in prose, UI copy, captions, and docs (`colour`, `licence`, `analyse`, `analyser`, `behaviour`, `artefact`, `summarise`, `prioritise`, `visualise`, `optimise`).
-- **Plain, direct prose:** The post-build audit checks rendered site HTML, `docs/**`, and [README.md](README.md) against SlopTotal thresholds (`<= 25.0` average, `<= 35.0` peak). Avoid hype phrases, filler hedges, and unnecessary em dashes.
-- **Accessibility:** Maintain WCAG AAA contrast across Ironbark and Obsidian tokens, keep visible `:focus-visible` outlines, preserve `prefers-reduced-motion: reduce` fallbacks, use a single `<h1>` per page, and supply `alt` text, explicit image dimensions, and `<track kind="captions" srclang="en-AU">` for videos.
-- **Strict CSP & loopback isolation:** Never add inline executable `<script>` blocks, inline `on*=` event handlers, `javascript:` URIs, or third-party `<script src>` origins. Keep `http://127.0.0.1:11434` loopback `connect-src` scoped to `wireglass.bordersquirrel.io` only.
-- **Public boundaries & zero secrets:** Never commit API keys, credentials, tokens, or private repository references. Keep `sightline` and `bloodpool` strictly neutral with zero cross-links to Jugular, and keep `jugular` copy high-level (`Jugular by Bordersquirrel`, proprietary private beta) with zero internal implementation details or repository links.
+- **Australian English:** Use Australian spelling in prose, copy, captions, and docs (`colour`, `licence`, `analyse`, `analyser`, `behaviour`, `artefact`, `summarise`, `prioritise`, `visualise`, `optimise`, `zeroise`).
+- **Plain prose & SlopTotal:** Keep copy direct and free of hype words, filler hedges, and em-dashes. Three thresholds apply: `site_qa_audit.blood` enforces `<= 25.0` average / `<= 35.0` peak during `blood run`; `pulp.toml` sets `slop_max = 20`; editorial target in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) is `<= 15.0` average / `<= 25.0` peak.
+- **Accessibility:** Maintain WCAG AAA contrast across Ironbark and Obsidian tokens, visible `:focus-visible` outlines, `prefers-reduced-motion: reduce` fallbacks, one `<h1>` per page, `alt` text with explicit image dimensions, and `<track kind="captions" srclang="en-AU">` on videos.
+- **Strict CSP & loopback isolation:** Zero inline executable `<script>` blocks, inline `on*=` handlers, `javascript:` URIs, or third-party `<script src>` origins. Keep `http://127.0.0.1:11434` (`connect-src`) and `'wasm-unsafe-eval'` scoped to `wireglass.bordersquirrel.io` only.
+- **Naming & public boundaries:** Refer to the worldbuilding engine as **HistoryBuff** (`historybuff.bordersquirrel.io`, [`gofastercloud/historybuff`](https://github.com/gofastercloud/historybuff)) and the static CMS as **PulpCMS** (`pulpcms.bordersquirrel.io`, [`gofastercloud/pulpcms`](https://github.com/gofastercloud/pulpcms)). Keep `sightline` and `bloodpool` strictly neutral (zero links to Jugular), and keep `jugular` copy high-level (`Jugular by Bordersquirrel`, proprietary private beta) with zero internal mechanism leaks or public repository links.
 
 ## 4. Required Verification
 
-Run all four checks before opening a pull request:
+Before opening a pull request touching `.blood` code or content:
 
 ```sh
-blood run
 blood check
 BLOOD_DB=/tmp/bt-contrib blood test
 bandage audit
+pulpcms --repo . build
+pulpcms --repo . gate
 ```
 
-Every check must exit `0` with zero errors. Using a dedicated `BLOOD_DB` path keeps test runs isolated when multiple terminals are active.
-
-Check rendered output visually at both desktop and mobile widths (`390px`) whenever you edit layout, navigation, CSS, or hero plates.
+For documentation-only changes, verify cross-links, spelling, and line limits, and run `BLOOD_DB=/tmp/bt-contrib blood test` (which checks the Blood package cleanly). Check rendered layouts at desktop and `390px` mobile widths when modifying CSS, navigation, or hero plates.
 
 ## 5. Security & Reporting
 
-Do not open public issues with exploit details, sensitive captures, or live payloads. Follow [SECURITY.md](SECURITY.md) or send a private report to `mailto:security@bordersquirrel.io`.
+Do not open public issues with exploit details, sensitive captures, or live payloads. Follow [SECURITY.md](SECURITY.md) or email `mailto:security@bordersquirrel.io`.
 
 ## 6. Licence
 
-By contributing to this repository, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+By contributing to this repository, you agree that your contributions are licensed under the [MIT Licence](LICENSE).

@@ -1,84 +1,69 @@
 # Security Policy & Baseline
 
-Security posture, edge header contract, supply-chain rules, and vulnerability reporting for `bordersquirrel-websites` (`*.bordersquirrel.io`).
+Security posture, HTTP edge headers, supply-chain controls, and vulnerability reporting for `bordersquirrel-websites` (all nine `*.bordersquirrel.io` properties).
 
 ## 1. Security Model
 
-BorderSquirrel websites are static-first documents generated in pure Blood `0.0.25` and served from Cloudflare Workers Static Assets with zero server-side runtime state, zero user accounts, zero cookies, and zero third-party analytics or ad scripts.
+BorderSquirrel websites are static-first documents served from Cloudflare Workers Static Assets with zero server-side runtime state, zero user accounts, zero cookies, and zero third-party analytics or ad scripts.
 
 Three boundaries govern risk:
 
-1. **Build-time generator (`src/main.blood`):** holds `[.Fs, .Stdio, .Clock]` capabilities only. No network capability is declared in `package.blood` or `packages/bordersquirrel_design/package.blood`.
-2. **Browser execution boundary (per-site `_headers`):** restricts script, style, media, font, framing, and network egress via HTTP response headers enforced before page code runs.
-3. **Supply chain (`package.lock`, `packages/bordersquirrel_design/package.lock`):** pins every Blood and `BloodHeroUI v0.2.0` dependency by Git commit and BLAKE3 content hash.
+1. **Build-time generator (`src/main.blood`):** Root `package.blood` (Blood `0.0.28`) holds `[.Fs, .Stdio, .Clock]` only, with zero network capability. Standalone `packages/bordersquirrel_design/package.blood` (still pinned to Blood `0.0.26`) declares `caps: []`.
+2. **Browser execution boundary (`_headers`):** Enforced per site before page code runs. Note that two header emitters exist during migration: **PulpCMS** (`sites/<slug>/_headers`, nine sites) and the **Blood generator** (`render_site_headers()` in `src/main.blood`, seven sites).
+3. **Supply chain (`package.lock`, `packages/bordersquirrel_design/package.lock`):** Pins every Blood dependency by Git tag, commit SHA, and `blake3:` digest.
 
-## 2. HTTP Security Headers: Active Baseline vs Target Hardening
+## 2. HTTP Security Headers: PulpCMS Fleet vs Blood Generator
 
-This table documents both what `render_site_headers()` currently emits per site and the hardened target codified in [SDR-001](docs/sdr/SDR-001-strict-csp-zero-inline-js-and-per-site-connect-src.md).
+| Header | PulpCMS `sites/*/_headers` (9 sites) | Blood `render_site_headers()` (7 sites) | Status |
+| --- | --- | --- | --- |
+| `CSP script-src` | `'self'` on 8 sites; `'self' 'wasm-unsafe-eval'` on `wireglass` | `'self'` on all 7 sites (zero `'unsafe-inline'`, zero `'unsafe-eval'`) | **Shipped (wired)** |
+| `CSP style-src` | `'self'` (zero `'unsafe-inline'`) | `'self' 'unsafe-inline'` | **Shipped (wired)** in PulpCMS; **Staged (unwired)** in `src/main.blood` and `deploy/cloudflare/_headers` |
+| `CSP connect-src` | `'self'` on 8 sites; `'self' http://127.0.0.1:11434` on `wireglass` only | `'self'` on 6 sites; `'self' http://127.0.0.1:11434` on `wireglass` only | **Shipped (wired)** |
+| `CSP img-src` / `media-src` / `font-src` | `'self' https://*.bordersquirrel.io` / `'self' https://cutaway.bordersquirrel.io` / `'self'` | Same | **Shipped (wired)** |
+| `CSP object-src` / `base-uri` / `frame-ancestors` / `form-action` | `'none'` / `'self'` / `'none'` / `'self'` | Same | **Shipped (wired)** |
+| `CSP upgrade-insecure-requests` | Enabled on 8 sites; omitted on `wireglass` | Enabled on 6 sites; omitted on `wireglass` | **Shipped (wired)** |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | Same | **Shipped (wired)** |
+| `X-Content-Type-Options` / `X-Frame-Options` | `nosniff` / `DENY` | Same | **Shipped (wired)** |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Same | **Shipped (wired)** |
+| `Permissions-Policy` | Disables `accelerometer`, `camera`, `geolocation`, `gyroscope`, `magnetometer`, `microphone`, `payment`, `usb` | Same | **Shipped (wired)** |
+| `Cross-Origin-Opener-Policy` | `same-origin` | `same-origin` | **Shipped (wired)** |
+| `Cross-Origin-Resource-Policy` | `same-origin` (`cross-origin` + `ACAO: https://bordersquirrel.io` on `cutaway` `.webm`/`.mp4`/`.vtt`) | `same-origin` (`cross-origin` + `ACAO: *` on `cutaway` `.webm`/`.mp4`/`.vtt`) | **Shipped (wired)** (scoped origin in PulpCMS) |
+| `Cross-Origin-Embedder-Policy` | Not set | Not set | **Staged (unwired)** (planned `require-corp` on `wireglass` when `SharedArrayBuffer` threads ship) |
 
-| Header | Active Per-Site Output (`render_site_headers()`) | Target Hardened Contract (SDR-001) |
+## 3. Control Inventory: Shipped (wired) vs Staged (unwired)
+
+| Control | Status | Evidence in Repository |
 | --- | --- | --- |
-| `Content-Security-Policy` `script-src` | `'self'` (zero `'unsafe-inline'`, zero `'unsafe-eval'`) | `'self'`; external BLAKE3-hashed `.js` bundles only |
-| `Content-Security-Policy` `style-src` | `'self' 'unsafe-inline'` | `'self'`; move remaining inline style rules into hashed external CSS |
-| `Content-Security-Policy` `connect-src` | Per-site isolation active: `'self'` on `hub`, `jugular`, `telltale`, `cutaway`; `'self' http://127.0.0.1:11434` on `wireglass` only | Same strict per-site isolation |
-| `Content-Security-Policy` `img-src` | `'self' https://*.bordersquirrel.io` | `'self' https://*.bordersquirrel.io` |
-| `Content-Security-Policy` `media-src` | `'self' https://cutaway.bordersquirrel.io` | `'self' https://cutaway.bordersquirrel.io` |
-| `Content-Security-Policy` `font-src` | `'self'` | `'self'` |
-| `Content-Security-Policy` `object-src` | `'none'` | `'none'` |
-| `Content-Security-Policy` `base-uri` | `'self'` | `'self'` |
-| `Content-Security-Policy` `frame-ancestors` | `'none'` | `'none'` |
-| `Content-Security-Policy` `form-action` | `'self'` | `'self'` |
-| `Content-Security-Policy` `upgrade-insecure-requests` | Enabled on `hub`, `jugular`, `telltale`, `cutaway`; omitted on `wireglass` for loopback HTTP Ollama | Same per-site behaviour |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | `max-age=63072000; includeSubDomains; preload` |
-| `X-Content-Type-Options` | `nosniff` | `nosniff` |
-| `X-Frame-Options` | `DENY` | `DENY` |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | `accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()` | Same, keeping new browser sensor APIs disabled by default |
-| `Cross-Origin-Opener-Policy` (COOP) | `same-origin` | `same-origin` |
-| `Cross-Origin-Resource-Policy` (CORP) | `same-origin` (`cross-origin` + `Access-Control-Allow-Origin: *` on `cutaway` `.webm`/`.mp4`/`.vtt`) | Same scoped media policy |
-| `Cross-Origin-Embedder-Policy` (COEP) | Not yet set | `require-corp` on `wireglass.bordersquirrel.io` when WASM threads (`SharedArrayBuffer`) are enabled |
+| Zero npm / Node runtime dependencies | **Shipped (wired)** | Root `package.blood`, `packages/bordersquirrel_design/package.blood`, no `package.json` |
+| Commit SHA + `blake3:` lockfile pinning | **Shipped (wired)** | `package.lock` (`v0.0.28`), `packages/bordersquirrel_design/package.lock` (`v0.0.26`) |
+| Build capability confinement (no `.Net`) | **Shipped (wired)** | `package.blood` (`[.Fs, .Stdio, .Clock]`), `bordersquirrel_design` (`caps: []`) |
+| `pkg/html` default escaping & JSON-LD breakout neutralisation | **Shipped (wired)** | `encode_json_ld_string()`, `escape_json_ld_script()` in `src/sites/trust_pages.blood` |
+| Script hygiene, zero inline executable `<script>`, legacy-token & neutrality checks | **Shipped (wired)** | `src/verify/site_qa.blood`, `src/verify/site_qa_audit.blood` |
+| `find_jugular_ip_leaks()` string guard on `dist/jugular/**` | **Shipped (wired)** | `src/verify/site_qa_audit.blood` (invoked by `bds.web.main`) |
+| Live 9-site header, WOFF2, CSP, and 390px Chromium check | **Shipped (wired)** | `scripts/verify_live_fleet.py` (stdlib + headless Chromium CDP) |
+| Unauthenticated allowlist check in GitHub release sync | **Shipped (wired)** | `scripts/sync_github_releases.py` (5 MIT repos only; rejects private or non-MIT repos) |
+| `style-src 'self'` across Blood generator & fallback `_headers` | **Staged (unwired)** | Shipped in `sites/*/_headers`; `src/main.blood` and `deploy/cloudflare/_headers` still emit `'unsafe-inline'` |
+| `COEP: require-corp` for `wireglass` WASM threads | **Staged (unwired)** | Neither `sites/wireglass/_headers` nor `src/main.blood` emits COEP |
+| Ed25519 attestation verification (`.bsq/attestation-keys.pub`) | **Staged (unwired)** | Public key file exists on disk; no verifier in `src/` or `scripts/` reads it |
+| Jugular factory-side `MediaAssetWarrant`, Seatbelt, and Landlock sandboxes | **Staged (unwired)** | External to this static-site repository; not implemented or invoked by `src/` |
+| Automated CI workflow & hosted Lighthouse CI | **Staged (unwired)** | No `.github/` directory exists in this repository |
+| Blood `0.0.28` bump for `packages/bordersquirrel_design/` | **Staged (unwired)** | Still pinned to `v0.0.26` |
+| `pulpcms` / `historybuff` integration into `src/` & `sync_github_releases.py` | **Staged (unwired)** | Built via PulpCMS; absent from `bds.web.all_sites()` and `PUBLIC_MIT_REPOS` |
 
-## 3. Content & Scripting Hygiene
+## 4. Per-Site Local Ollama Isolation (`wireglass` Only)
 
-`src/verify/site_qa.blood` enforces these rules on every rendered page during `blood test`:
+Only `wireglass.bordersquirrel.io` may communicate with a visitor's loopback Ollama daemon (`http://127.0.0.1:11434`). The other eight properties never receive `127.0.0.1:11434` in `connect-src`.
 
-- Zero inline event handlers (`onclick=`, `onload=`, `onerror=`, `onmouseover=`, and siblings).
-- Zero `javascript:` URIs in `href`, `src`, or `action`.
-- Zero dynamic code execution (`eval(`, `new Function(`, `document.write(`).
-- Zero inline executable `<script>` blocks (`extract_script_bundles()` moves executable scripts to external BLAKE3-hashed `.js` bundles).
-- Zero third-party `<script src>` origins (only same-origin `/` or `./` paths or `https://*.bordersquirrel.io/`; `application/ld+json` is exempt).
-- All HTML interpolation goes through `pkg/html` (`html.Buffer`), which escapes attribute and text content. `raw_trusted` is reserved for static internal SVG motifs and audited stylesheet output.
+- Pin `OLLAMA_ORIGINS=https://wireglass.bordersquirrel.io` explicitly (never `*`, `http://localhost:*`, or `0.0.0.0`).
+- Keep PCAP/PCAPNG bytes and `SSLKEYLOGFILE` material in volatile WASM/tab memory only.
+- Fail cleanly offline when Ollama is unavailable.
 
-### Remaining Migration Item for Zero `'unsafe-inline'`
+## 5. Supported Versions & Vulnerability Reporting
 
-`style-src` retains `'unsafe-inline'` while remaining inline `<style>` / `style="..."` rules move into BLAKE3-hashed external `.css` files (`extract_style_bundles()` in `src/design/assets.blood` already handles external CSS bundle emission).
+Only the latest commit on the default branch deployed to `*.bordersquirrel.io` receives security updates. RFC 9116 metadata is published at `/.well-known/security.txt` (`mailto:security@bordersquirrel.io`, expiry `2027-12-31T23:59:59Z`).
 
-## 4. Per-Site Local Ollama Isolation
+1. Do **not** open a public issue with exploit details, sensitive captures, or live payloads.
+2. Email a concise private report stating the affected hostname or file path, reproduction steps, expected versus observed headers or behaviour, and impact.
+3. Maintainers acknowledge reports within 48 hours and prioritise CSP bypasses, lockfile hash mismatches, and credential exposure ahead of feature work.
 
-Only `wireglass.bordersquirrel.io` legitimately communicates with a user's loopback Ollama daemon (`http://127.0.0.1:11434`) for local packet-summary triage. `hub`, `jugular`, `telltale`, and `cutaway` never receive `http://127.0.0.1:11434` in `connect-src`, reducing blast radius if a content defect ever appears on a marketing page.
-
-Loopback rules for `wireglass`:
-
-- Use `http://127.0.0.1:11434` explicitly, never `http://localhost:*` wildcards or `0.0.0.0`.
-- Keep all PCAP/PCAPNG bytes and `SSLKEYLOGFILE` material in volatile WASM/tab memory; never write them to `localStorage`, `sessionStorage`, or IndexedDB.
-- Fail gracefully offline when Ollama is not running.
-
-## 5. Supply-Chain & Capability Controls
-
-- **Zero npm / Node toolchain:** Eliminates `node_modules`, post-install scripts, and transitive npm audit risk.
-- **Lockfile integrity:** Every dependency in `package.lock` and `packages/bordersquirrel_design/package.lock` carries a `blake3:` digest and exact Git commit SHA. Unpinned tags or mutable branches are rejected.
-- **FFI allow-list:** The base `bordersquirrel_design` package uses zero FFI and `caps: []`. In the `BloodHeroUI v0.2.0` theme package, only `ui` declares `allow_ffi: true`, restricted to `allow_callbacks: ["blood_ui_live_relayout_cb"]`.
-- **Media provenance:** Hero imagery in `assets/hero/` is staged Nano Banana 3 output governed by signed `MediaAssetWarrant` checks in the Jugular factory before landing.
-- **Secrets:** No API keys, tokens, private keys, or credentials belong in this repository, Wrangler configs, or static assets.
-
-## 6. Supported Versions & Vulnerability Reporting
-
-Only the latest commit on the default branch deployed to `*.bordersquirrel.io` receives security updates. RFC 9116 contact metadata is published at `/.well-known/security.txt`.
-
-To report a security issue:
-
-1. Do **not** open a public issue with exploit details, PCAP samples containing secrets, or live payloads.
-2. Provide a concise private report containing the affected hostname or file path, reproduction steps, expected versus observed headers or behaviour, and impact.
-3. Maintainers acknowledge reports within 48 hours and prioritise critical CSP bypasses, supply-chain hash mismatches, or credential exposure ahead of feature work.
-
-See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for the STRIDE threat catalogue and [docs/sdr/SDR-001-strict-csp-zero-inline-js-and-per-site-connect-src.md](docs/sdr/SDR-001-strict-csp-zero-inline-js-and-per-site-connect-src.md) for the binding security decision.
+See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for the STRIDE catalogue and [docs/sdr/SDR-001-strict-csp-zero-inline-js-and-per-site-connect-src.md](docs/sdr/SDR-001-strict-csp-zero-inline-js-and-per-site-connect-src.md) for the header decision record.

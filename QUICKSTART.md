@@ -1,54 +1,46 @@
-# 60-Second BDS Quickstart
+# BorderSquirrel Quickstart
 
-Build, preview, and verify all seven `*.bordersquirrel.io` sites and the shared **BorderSquirrel Design System (BDS)** in pure **Blood 0.0.26**. Zero npm, React, Next.js, or Vite setup required.
+Build, gate, preview, and verify all nine `*.bordersquirrel.io` properties using **PulpCMS** (`pulp.toml`) and **Blood 0.0.28** (`package.blood`). Zero npm, React, Next.js, or Vite setup required.
 
-## Prerequisites (~5 seconds)
+## Prerequisites
 
-Confirm the Blood toolchain and Bandage linter are on your `PATH`:
+Confirm the installed tools on your `PATH`:
 
 ```sh
 blood --version
 bandage --version
+pulpcms --version
+python3 --version
 ```
 
-Expected toolchain: Blood `0.0.26` and Bandage `0.2.0` (or newer). Python 3 (`python3 --version`) is handy for local static preview.
+Observed workspace versions:
 
-## 1. Build All Sites (~15 seconds)
+- `blood 0.0.28 (#43475fb3, store vintage #b6a0044a)`
+- `bandage 0.2.0`
+- `pulpcms` CLI prints `0.1.0` (`pulp.toml` header comment notes schema `v0.1.3`)
+- Python 3 (used for local static preview, `scripts/verify_live_fleet.py`, and `scripts/sync_github_releases.py`)
 
-Generate all seven static sites into `dist/` and run the recursive post-build audit:
+## 1. PulpCMS Nine-Site Build & Gate (Primary Release Path)
+
+`pulp.toml` declares all nine properties (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`, `pulpcms`, `historybuff`):
 
 ```sh
-blood run
+pulpcms --repo . build
+pulpcms --repo . gate
 ```
 
-`blood run` builds `dist/{hub,jugular,telltale,wireglass,cutaway,sightline,bloodpool}/` with:
+`pulpcms --help` lists these exact flags and commands:
 
-- pre-rendered semantic HTML5 (`index.html`, `trust/index.html`, `404.html`)
-- BLAKE3-hashed CSS, JS, WOFF2 fonts, and hero poster assets (`assets/`, `asset-manifest.json`)
-- crawler and security files (`robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt`, `favicon.svg`)
-- strict per-site Cloudflare `_headers`
-
-At the end of the build, `src/verify/site_qa_audit.blood` automatically scans `dist/**`, `docs/**`, and [README.md](README.md) for forbidden legacy tokens, public boundary breaches, and SlopTotal prose thresholds (`<= 25.0` average, `<= 35.0` peak). A successful run prints `PASS audit:` and exits `0`.
-
-## 2. Preview Locally (~10 seconds)
-
-Serve any built site over loopback with zero extra packages:
-
-```sh
-python3 -m http.server 8787 --bind 127.0.0.1 --directory dist/hub
+```text
+Usage: pulpcms [--repo <path>] <command> [args]
+Commands: init, build, serve, mcp, media, release, verify-live, gate, run, version, help
 ```
 
-Open `http://127.0.0.1:8787/`. Swap `dist/hub` for `dist/jugular`, `dist/telltale`, `dist/wireglass`, `dist/cutaway`, `dist/sightline`, or `dist/bloodpool` to inspect another property.
+`pulpcms --repo . gate` fails closed against `[gates]` in `pulp.toml` (`a11y = true`, `seo = true`, `lighthouse_min = 90`, `slop_max = 20`).
 
-> Note: `python3 -m http.server` serves static files without applying `_headers`. To test CSP, CORP, COOP, and routing rules locally with Wrangler (when already installed globally), run:
->
-> ```sh
-> wrangler dev --config deploy/cloudflare/wrangler.hub.jsonc
-> ```
+## 2. Pure-Blood Build & Mechanical Checks (Seven-Site Generator)
 
-## 3. Run QA & Mechanical Checks (~30 seconds)
-
-Run the same gates enforced before merge:
+Run the Blood `0.0.28` checks, unit tests, and Bandage audit:
 
 ```sh
 blood check
@@ -56,33 +48,70 @@ BLOOD_DB=/tmp/bt-bds blood test
 bandage audit
 ```
 
-| Command | What it verifies |
-| --- | --- |
-| `blood check` | Type-checks the generator and imported packages under Blood `0.0.26` |
-| `BLOOD_DB=/tmp/bt-bds blood test` | Runs unit tests for tokens, WCAG AAA contrast, components, all seven sites, HTML/a11y/CSP QA, responsive CSS guards, and the `< 100 KiB` initial HTML+CSS budget |
-| `bandage audit` | Enforces [bandage.toml](bandage.toml) rules (`unused-variant`, `duplicate-function`, `new-access`, cognitive complexity `<= 25`) |
+To build the seven properties defined in `src/main.blood` (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`) and run the recursive post-build audit:
 
-## Using the Shared BDS Package
+```sh
+blood run
+```
 
-The standalone design package lives in `packages/bordersquirrel_design/` (`caps: []`, pure 1P Blood `0.0.26` dependencies: `color`, `html`, `ui.tokens`) and exports:
+`blood run` writes `dist/<slug>/` with BLAKE3-hashed assets, `asset-manifest.json`, `trust/index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt`, and `_headers`, then invokes `audit_dist_and_docs("dist", "docs", "README.md")` (`25.0` average / `35.0` peak SlopTotal). It does **not** build `pulpcms` or `historybuff`.
 
-- `tokens.blood`: Dual Ironbark (light editorial AAA) and Obsidian (dark telemetry AAA) OKLCH palettes with contrast checks
-- `primitives.blood`: Semantic HTML/CSS helpers with `prefers-reduced-motion: reduce` safety
-- `motifs.blood`: Minimal geometric Border-Spiral marks with strict attribute escaping
-- `web_kit.blood`: Pure 1P web adapter for landmarks, metadata, navigation, hero zones, and theme sheets
-- `native_kit.blood`: Zero-FFI desktop/native adapter exporting resolved RGBA palettes and widget styles
+## 3. Preview Locally
+
+Serve any built site over loopback:
+
+```sh
+python3 -m http.server 8787 --bind 127.0.0.1 --directory dist/hub
+```
+
+Swap `dist/hub` for `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`, `pulpcms`, or `historybuff`.
+
+`python3 -m http.server` does not apply `_headers`. To test Cloudflare Workers Static Assets headers and routing locally (when Wrangler is installed):
+
+```sh
+wrangler dev --config deploy/cloudflare/wrangler.hub.jsonc
+```
+
+## 4. Helper Scripts & Live Verification
+
+### Nine-Site Live Fleet Verifier
+
+```sh
+python3 scripts/verify_live_fleet.py
+```
+
+Verified CLI flags from `scripts/verify_live_fleet.py`:
+
+- `--sites <csv>`: subset of site slugs (default: all nine)
+- `--url-override slug=url`: repeatable URL override for staging or local checks
+- `--chrome <path>`: explicit Chromium or Google Chrome executable path
+- `--timeout <seconds>`: per-request timeout (default: `20.0`)
+- `--skip-http`: skip direct HTTP/header/WOFF2 checks
+- `--skip-browser`: skip headless Chromium `390x844` checks
+- `--json`: emit JSON report to stdout
+
+### Public MIT GitHub Release Sync
+
+```sh
+python3 scripts/sync_github_releases.py --self-test
+python3 scripts/sync_github_releases.py --check
+```
+
+Verified CLI flags: `--output <path>` (default: `src/sites/github_releases_gen.blood`), `--timeout <seconds>` (default: `15.0`), `--check`, `--self-test`. Strictly queries five allowlisted public MIT repos (`telltale`, `sightline`, `bloodpool`, `wireglass`, `cutaway`).
 
 ## Quick Troubleshooting
 
-- **Test DB lock or stale state:** Choose a fresh path, for example `BLOOD_DB=/tmp/bt-clean blood test`.
-- **Audit failure after editing copy:** Read the `FAIL audit:` line printed by `blood run` on stderr; it names the exact file and check (`legacy-token`, `neutrality-leak`, `sloptotal-avg`, or `sloptotal-peak`).
-- **Missing CSP headers in local preview:** Inspect `dist/<slug>/_headers` directly, or serve with `wrangler dev --config deploy/cloudflare/wrangler.<slug>.jsonc`.
+- **Test DB lock or stale state:** Use a fresh path such as `BLOOD_DB=/tmp/bt-clean blood test`.
+- **Audit failure on `blood run`:** Check the `FAIL audit:` line on stderr; it names the exact file and check (`legacy-token`, `jugular-ip-leak`, `neutrality-leak`, `sloptotal-avg`, or `sloptotal-peak`).
+- **Two different build outputs in `dist/`:** Run `pulpcms --repo . build` last before deploying the nine-site fleet so `dist/pulpcms`, `dist/historybuff`, and `sites/*/_headers` match `pulp.toml`.
+- **`packages/bordersquirrel_design/` toolchain mismatch:** Root `package.blood` is `0.0.28`; the standalone design package still declares `0.0.26`.
 
 ## Next Steps
 
-- [README.md](README.md): Ecosystem overview and site summary
-- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): Tokens, contrast gates, component kit, and `MediaStage` contract
-- [ARCHITECTURE.md](ARCHITECTURE.md): Build pipeline, benchmark scopes, and Cloudflare caching policy
-- [CONTRIBUTING.md](CONTRIBUTING.md): Code, prose, accessibility, and privacy contribution rules
-- [SECURITY.md](SECURITY.md): Security headers baseline and vulnerability reporting
+- [README.md](README.md): Ecosystem summary and links
+- [ARCHITECTURE.md](ARCHITECTURE.md): Dual build layers, Shipped vs Staged status, and caching policy
+- [AGENTS.md](AGENTS.md): Mandatory fail-closed PulpCMS release checklist
+- [CONTRIBUTING.md](CONTRIBUTING.md): Code, prose, accessibility, and privacy rules
+- [SECURITY.md](SECURITY.md): Security headers and vulnerability reporting
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): Tokens, contrast gates, and `MediaStage` contract
 - [LICENSE](LICENSE): MIT Licence
