@@ -6,6 +6,7 @@ status = "published"
 author = "Dave Barton"
 locale = "en-AU"
 template = "home"
+eyebrow = "Polyglot AST symbol-graph"
 og_image = "https://sightline.bordersquirrel.io/hero/sightline_poster.jpg"
 canonical_url = "https://sightline.bordersquirrel.io/"
 tags = ["ast", "symbol-graph", "code-intelligence", "open-source"]
@@ -13,8 +14,6 @@ description = "MIT open-source polyglot AST symbol-graph (v0.1.1), change-scope 
 +++
 
 # Give coding agents exact code scope before they edit.
-
-Polyglot AST symbol-graph.
 
 Index polyglot syntax trees into one local symbol-graph, compute minimal change-scope closures, pack compact signature capsules, and verify edits with AST ChangeContracts. Zero language lock-in.
 
@@ -26,12 +25,13 @@ Index polyglot syntax trees into one local symbol-graph, compute minimal change-
 
 ## Core Guarantees
 
+- **5 supported languages:** Blood, Rust, Go, TypeScript/JavaScript, and Python.
 - **v0.1.1 current release:** MIT open source at `github.com/gofastercloud/sightline`.
 - **Under 2 KiB signature capsule:** Strict byte cap for compact contract context.
 - **Offline execution posture:** Local syntax parsing without running build scripts.
 - **Zero language lock-in:** Works across mixed-language repositories without an LSP.
 
-## Capability Profiles
+## Capability Profiles {#profiles}
 
 Read exact symbols and contracts, never bloated file dumps. Every pass runs offline against local syntax trees with zero language plugin server required.
 
@@ -41,6 +41,12 @@ Read exact symbols and contracts, never bloated file dumps. Every pass runs offl
 - **ChangeContracts:** Compares edited syntax trees against declared AST ChangeContracts. Halts CI when an edit violates a declared structural rule.
 - **Local posture:** Runs strictly offline without executing repository build scripts. Rejects symlink escapes and stops immediately on unauthorised traversal.
 
+### Quickstart (Install and Build)
+
+```sh
+git clone https://github.com/gofastercloud/sightline && cd sightline && blood build --release
+```
+
 ### Example Invocations (CLI Contract)
 
 ```sh
@@ -49,6 +55,19 @@ sightline closure --diff HEAD~1 --depth 2
 sightline capsule --symbol auth::verify --max-bytes 2048
 sightline verify --contract ./change-contract.json
 sightline check --offline --no-follow-symlinks .
+```
+
+### Sample Signature Capsule Output
+
+Illustrative output shape for `sightline capsule --symbol auth::verify --max-bytes 2048` (strictly capped below 2 KiB):
+
+```text
+symbol: auth::verify (fn, pub)
+sig:    verify(token: &str, clock_s: u64) -> Result<Claims, AuthError>
+file:   src/auth/verify.rs:42
+calls:  auth::decode_header, auth::check_expiry, crypto::verify_sig
+called: http::middleware::require_auth, cli::whoami
+bytes:  290 / 2048 (truncated: false)
 ```
 
 ## Zero Runtime Lock-In
@@ -61,7 +80,7 @@ Sightline stays independent of your application language. Keep your existing com
 
 **Not for:** replacing runtime integration tests, fuzzing, or human review of business logic.
 
-## Benchmark Plan and Scope
+## Benchmark Plan and Scope {#benchmarks}
 
 No synthetic or estimated timings sit on this page. Each workload below will record hardware specs, commit SHA, and cold versus warm conditions once published at [gofastercloud/sightline](https://github.com/gofastercloud/sightline).
 
