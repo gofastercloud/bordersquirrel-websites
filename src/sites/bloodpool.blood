@@ -86,7 +86,7 @@ pub fn bloodpool_trust_receipts() -> Vec<BloodpoolReceipt> {
         BloodpoolReceipt { area: "Language lock-in", value: "None", scope: "Named for the BorderSquirrel ecosystem, yet any coding agent or HTTP client connects with zero Blood lock-in." },
         BloodpoolReceipt { area: "Guard posture", value: "Fail-closed Layer 1", scope: "DLP, SSRF, and residency policies reject non-compliant outbound calls before provider dispatch." },
         BloodpoolReceipt { area: "Telemetry", value: "Optional Telltale", scope: "Native optional metrics export to Telltale when configured; standalone runs need no collector." },
-        BloodpoolReceipt { area: "Site policy", value: "Headers pending", scope: "Static HTML5 with zero third-party trackers. Per-host CSP, COOP, and CORP headers plus external JS bundles await site build wiring." },
+        BloodpoolReceipt { area: "Site policy", value: "script-src 'self'", scope: "Static HTML5 with external hashed bundles, same-origin COOP/CORP headers, connect-src 'self', and zero third-party trackers." },
     ]
 }
 
@@ -369,15 +369,6 @@ fn render_bloodpool_trust_section() -> html.Html {
     b.finish()
 }
 
-fn bloodpool_seo_head() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Bloodpool: Multi-Provider Agent &amp; LLM Multiplexer | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, canonical prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://bloodpool.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://bloodpool.bordersquirrel.io/assets/hero/bloodpool_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Bloodpool: Agent &amp; LLM Multiplexer\"><meta name=\"twitter:description\" content=\"Route multi-provider agent traffic with Layer-1 DLP, SSRF, and residency guards, warm prefix-cache pinning, failover, and zero Blood lock-in.\"><meta name=\"twitter:image\" content=\"https://bloodpool.bordersquirrel.io/assets/hero/bloodpool_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Bloodpool\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/bloodpool\",\"url\":\"https://bloodpool.bordersquirrel.io/\",\"description\":\"MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guard, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and zero Blood lock-in.\"}</script>\n")
-    out
-}
-
 /// Renders the inner body HTML of `bloodpool.bordersquirrel.io`.
 pub fn render_bloodpool_body() -> html.Html {
     let b = html.Buffer.new()
@@ -402,7 +393,24 @@ pub fn render_bloodpool_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", bloodpool_url())])
     b.element("title", [], "Bloodpool: Agent & LLM Multiplexer | BorderSquirrel")
     b.style(html.Css.raw_trusted(bloodpool_css()))
-    b.raw_trusted(bloodpool_seo_head())
+    b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: bloodpool_url(),
+        image_url: "https://bloodpool.bordersquirrel.io/assets/hero/bloodpool_poster.jpg",
+        og_title: "Bloodpool: Multi-Provider Agent & LLM Multiplexer | BorderSquirrel",
+        og_description: "MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guards, canonical prefix-cache pinning, failover, optional Telltale telemetry, and zero Blood lock-in.",
+        twitter_title: "Bloodpool: Agent & LLM Multiplexer",
+        twitter_description: "Route multi-provider agent traffic with Layer-1 DLP, SSRF, and residency guards, warm prefix-cache pinning, failover, and zero Blood lock-in.",
+        json_ld: bds.sites.trust.add_json_ld_license(
+            bds.sites.trust.build_software_app_json_ld(bds.sites.trust.JsonLdApp {
+                app_name: "Bloodpool",
+                app_category: "DeveloperApplication",
+                repo_url: bloodpool_repo_url(),
+                url: bloodpool_url(),
+                app_description: "MIT open-source warm multi-provider agent and LLM multiplexer daemon with Layer-1 DLP, SSRF, and residency guard, canonical prefix-cache pinning, adaptive pacing, failover, optional Telltale telemetry, and zero Blood lock-in.",
+            }),
+            "https://opensource.org/license/mit",
+        ),
+    }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")

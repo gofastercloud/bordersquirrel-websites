@@ -88,7 +88,7 @@ pub fn sightline_trust_receipts() -> Vec<SightlineReceipt> {
         SightlineReceipt { area: "Licence", value: "MIT open source", scope: "Published at github.com/gofastercloud/sightline for audit, self-hosting, and commercial use." },
         SightlineReceipt { area: "Stack lock-in", value: "None", scope: "Indexes polyglot repositories locally with zero Blood or runtime framework dependency." },
         SightlineReceipt { area: "Data handling", value: "Local execution", scope: "Symbol graphs, capsules, and cached artefacts stay on your workstation or CI runner with zero hosted upload required." },
-        SightlineReceipt { area: "Site policy", value: "Headers pending", scope: "Static HTML5 with zero third-party trackers. Per-host CSP, COOP, and CORP headers plus external JS bundles await site build wiring." },
+        SightlineReceipt { area: "Site policy", value: "script-src 'self'", scope: "Static HTML5 with external hashed bundles, same-origin COOP/CORP headers, connect-src 'self', and zero third-party trackers." },
         SightlineReceipt { area: "Benchmark status", value: "Pending run", scope: "No throughput or timing figures are published before reproducible runs land in the repository." },
     ]
 }
@@ -124,13 +124,19 @@ fn sightline_css() -> str {
 }
 
 fn sightline_island_script() -> html.Js {
-    let js = "(function(){"
-    js.push("var tb=document.getElementById('bds-sl-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}")
-    js.push("var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-sl-tab]'));var st=document.getElementById('sl-live-status');")
-    js.push("var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var p=document.getElementById(t.getAttribute('aria-controls'));if(p)p.hidden=!on;});if(st)st.textContent='Inspecting capability '+tab.textContent;};")
-    js.push("tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var nx=null;if(ev.key==='ArrowRight'||ev.key==='ArrowDown')nx=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp')nx=tabs[(i-1+tabs.length)%tabs.length];else if(ev.key==='Home')nx=tabs[0];else if(ev.key==='End')nx=tabs[tabs.length-1];if(nx){ev.preventDefault();nx.focus();activate(nx);}});});")
-    js.push("var scopes=Array.prototype.slice.call(document.querySelectorAll('[data-sl-scope]'));scopes.forEach(function(btn){btn.addEventListener('click',function(){var m=btn.getAttribute('data-sl-scope');scopes.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var l=document.getElementById('sl-caveat-local'),c=document.getElementById('sl-caveat-ci');if(l)l.hidden=(m!=='local');if(c)c.hidden=(m!=='ci');});});")
-    js.push("})();")
+    let chunks = [
+        "(function(){",
+        "var tb=document.getElementById('bds-sl-theme-toggle');if(tb){tb.addEventListener('click',function(){var n=(document.body.getAttribute('data-bds-theme')||'obsidian')==='obsidian'?'ironbark':'obsidian';document.body.setAttribute('data-bds-theme',n);tb.textContent=n==='obsidian'?'Ironbark view':'Obsidian view';tb.setAttribute('aria-pressed',String(n==='ironbark'));});}",
+        "var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-sl-tab]'));var st=document.getElementById('sl-live-status');",
+        "var activate=function(tab){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');var p=document.getElementById(t.getAttribute('aria-controls'));if(p)p.hidden=!on;});if(st)st.textContent='Inspecting capability '+tab.textContent;};",
+        "tabs.forEach(function(tab,i){tab.addEventListener('click',function(){activate(tab);});tab.addEventListener('keydown',function(ev){var nx=null;if(ev.key==='ArrowRight'||ev.key==='ArrowDown')nx=tabs[(i+1)%tabs.length];else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp')nx=tabs[(i-1+tabs.length)%tabs.length];else if(ev.key==='Home')nx=tabs[0];else if(ev.key==='End')nx=tabs[tabs.length-1];if(nx){ev.preventDefault();nx.focus();activate(nx);}});});",
+        "var scopes=Array.prototype.slice.call(document.querySelectorAll('[data-sl-scope]'));scopes.forEach(function(btn){btn.addEventListener('click',function(){var m=btn.getAttribute('data-sl-scope');scopes.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});var l=document.getElementById('sl-caveat-local'),c=document.getElementById('sl-caveat-ci');if(l)l.hidden=(m!=='local');if(c)c.hidden=(m!=='ci');});});",
+        "})();",
+    ]
+    let js = ""
+    for chunk in chunks {
+        js.push(chunk)
+    }
     html.Js.raw_trusted(js)
 }
 
@@ -253,6 +259,16 @@ fn render_profiles_section() -> html.Html {
     b.finish()
 }
 
+fn render_workflow_card(kicker: str, title: str, body: str) -> html.Html {
+    let b = html.Buffer.new()
+    b.open("article", [("class", "bds-card")])
+    b.element("p", [("class", "bds-eyebrow")], kicker)
+    b.element("h3", [("class", "bds-sl-card-title")], title)
+    b.element("p", [("class", "bds-sl-card-body")], body)
+    b.close("article")
+    b.finish()
+}
+
 fn render_workflow_section() -> html.Html {
     let b = html.Buffer.new()
     b.open("section", [("id", "workflow"), ("class", "bds-section"), ("aria-labelledby", "sl-workflow-heading")])
@@ -266,15 +282,37 @@ fn render_workflow_section() -> html.Html {
         ("02 Slice", "Compact change scope", "Compute tight change-scope closures and emit signature capsules under 2 KiB for focused agent or reviewer context."),
         ("03 Verify", "AST ChangeContracts", "Gate pull requests and automated edits against structural syntax contracts with plain exit codes."),
     ] {
-        b.open("article", [("class", "bds-card")])
-        b.element("p", [("class", "bds-eyebrow")], kicker.clone())
-        b.element("h3", [("class", "bds-sl-card-title")], title.clone())
-        b.element("p", [("class", "bds-sl-card-body")], body.clone())
-        b.close("article")
+        b.html(render_workflow_card(kicker, title, body))
     }
     b.close("div")
     b.close("div")
     b.close("section")
+    b.finish()
+}
+
+fn render_planned_benchmarks_table() -> html.Html {
+    let b = html.Buffer.new()
+    b.open("div", [("class", "bds-table-wrap")])
+    b.open("table", [("class", "bds-table"), ("aria-label", "Sightline planned benchmark suite")])
+    b.raw_trusted("<thead><tr><th scope=\"col\">Workload</th><th scope=\"col\">Scope</th><th scope=\"col\">Status</th></tr></thead>")
+    b.open("tbody", [])
+    for (workload, scope, status) in [
+        ("Cold polyglot AST index", "Full parse, symbol resolution, and edge graph write across mixed languages", "Pending run"),
+        ("Incremental change-scope closure", "Transitive caller and callee lookup after a single-file diff", "Pending run"),
+        ("Signature capsule packing", "Canonical serialisation enforcing the 2 KiB payload ceiling", "Pending run"),
+        ("AST ChangeContract verification", "Pre- and post-edit syntax check against declared contract rules", "Pending run"),
+    ] {
+        b.open("tr", [])
+        b.element("th", [("scope", "row")], workload)
+        b.element("td", [], scope)
+        b.open("td", [])
+        b.element("span", [("class", "bds-status-pill bds-status-pill--planned")], status)
+        b.close("td")
+        b.close("tr")
+    }
+    b.close("tbody")
+    b.close("table")
+    b.close("div")
     b.finish()
 }
 
@@ -297,27 +335,7 @@ fn render_benchmarks_section() -> html.Html {
     b.element("p", [("class", "bds-sl-caveat-title")], "Shared CI runner measurements")
     b.element("p", [("class", "bds-sl-caveat-body")], "Virtualised CI runners add noisy neighbours, cold repository clones, and disk throttling. Report median and p95 together with core count.")
     b.close("div")
-    b.open("div", [("class", "bds-table-wrap")])
-    b.open("table", [("class", "bds-table"), ("aria-label", "Sightline planned benchmark suite")])
-    b.raw_trusted("<thead><tr><th scope=\"col\">Workload</th><th scope=\"col\">Scope</th><th scope=\"col\">Status</th></tr></thead>")
-    b.open("tbody", [])
-    for (workload, scope, status) in [
-        ("Cold polyglot AST index", "Full parse, symbol resolution, and edge graph write across mixed languages", "Pending run"),
-        ("Incremental change-scope closure", "Transitive caller and callee lookup after a single-file diff", "Pending run"),
-        ("Signature capsule packing", "Canonical serialisation enforcing the 2 KiB payload ceiling", "Pending run"),
-        ("AST ChangeContract verification", "Pre- and post-edit syntax check against declared contract rules", "Pending run"),
-    ] {
-        b.open("tr", [])
-        b.element("th", [("scope", "row")], workload.clone())
-        b.element("td", [], scope.clone())
-        b.open("td", [])
-        b.element("span", [("class", "bds-status-pill bds-status-pill--planned")], status.clone())
-        b.close("td")
-        b.close("tr")
-    }
-    b.close("tbody")
-    b.close("table")
-    b.close("div")
+    b.html(render_planned_benchmarks_table())
     b.close("div")
     b.close("section")
     b.finish()
@@ -366,15 +384,6 @@ fn render_sightline_trust_section() -> html.Html {
     b.finish()
 }
 
-fn sightline_seo_head() -> str {
-    let out = "<meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"BorderSquirrel\"><meta property=\"og:locale\" content=\"en_AU\">\n"
-    out.push("<meta property=\"og:title\" content=\"Sightline: Polyglot AST Symbol-Graph &amp; ChangeContract Verifier | BorderSquirrel\"><meta property=\"og:description\" content=\"MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier. Zero language lock-in.\">\n")
-    out.push("<meta property=\"og:url\" content=\"https://sightline.bordersquirrel.io/\"><meta property=\"og:image\" content=\"https://sightline.bordersquirrel.io/assets/hero/sightline_poster.jpg\">\n")
-    out.push("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"Sightline: Polyglot AST Symbol-Graph\"><meta name=\"twitter:description\" content=\"Give coding agents exact code scope, compact signature capsules, and AST ChangeContract checks with zero language lock-in.\"><meta name=\"twitter:image\" content=\"https://sightline.bordersquirrel.io/assets/hero/sightline_poster.jpg\">\n")
-    out.push("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Sightline\",\"applicationCategory\":\"DeveloperApplication\",\"license\":\"https://opensource.org/license/mit\",\"codeRepository\":\"https://github.com/gofastercloud/sightline\",\"url\":\"https://sightline.bordersquirrel.io/\",\"description\":\"MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.\"}</script>\n")
-    out
-}
-
 /// Renders the inner body HTML of `sightline.bordersquirrel.io`.
 pub fn render_sightline_body() -> html.Html {
     let b = html.Buffer.new()
@@ -399,7 +408,24 @@ pub fn render_sightline_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", sightline_url())])
     b.element("title", [], "Sightline: Polyglot AST Symbol-Graph | BorderSquirrel")
     b.style(html.Css.raw_trusted(sightline_css()))
-    b.raw_trusted(sightline_seo_head())
+    b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
+        url: sightline_url(),
+        image_url: "https://sightline.bordersquirrel.io/assets/hero/sightline_poster.jpg",
+        og_title: "Sightline: Polyglot AST Symbol-Graph & ChangeContract Verifier | BorderSquirrel",
+        og_description: "MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier. Zero language lock-in.",
+        twitter_title: "Sightline: Polyglot AST Symbol-Graph",
+        twitter_description: "Give coding agents exact code scope, compact signature capsules, and AST ChangeContract checks with zero language lock-in.",
+        json_ld: bds.sites.trust.add_json_ld_license(
+            bds.sites.trust.build_software_app_json_ld(bds.sites.trust.JsonLdApp {
+                app_name: "Sightline",
+                app_category: "DeveloperApplication",
+                repo_url: sightline_repo_url(),
+                url: sightline_url(),
+                app_description: "MIT open-source polyglot AST symbol-graph, change-scope closure, sub-2 KiB signature capsule, and AST ChangeContract verifier with zero language lock-in.",
+            }),
+            "https://opensource.org/license/mit",
+        ),
+    }))
     b.close("head")
     b.open("body", [("data-bds-theme", "obsidian")])
     b.element("a", [("class", "bds-skip"), ("href", "#main-content")], "Skip to main content")

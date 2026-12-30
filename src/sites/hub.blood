@@ -24,7 +24,7 @@ pub fn hub_url() -> str {
 
 /// Primary navigation links for the hub header.
 pub fn hub_nav_links() -> Vec<(str, str)> {
-    [("Tools", "#ecosystem"), ("Design System", "#design-system"), ("WorldBuilder", "#worldbuilder"), ("Trust", "./trust/index.html")]
+    [("Tools", "#ecosystem"), ("Design System", "#design-system"), ("HistoryBuff", "#historybuff"), ("Trust", "./trust/index.html")]
 }
 
 fn mit_hub_tool(slug: str, name: str, kicker: str, cta_label: str, accent_class: str) -> HubToolSpec {
@@ -129,7 +129,7 @@ fn render_hub_hero() -> html.Html {
     b.element("p", [("class", "bds-subtitle")], "Dave Barton builds focused software for shipping code, watching services, inspecting captures, recording product demos, and keeping long-running fictional worlds consistent without clutter.")
     b.open("div", [("class", "bds-cta-row")])
     b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "#ecosystem")], "Explore the tools")
-    b.element("a", [("class", "bds-btn"), ("href", "#worldbuilder")], "Open WorldBuilder")
+    b.element("a", [("class", "bds-btn"), ("href", "#historybuff")], "Open HistoryBuff")
     b.close("div")
     b.open("div", [("class", "bds-quiet-links")])
     b.element("a", [("href", "./trust/index.html")], "Inspect trust receipts")
@@ -274,15 +274,15 @@ fn render_design_system_section() -> html.Html {
     b.finish()
 }
 
-fn render_worldbuilder_section() -> html.Html {
+fn render_historybuff_section() -> html.Html {
     let b = html.Buffer.new()
-    b.open("section", [("id", "worldbuilder"), ("class", "bds-section"), ("aria-labelledby", "wb-heading")])
+    b.open("section", [("id", "historybuff"), ("class", "bds-section"), ("aria-labelledby", "hb-heading")])
     b.open("div", [("class", "bds-container")])
     b.element("p", [("class", "bds-eyebrow")], "MIT open-source plugin")
-    b.element("h2", [("id", "wb-heading")], "WorldBuilder: fictional worlds that remember their history.")
+    b.element("h2", [("id", "hb-heading")], "HistoryBuff: fictional worlds that remember their history.")
     b.element("p", [("class", "bds-lead")], "Keep settings in Git-versioned Markdown and YAML for Antigravity, Claude Code/Cowork, and Codex. Diff a continent, catch timeline contradictions early, and print table-ready briefs.")
     b.open("div", [("class", "bds-cta-row")])
-    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "https://github.com/gofastercloud/worldbuilder"), ("rel", "noopener noreferrer")], "WorldBuilder on GitHub")
+    b.element("a", [("class", "bds-btn bds-btn--primary"), ("href", "https://github.com/gofastercloud/historybuff"), ("rel", "noopener noreferrer")], "HistoryBuff on GitHub")
     b.element("a", [("class", "bds-btn"), ("href", "#dave-barton")], "Read author notes")
     b.close("div")
     b.open("div", [("class", "bds-hub-wb-grid")])
@@ -351,7 +351,7 @@ pub fn render_hub_body() -> html.Html {
     ]))
     b.html(render_ecosystem_section())
     b.html(render_design_system_section())
-    b.html(render_worldbuilder_section())
+    b.html(render_historybuff_section())
     b.html(render_hub_trust_section())
     b.html(render_dave_section())
     b.finish()
@@ -366,16 +366,16 @@ pub fn render_hub_page() -> html.Html {
     b.void_element("meta", [("charset", "utf-8")])
     b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
     b.void_element("meta", [("name", "color-scheme"), ("content", "dark light")])
-    b.void_element("meta", [("name", "description"), ("content", "Independent workshop for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and Ironbark and Obsidian BDS.")])
+    b.void_element("meta", [("name", "description"), ("content", "Independent workshop for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, HistoryBuff, and Ironbark and Obsidian BDS.")])
     b.void_element("link", [("rel", "canonical"), ("href", hub_url())])
-    b.element("title", [], "BorderSquirrel: Sharp Engineering Tools & WorldBuilder")
+    b.element("title", [], "BorderSquirrel: Sharp Engineering Tools & HistoryBuff")
     b.style(html.Css.raw_trusted(hub_css()))
     b.void_element("link", [("rel", "preload"), ("as", "image"), ("href", "./assets/hero/hub_hero.jpg"), ("type", "image/jpeg")])
     b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
         url: "https://bordersquirrel.io/",
         image_url: "https://bordersquirrel.io/assets/hero/hub_hero.jpg",
-        og_title: "BorderSquirrel: Sharp Engineering Tools & WorldBuilder",
-        og_description: "Workshop index for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, WorldBuilder, and the Ironbark and Obsidian design system.",
+        og_title: "BorderSquirrel: Sharp Engineering Tools & HistoryBuff",
+        og_description: "Workshop index for Jugular by Bordersquirrel (private beta), Telltale, Wireglass, Cutaway, Sightline, Bloodpool, HistoryBuff, and the Ironbark and Obsidian design system.",
         twitter_title: "BorderSquirrel: Sharp Engineering Tools",
         twitter_description: "Focused engineering tools with clear licence labels and WCAG AAA Ironbark and Obsidian themes.",
         json_ld: "",
@@ -387,7 +387,7 @@ pub fn render_hub_page() -> html.Html {
     b.open("main", [("id", "main-content"), ("tabindex", "-1")])
     b.html(render_hub_body())
     b.close("main")
-    b.html(bds.sites.trust.render_bds_footer("BorderSquirrel", "Independent workshop engineered in Australia with Ironbark and Obsidian BDS.", [("Trust dossier", "./trust/index.html"), ("WorldBuilder", "https://github.com/gofastercloud/worldbuilder"), ("davebarton.cc", "https://davebarton.cc")]))
+    b.html(bds.sites.trust.render_bds_footer("BorderSquirrel", "Independent workshop engineered in Australia with Ironbark and Obsidian BDS.", [("Trust dossier", "./trust/index.html"), ("HistoryBuff", "https://github.com/gofastercloud/historybuff"), ("davebarton.cc", "https://davebarton.cc")]))
     b.script(hub_island_script())
     b.close("body")
     b.close("html")
