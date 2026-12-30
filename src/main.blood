@@ -465,6 +465,7 @@ pub fn build_site(
 ) -> BuildSummary needs { std.sys.Fs } fails { std.sys.IoError } {
     let site_dir = std.path.join(out_root, spec.slug.clone())
     std.sys.Fs.make_dir_all(site_dir.clone())?
+    std.sys.Fs.remove_tree(std.path.join(site_dir.clone(), "assets"))?
     let assets = copy_hero_assets(assets_root.clone(), site_dir.clone(), spec.clone())?
     let fonts = bds.design.copy_font_assets(assets_root, site_dir.clone())?
     let (raw_doc, bundles, styles) = render_site_artifacts(spec.clone(), fonts.clone())

@@ -192,9 +192,15 @@ fn strip_marked_block(css: str, start_marker: str, end_marker: str) -> str {
 }
 
 fn enforce_cascade_tail(combined: str) -> str {
-    let cleaned = strip_marked_block(combined, "/* bds-layer:polish:start */", "/* bds-layer:polish:end */")
+    let cleaned = strip_marked_block(combined, "/* bds-layer:polish-tokens:start */", "/* bds-layer:polish-tokens:end */")
+    cleaned = strip_marked_block(cleaned, "/* bds-layer:polish:start */", "/* bds-layer:polish:end */")
     cleaned = strip_marked_block(cleaned, "/* bds-layer:reduced-motion:start */", "/* bds-layer:reduced-motion:end */")
     let out = cleaned.trim()
+    let polish_tokens = render_polish_tokens_css(out.clone())
+    if !polish_tokens.is_empty() {
+        out.push("\n")
+        out.push(polish_tokens)
+    }
     out.push("\n")
     out.push(render_polish_css())
     out.push(render_reduced_motion_css())

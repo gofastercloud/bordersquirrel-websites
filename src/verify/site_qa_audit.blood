@@ -106,6 +106,7 @@ pub fn find_jugular_ip_leaks(content: str) -> Vec<str> {
         "ratchet", "ed25519", "warrant", "mediaassetwarrant", "factoryops", "pmops",
         "aimd", "seatbelt", "landlock", "cto tie-breaker", "jugular cloud",
         "jugular red", "jugular blue", "jugular app",
+        "jugular-cloud", "jugular-red", "jugular-blue", "jugular-app",
     ] {
         if lower.contains(term) { hits.push(term.clone()) }
     }
@@ -343,6 +344,9 @@ pub fn audit_dist_and_docs(
     let findings: Vec<QaFinding> = []
     let dist_ok = collect_files_recursive(dist_root.clone(), mut dist_files, mut findings)?
     let docs_ok = collect_files_recursive(docs_root.clone(), mut docs_files, mut findings)?
+    if std.sys.Fs.exists("skills")? {
+        let _skills_ok = collect_files_recursive("skills", mut docs_files, mut findings)?
+    }
     if !readme_path.is_empty() {
         if std.sys.Fs.exists(readme_path.clone())? {
             docs_files.push(readme_path.clone())
@@ -406,12 +410,91 @@ fn check_rule_hex_contrast(block: str, mut findings: Vec<QaFinding>) {
     }
     match (fg, bg) { (.Some(f), .Some(b)) if bds.design.contrast_ratio(f, b) < bds.design.wcag_aaa_body_min() => push_finding(mut findings, "a11y-contrast", "CSS hex pair contrast ${bds.design.contrast_ratio(f, b)} below WCAG AAA 7.0:1"), _ => {} }
 }
+fn is_css_var_name_byte(b: u8) -> bool {
+    is_word_byte(b) || b == 45u8
+}
+
+fn skip_ascii_ws(text: str, start: u64) -> u64 {
+    let i = start
+    while i < text.len() {
+        let b = std.text.byte(text, i)
+        if b != 32u8 && b != 9u8 && b != 10u8 && b != 13u8 { return i }
+        i = i + 1u64
+    }
+    i
+}
+
+fn read_bds_var_name(text: str, start: u64) -> (str, u64) {
+    let i = start
+    let out = ""
+    while i < text.len() && is_css_var_name_byte(std.text.byte(text, i)) {
+        out.push_byte(std.text.byte(text, i))
+        i = i + 1u64
+    }
+    (out, i)
+}
+
+fn collect_doc_and_external_css(doc: str, css: str) -> str {
+    let full = "${css}\n"
+    let sp = doc.split("<style")
+    let si: u64 = 1u64
+    while si < sp.len() {
+        let (_, body) = split_tag_gt(sp[si].clone())
+        full.push(match try { std.text.split_once(body, "</style>")? } { .Ok(p) => p.before, .Err(_) => "" })
+        full.push("\n")
+        si = si + 1u64
+    }
+    full
+}
+
+fn collect_bds_defs(css: str) -> Set<str> {
+    let defs = Set.new<str>()
+    let at: u64 = 0u64
+    while at < css.len() {
+        let pos = match try { std.text.find_from(css.clone(), "--bds-", at)? } {
+            .Err(_) => return defs,
+            .Ok(p) => p,
+        }
+        let left_ok = pos == 0u64 || !is_css_var_name_byte(std.text.byte(css, pos - 1u64))
+        let (name, end) = read_bds_var_name(css.clone(), pos)
+        let after = skip_ascii_ws(css.clone(), end)
+        if left_ok && after < css.len() && std.text.byte(css, after) == 58u8 {
+            defs.insert(name)
+        }
+        at = end
+    }
+    defs
+}
+
+/// Fails closed when any `var(--bds-...)` reference in `css` or `doc` lacks a matching `--bds-*: ...` definition.
+pub fn audit_defined_bds_vars(doc: str, css: str, mut findings: Vec<QaFinding>) -> bool {
+    let before = findings.len()
+    let full = collect_doc_and_external_css(doc.clone(), css)
+    let defs = collect_bds_defs(full.clone())
+    let seen = Set.new<str>()
+    for source in [full, doc.clone()] {
+        let at: u64 = 0u64
+        while at < source.len() {
+            let pos = match try { std.text.find_from(source.clone(), "var(", at)? } {
+                .Err(_) => break,
+                .Ok(p) => p,
+            }
+            let arg = skip_ascii_ws(source.clone(), pos + 4u64)
+            let (name, end) = read_bds_var_name(source.clone(), arg)
+            if name.starts_with("--bds-") && !defs.contains(name.clone()) && seen.insert(name.clone()) {
+                push_finding(mut findings, "css-undef-var", "undefined CSS custom property '${name}'")
+            }
+            at = if end > pos + 4u64 { end } else { pos + 4u64 }
+        }
+    }
+    findings.len() == before
+}
+
 /// Deterministic static a11y contrast/focus gate: BDS tokens, CSS hex pairs (WCAG 2.1 >= 7.0:1), and `:focus-visible`.
 pub fn audit_contrast_and_focus(doc: str, css: str, mut findings: Vec<QaFinding>) -> bool {
     let before = findings.len()
     if !bds.design.obsidian_contrast_ok() || !bds.design.ironbark_contrast_ok() { push_finding(mut findings, "a11y-contrast", "BDS palette failed WCAG contrast invariant") }
-    let full = "${css}\n"; let sp = doc.split("<style"); let si: u64 = 1u64
-    while si < sp.len() { let (_, body) = split_tag_gt(sp[si].clone()); full.push(match try { std.text.split_once(body, "</style>")? } { .Ok(p) => p.before, .Err(_) => "" }); full.push("\n"); si = si + 1u64 }
+    let full = collect_doc_and_external_css(doc.clone(), css)
     let blocks = full.split("{"); let bi: u64 = 1u64
     while bi < blocks.len() { check_rule_hex_contrast(match try { std.text.split_once(blocks[bi].clone(), "}")? } { .Ok(p) => p.before, .Err(_) => blocks[bi].clone() }, mut findings); bi = bi + 1u64 }
     let has_ring = full.contains("--bds-focus-ring") || full.contains("box-shadow:") || (full.contains("outline:") && !full.contains("outline:none") && !full.contains("outline: none"))
@@ -442,6 +525,7 @@ pub fn run_site_full_qa(spec: bds.web.SiteBuildSpec, budget_bytes: u64) -> SiteQ
     let report = audit_site_with_bundles(spec.slug.clone(), doc.clone(), js_bundles, budget_bytes)
     audit_headers_policy(report.site_slug.clone(), bds.web.render_site_headers(spec), mut report.findings)
     let css = ""; for cb in css_bundles { css.push(cb.content.clone()); css.push("\n") }
+    audit_defined_bds_vars(doc.clone(), css.clone(), mut report.findings)
     audit_cwv_static(doc.clone(), css.clone(), mut report.findings); audit_contrast_and_focus(doc.clone(), css.clone(), mut report.findings); audit_responsive_css(doc, css, mut report.findings)
     report.passed = report.findings.len() == 0u64; report
 }

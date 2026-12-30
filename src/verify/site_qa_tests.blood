@@ -417,3 +417,102 @@ test "audit_cwv_static and audit_responsive_css reject blocking JS, missing LCP 
     assert(audit_responsive_css("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "html{overflow-x:clip}img{max-width:100%}@media(max-width:48rem){p{margin:0}}", mut f_resp_ok))
     assert(f_resp_ok.len() == 0u64)
 }
+
+test "audit_defined_bds_vars fails on undefined var(--bds-...) and polish tokens restore canonical core refs" {
+    let f_ok: Vec<QaFinding> = []
+    assert(audit_defined_bds_vars("<p style=\"color:var(--bds-ink)\"></p>", ":root{--bds-ink:#F4F6FA;}", mut f_ok))
+    assert(f_ok.len() == 0u64)
+
+    let f_bad_css: Vec<QaFinding> = []
+    assert(!audit_defined_bds_vars("<p>hi</p>", ":root{--bds-ink:#F4F6FA;}.x{box-shadow:var(--bds-missing-fx);background:var(--bds-missing-fx);}", mut f_bad_css))
+    assert(f_bad_css.len() == 1u64)
+    assert(f_bad_css[0].check == "css-undef-var")
+    assert(f_bad_css[0].message.contains("--bds-missing-fx"))
+
+    let f_bad_inline: Vec<QaFinding> = []
+    assert(!audit_defined_bds_vars("<p style=\"color:var( --bds-inline-miss )\"></p>", ":root{--bds-ink:#F4F6FA;}", mut f_bad_inline))
+    assert(f_bad_inline.len() == 1u64)
+    assert(f_bad_inline[0].message.contains("--bds-inline-miss"))
+
+    let polish_tokens = bds.design.render_polish_tokens_css("")
+    assert(polish_tokens.contains("--bds-crimson-core:"))
+    assert(polish_tokens.contains("--bds-cyan-core:"))
+    assert(polish_tokens.contains("--bds-space-2:"))
+    assert(polish_tokens.contains("--bds-type-micro:"))
+    assert(polish_tokens.contains("--bds-motion-acorn:"))
+    assert(polish_tokens.contains("--bds-specular-top:"))
+    assert(polish_tokens.contains("--bds-specular-top-strong:"))
+    assert(polish_tokens.contains("--bds-surface-shadow:"))
+    assert(polish_tokens.contains("--bds-ambient-hero:"))
+    assert(polish_tokens.contains("var(--bds-cyan-core)"))
+    assert(polish_tokens.contains("var(--bds-crimson-core)"))
+    assert(!polish_tokens.contains("var(--bds-accent-secondary)"))
+    assert(!polish_tokens.contains("var(--bds-accent-primary)"))
+    assert(bds.design.render_polish_tokens_css(bds.design.render_css_variables()).is_empty())
+
+    for spec in bds.web.all_sites() {
+        let (_doc, _js, css_bundles) = bds.web.render_site_artifacts(spec.clone(), [])
+        let css = css_bundles[0].content.clone()
+        assert(css.contains("--bds-ambient-hero:"))
+        assert(css.contains("--bds-specular-top:"))
+        assert(css.contains("--bds-specular-top-strong:"))
+        assert(css.contains("--bds-surface-shadow:"))
+        assert(css.contains("--bds-space-2:"))
+        assert(css.contains("--bds-type-micro:"))
+        assert(css.contains("--bds-motion-acorn:"))
+        assert(css.contains("--bds-cyan-core:"))
+        assert(css.contains("--bds-crimson-core:"))
+    }
+}
+
+test "build_site cleans stale dist/<slug>/assets before writing fresh hashed bundles" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("assets/hero")?
+        std.sys.Fs.make_dir_all("assets/fonts")?
+        let spec = bds.web.all_sites()[0]
+        for asset in spec.hero_assets {
+            std.sys.write_text(std.path.join("assets/hero", asset.clone()), "hero-bytes-${asset}")?
+        }
+        for font in bds.design.default_font_faces() {
+            std.sys.write_text(std.path.join("assets/fonts", font.filename.clone()), "font-bytes-${font.filename}")?
+        }
+        std.sys.Fs.make_dir_all("dist/hub/assets/hero")?
+        std.sys.write_text("dist/hub/assets/hub.deadbeef0000.css", "stale")?
+        std.sys.write_text("dist/hub/assets/hub.deadbeef0000.js", "stale")?
+        std.sys.write_text("dist/hub/assets/hero/hub_hero.deadbeef0000.jpg", "stale")?
+
+        let _summary = bds.web.build_site(spec, "dist", "assets", "")?
+        assert(!std.sys.Fs.exists("dist/hub/assets/hub.deadbeef0000.css")?)
+        assert(!std.sys.Fs.exists("dist/hub/assets/hub.deadbeef0000.js")?)
+        assert(!std.sys.Fs.exists("dist/hub/assets/hero/hub_hero.deadbeef0000.jpg")?)
+        assert(std.sys.Fs.exists("dist/hub/index.html")?)
+    }
+}
+
+test "hyphenated jugular leak terms, skills/ audit scan, and hub LCP hero preload" {
+    for term in ["Jugular-Cloud", "jugular-red", "JUGULAR-BLUE", "jugular-app"] {
+        let leaks = find_jugular_ip_leaks("Internal ${term} codename.")
+        assert(leaks.len() >= 1u64)
+    }
+
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("dist/hub")?
+        std.sys.Fs.make_dir_all("docs")?
+        std.sys.Fs.make_dir_all("skills/sample")?
+        std.sys.write_text("dist/hub/index.html", "<html><body><h1>Hub</h1><p>Calm engineering tools built for reliable local checks.</p></body></html>")?
+        std.sys.write_text("docs/DESIGN.md", "# Design\n\nPlain prose explains the design rules clearly.\n")?
+        std.sys.write_text("skills/sample/SKILL.md", "# Sample\n\nPlain prose for writing clean copy.\n")?
+        let ok = audit_dist_and_docs("dist", "docs", "")?
+        assert(ok.passed)
+        assert(ok.files_scanned == 3u64)
+
+        std.sys.write_text("skills/sample/SKILL.md", "# Sample\n\nLegacy pacemaker and wasmshark names.\n")?
+        let bad = audit_dist_and_docs("dist", "docs", "")?
+        assert(!bad.passed)
+        assert(format_build_audit_report(bad).contains("legacy-token"))
+    }
+
+    let hub_html = bds.sites.hub.render_hub_page().into_str()
+    assert(hub_html.contains("<link rel=\"preload\" as=\"image\" href=\"./assets/hero/hub_hero.jpg\" type=\"image/jpeg\">"))
+    assert(!hub_html.contains("<link rel=\"preload\" as=\"image\" href=\"./assets/hero/design_system_specimen.jpg\""))
+}

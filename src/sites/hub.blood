@@ -370,7 +370,7 @@ pub fn render_hub_page() -> html.Html {
     b.void_element("link", [("rel", "canonical"), ("href", hub_url())])
     b.element("title", [], "BorderSquirrel: Sharp Engineering Tools & WorldBuilder")
     b.style(html.Css.raw_trusted(hub_css()))
-    b.void_element("link", [("rel", "preload"), ("as", "image"), ("href", "./assets/hero/design_system_specimen.jpg"), ("type", "image/jpeg")])
+    b.void_element("link", [("rel", "preload"), ("as", "image"), ("href", "./assets/hero/hub_hero.jpg"), ("type", "image/jpeg")])
     b.html(bds.sites.trust.render_bds_seo_head(bds.sites.trust.SeoHead {
         url: "https://bordersquirrel.io/",
         image_url: "https://bordersquirrel.io/assets/hero/hub_hero.jpg",

@@ -55,6 +55,68 @@ fn push_bds_semantic_aliases(polarity: ThemePolarity) -> str {
     }
 }
 
+fn polish_surface_fx_defs() -> str {
+    let out = "  ${bds_var("specular-top")}: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.08);\n"
+    out.push("  ${bds_var("specular-top-strong")}: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.16);\n")
+    out.push("  ${bds_var("surface-shadow")}: 0 1px 2px oklch(0 0 0 / 0.48), 0 12px 32px -12px oklch(0 0 0 / 0.56);\n")
+    out.push("  ${bds_var("glow-crimson")}: inset 0 1px 0 0 oklch(0.98 0.01 15 / 0.16), 0 10px 30px -12px color-mix(in oklab, ${bds_var_ref("crimson-core")} 30%, transparent);\n")
+    out.push("  ${bds_var("glow-cyan")}: inset 0 1px 0 0 oklch(0.98 0.01 210 / 0.14), 0 10px 30px -12px color-mix(in oklab, ${bds_var_ref("cyan-core")} 24%, transparent);\n")
+    out.push("  ${bds_var("ambient-hero")}: radial-gradient(ellipse 68% 48% at 50% -8%, color-mix(in oklab, ${bds_var_ref("cyan-core")} 11%, transparent), transparent 68%), radial-gradient(ellipse 46% 38% at 14% 6%, color-mix(in oklab, ${bds_var_ref("crimson-core")} 9%, transparent), transparent 72%);\n")
+    out
+}
+
+fn has_css_prop_def(css: str, prop: str) -> bool {
+    css.contains("${prop}:") || css.contains("${prop} :")
+}
+
+fn missing_surface_fx_def(css: str) -> bool {
+    !has_css_prop_def(css.clone(), bds_var("specular-top"))
+        || !has_css_prop_def(css.clone(), bds_var("specular-top-strong"))
+        || !has_css_prop_def(css.clone(), bds_var("surface-shadow"))
+        || !has_css_prop_def(css.clone(), bds_var("glow-crimson"))
+        || !has_css_prop_def(css.clone(), bds_var("glow-cyan"))
+        || !has_css_prop_def(css, bds_var("ambient-hero"))
+}
+
+/// Emits `:root` definitions for canonical `--bds-*` tokens referenced by
+/// `render_polish_css()` (including `--bds-cyan-core` / `--bds-crimson-core`
+/// backing `--bds-ambient-hero`) whenever they are absent from `existing_css`.
+pub fn render_polish_tokens_css(existing_css: str) -> str {
+    let body = ""
+    for t in accent_palette() {
+        if (t.name == "crimson-core" || t.name == "cyan-core") && !has_css_prop_def(existing_css.clone(), t.css_var.clone()) {
+            body.push("  ${t.css_var}: ${format_oklch(t.oklch)};\n")
+        }
+    }
+    for sp in spacing_scale() {
+        if sp.name == "space-2" && !has_css_prop_def(existing_css.clone(), sp.css_var.clone()) {
+            body.push("  ${sp.css_var}: ${sp.value};\n")
+        }
+    }
+    for ts in type_scale() {
+        if ts.name == "micro" && !has_css_prop_def(existing_css.clone(), ts.css_var.clone()) {
+            body.push("  ${ts.css_var}: ${ts.size_clamp};\n")
+        }
+    }
+    for m in motion_scale() {
+        if m.name == "acorn-press" && !has_css_prop_def(existing_css.clone(), m.css_var.clone()) {
+            body.push("  ${m.css_var}: ${m.duration_ms}ms ${m.curve};\n")
+        }
+    }
+    if missing_surface_fx_def(existing_css) {
+        body.push(polish_surface_fx_defs())
+    }
+    if body.is_empty() {
+        return ""
+    }
+    let out = "/* bds-layer:polish-tokens:start */\n"
+    out.push(":root {\n")
+    out.push(body)
+    out.push("}\n")
+    out.push("/* bds-layer:polish-tokens:end */\n")
+    out
+}
+
 /// Generates the canonical `:root` CSS custom properties block with BDS tokens.
 pub fn render_css_variables() -> str {
     let out = ":root {\n"
@@ -90,12 +152,7 @@ pub fn render_css_variables() -> str {
     out.push("  ${bds_var("motion-press")}: ${bds_var_ref("motion-acorn")};\n")
     out.push(push_bds_semantic_aliases(.Obsidian))
     out.push("  ${bds_var("focus-ring")}: 0 0 0 2px ${bds_var_ref("surface-canvas")}, 0 0 0 4px ${bds_var_ref("focus-color")};\n")
-    out.push("  ${bds_var("specular-top")}: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.08);\n")
-    out.push("  ${bds_var("specular-top-strong")}: inset 0 1px 0 0 oklch(0.98 0.005 265 / 0.16);\n")
-    out.push("  ${bds_var("surface-shadow")}: 0 1px 2px oklch(0 0 0 / 0.48), 0 12px 32px -12px oklch(0 0 0 / 0.56);\n")
-    out.push("  ${bds_var("glow-crimson")}: inset 0 1px 0 0 oklch(0.98 0.01 15 / 0.16), 0 10px 30px -12px color-mix(in oklab, ${bds_var_ref("crimson-core")} 30%, transparent);\n")
-    out.push("  ${bds_var("glow-cyan")}: inset 0 1px 0 0 oklch(0.98 0.01 210 / 0.14), 0 10px 30px -12px color-mix(in oklab, ${bds_var_ref("cyan-core")} 24%, transparent);\n")
-    out.push("  ${bds_var("ambient-hero")}: radial-gradient(ellipse 68% 48% at 50% -8%, color-mix(in oklab, ${bds_var_ref("cyan-core")} 11%, transparent), transparent 68%), radial-gradient(ellipse 46% 38% at 14% 6%, color-mix(in oklab, ${bds_var_ref("crimson-core")} 9%, transparent), transparent 72%);\n")
+    out.push(polish_surface_fx_defs())
     out.push("}\n")
     out.push("[data-bds-theme=\"ironbark\"] {\n")
     out.push(push_bds_semantic_aliases(.Ironbark))

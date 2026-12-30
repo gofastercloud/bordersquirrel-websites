@@ -5,7 +5,7 @@ description: Human-to-human (H2H) positioning and offer copywriting skill for Bo
 
 # H2H Offer Copywriting (`*.bordersquirrel.io`)
 
-Operational guide for writing, auditing, and revising product-marketing briefs and site copy across BorderSquirrel properties (`hub`, `jugular`, `pacemaker`, `wasmshark`, and `demo`).
+Operational guide for writing, auditing, and revising product-marketing briefs and site copy across BorderSquirrel properties (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, and `bloodpool`).
 
 Read alongside `AGENTS.md`, `docs/REQUIREMENTS.md`, `docs/SLOPTOTAL_REPORT.md`, and the matching brand brief in `.agents/brands/<slug>/product-marketing.md`.
 
