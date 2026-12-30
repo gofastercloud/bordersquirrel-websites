@@ -9,7 +9,7 @@ components: [header, hero, media-stage, terminal, benchmark-strip, bento-grid, p
 ---
 # Bordersquirrel Design System (BDS)
 
-This specification defines the canonical design tokens and accessibility rules for all seven public `*.bordersquirrel.io` sites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, and `bloodpool`). All token values are extracted directly from `src/design/tokens.blood` (pure Blood `0.0.26`) and mirrored in `design/tokens.toml`.
+This specification defines the canonical design tokens and accessibility rules for all nine public `*.bordersquirrel.io` sites (`hub`, `jugular`, `telltale`, `wireglass`, `cutaway`, `sightline`, `bloodpool`, `pulpcms`, and `historybuff`). All token values are extracted directly from `src/design/tokens.blood` (pure Blood `0.0.26`) and mirrored in `design/tokens.toml`.
 
 All prose, interface copy, and documentation use Australian English (`colour`, `analyser`, `linearises`, `serialisation`, `customise`).
 
@@ -144,3 +144,47 @@ Use subtle geometric motifs rather than cartoon illustrations or hand-drawn hero
 - Subtle hover limits: `2.0deg` tail flick and `-1px` lift
 
 Portable consumer descriptors share `#07080B`, `#11141C`, `#171B26`, `#F4F6FA`, `#C9D0DE`, `#9EA8BC`, `#7B859F`, `#E11D48`, and focus ring `#22D3EE`. `TelltaleWebUi` overrides the secondary accent to `#34D399` (`telemetry-pacing`), while `StaticSite`, `JugularWebUi`, and `WireglassHeroUi` retain `#22D3EE` (`cyan-core`).
+
+## 7. Mandatory PulpCMS Release Process & QA Checklist
+
+Every release to Cloudflare Workers Static Assets must pass the four-stage fail-closed pipeline below. Stop on the first non-zero exit code; never deploy past a failing gate or skip post-deploy verification.
+
+```text
+pulpcms --repo . build
+  -> pulpcms --repo . gate          (fail-closed: a11y, SEO, Lighthouse >= 90, SlopTotal <= 20)
+  -> wrangler deploy                (per-site deploy/cloudflare/wrangler.<slug>.jsonc)
+  -> pulpcms --repo . verify-live   (when supported) + python3 scripts/verify_live_fleet.py
+```
+
+### Nine-Site Release Fleet
+
+| Slug | Live URL | Wrangler Config | Special Header Policy |
+| --- | --- | --- | --- |
+| `hub` | `https://bordersquirrel.io/` | `deploy/cloudflare/wrangler.hub.jsonc` | Strict baseline (`script-src 'self'`, `connect-src 'self'`) |
+| `jugular` | `https://jugular.bordersquirrel.io/` | `deploy/cloudflare/wrangler.jugular.jsonc` | Strict baseline |
+| `telltale` | `https://telltale.bordersquirrel.io/` | `deploy/cloudflare/wrangler.telltale.jsonc` | Strict baseline |
+| `wireglass` | `https://wireglass.bordersquirrel.io/` | `deploy/cloudflare/wrangler.wireglass.jsonc` | Permits `'wasm-unsafe-eval'` and `connect-src 'self' http://127.0.0.1:11434` |
+| `cutaway` | `https://cutaway.bordersquirrel.io/` | `deploy/cloudflare/wrangler.cutaway.jsonc` | `Cross-Origin-Resource-Policy: cross-origin` on `/*.webm`, `/*.mp4`, `/*.vtt` |
+| `sightline` | `https://sightline.bordersquirrel.io/` | `deploy/cloudflare/wrangler.sightline.jsonc` | Strict baseline |
+| `bloodpool` | `https://bloodpool.bordersquirrel.io/` | `deploy/cloudflare/wrangler.bloodpool.jsonc` | Strict baseline |
+| `pulpcms` | `https://pulpcms.bordersquirrel.io/` | `deploy/cloudflare/wrangler.pulpcms.jsonc` | Strict baseline |
+| `historybuff` | `https://historybuff.bordersquirrel.io/` | `deploy/cloudflare/wrangler.historybuff.jsonc` | Strict baseline |
+
+### Post-Deploy Acceptance Criteria (`scripts/verify_live_fleet.py`)
+
+`python3 scripts/verify_live_fleet.py` uses Python 3 standard library modules and a local headless Chromium instance over loopback CDP (no npm or Playwright dependencies). Every domain must satisfy:
+
+1. **HTTP and security headers:** HTTP `200` on `/`, `Content-Security-Policy` (`script-src 'self'` without `'unsafe-inline'` or `'unsafe-eval'`, `font-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), `Strict-Transport-Security` (`max-age >= 31536000`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, and `Cross-Origin-Resource-Policy: same-origin`. `http://127.0.0.1:11434` and `'wasm-unsafe-eval'` are permitted on `wireglass` only.
+2. **Self-hosted WOFF2 fonts:** Every same-origin `@font-face` WOFF2 URL referenced by HTML or stylesheets returns HTTP `200` with valid `wOF2` magic bytes, and `document.fonts` reports zero failed loads after `document.fonts.ready`. Any core family (`Bricolage Grotesque`, `Instrument Sans`, `Commit Mono`) actively rendered in the page must report `status === "loaded"`.
+3. **390px mobile layout (`390x844`, mobile emulation):** Zero horizontal overflow (`document.documentElement.scrollWidth <= window.innerWidth`), `<html lang="en-AU">`, exactly one `<h1>`, and zero broken `<img>` elements (`complete && naturalWidth > 0`).
+4. **Runtime console and CSP integrity:** Zero `console.error` calls, zero uncaught exceptions (`Runtime.exceptionThrown`), zero `securitypolicyviolation` events, zero error-level `Log` entries, and zero unexpected failed network requests (`status >= 400` or `loadingFailed`).
+
+### Release Sign-Off Checklist
+
+- [ ] `blood check`, `blood test`, and `bandage audit` exit `0`
+- [ ] `pulpcms --repo . build` exits `0` for all nine sites in `pulp.toml`
+- [ ] `pulpcms --repo . gate` exits `0` (fail-closed; no waived thresholds)
+- [ ] `wrangler deploy --config deploy/cloudflare/wrangler.<slug>.jsonc` succeeds for affected/all nine sites
+- [ ] `pulpcms --repo . verify-live` exits `0` (on PulpCMS releases providing `verify-live`)
+- [ ] `python3 scripts/verify_live_fleet.py` exits `0` across all nine domains (or note if an older `pulpcms` binary lacks `verify-live`, in which case `scripts/verify_live_fleet.py` is the mandatory live gate)
+- [ ] Copy, captions, and docs follow Australian English spelling
